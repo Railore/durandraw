@@ -381,6 +381,7 @@ import { AppHost } from "./App.host";
 import { CursorHint, CursorHints } from "./CursorHint";
 import { copyIcon, fullscreenIcon } from "./icons";
 import { AppStateObserver, type OnStateChange } from "./AppStateObserver";
+import { commitEditorUpdate } from "./editorCommit";
 
 import { findShapeByKey, TOGGLE_TOOLS } from "./Tools";
 
@@ -3957,18 +3958,24 @@ class App extends React.Component<AppProps, AppState> {
   componentDidUpdate(prevProps: AppProps, prevState: AppState) {
     const renderOverridesUpdatePending = this.renderOverridesUpdatePending;
     this.renderOverridesUpdatePending = false;
-    // Only a requested visual update can skip the document pipeline. Real
-    // props/state changes batched with it must still commit and notify.
-    if (
-      renderOverridesUpdatePending &&
-      prevProps === this.props &&
-      prevState === this.state
-    ) {
-      return;
-    }
+    commitEditorUpdate({
+      prevProps,
+      prevState,
+      renderOverridesUpdatePending,
+      getProps: () => this.props,
+      getState: () => this.state,
+      getFiles: () => this.files,
+      updateFontProps: (props) => this.fonts.onPropsUpdated(props),
+      prepare: () => this.prepareEditorCommit(prevProps, prevState),
+      commitStore: (elementsMap, state) =>
+        this.store.commit(elementsMap, state),
+      updateFontState: (state) => this.fonts.onStateUpdated(state),
+      emitChange: (elements, state, files) =>
+        this.onChangeEmitter.trigger(elements, state, files),
+    });
+  }
 
-    this.fonts.onPropsUpdated(prevProps);
-
+  private prepareEditorCommit(prevProps: AppProps, prevState: AppState) {
     // must be updated *before* state change listeners are triggered below
     if (!this._initialized && !this.state.isLoading) {
       this._initialized = true;
@@ -3990,6 +3997,7 @@ class App extends React.Component<AppProps, AppState> {
     this.appStateObserver.flush(prevState);
 
     this.updateEmbeddables();
+    // Keep the scene snapshot from before the remaining UI reconciliation.
     const elements = this.scene.getElementsIncludingDeleted();
     const elementsMap = this.scene.getElementsMapIncludingDeleted();
 
@@ -4162,18 +4170,7 @@ class App extends React.Component<AppProps, AppState> {
       this.setState({ scrolledOutside });
     }
 
-    this.store.commit(elementsMap, this.state);
-
-    this.fonts.onStateUpdated(prevState);
-
-    // Do not notify consumers if we're still loading the scene. Among other
-    // potential issues, this fixes a case where the tab isn't focused during
-    // init, which would trigger onChange with empty elements, which would then
-    // override whatever is in localStorage currently.
-    if (!this.state.isLoading) {
-      this.props.onChange?.(elements, this.state, this.files);
-      this.onChangeEmitter.trigger(elements, this.state, this.files);
-    }
+    return { elements, elementsMap };
   }
 
   private renderInteractiveSceneCallback = ({

@@ -13,6 +13,8 @@ import { THEME } from "@excalidraw/common";
 
 import type { Theme } from "@excalidraw/element/types";
 
+import { actionIconPaths } from "./actionIconPaths";
+
 export const iconFillColor = (theme: Theme) => "var(--icon-fill-color)";
 
 const handlerColor = (theme: Theme) =>
@@ -446,12 +448,12 @@ export const EraserIcon = createIcon(
 );
 
 export const ZoomInIcon = createIcon(
-  <path strokeWidth="1.25" d="M10 4.167v11.666M4.167 10h11.666" />,
+  <path strokeWidth="1.25" d={actionIconPaths.zoomIn} />,
   modifiedTablerIconProps,
 );
 
 export const ZoomOutIcon = createIcon(
-  <path d="M5 10h10" strokeWidth="1.25" />,
+  <path d={actionIconPaths.zoomOut} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
@@ -684,18 +686,12 @@ export const menu = createIcon(
 );
 
 export const UndoIcon = createIcon(
-  <path
-    d="M7.5 10.833 4.167 7.5 7.5 4.167M4.167 7.5h9.166a3.333 3.333 0 0 1 0 6.667H12.5"
-    strokeWidth="1.25"
-  />,
+  <path d={actionIconPaths.undo} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
 export const RedoIcon = createIcon(
-  <path
-    d="M12.5 10.833 15.833 7.5 12.5 4.167M15.833 7.5H6.667a3.333 3.333 0 1 0 0 6.667H7.5"
-    strokeWidth="1.25"
-  />,
+  <path d={actionIconPaths.redo} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 

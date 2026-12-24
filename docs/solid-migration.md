@@ -79,6 +79,12 @@ The static and interactive canvas controllers own rendering inputs, animation sc
 
 The file-drop overlay runs as a Solid view. It listens to the editor container and its owner document, and releases those subscriptions when the view is disposed. The existing React parent controls whether to mount it in the current editor mode. File decoding, scene replacement, Shift-to-append and the resulting undo transactions stay in the editor.
 
+## Phase 6: action panels
+
+Undo and redo subscribe directly to the active editor's history emitter in Solid. The React panel adapter forwards committed props and disposes its Solid root on unmount. The history commands still run through `ActionManager`, so the keyboard and pointer paths continue to share undo transactions. SVG paths are shared with the command palette.
+
+The zoom buttons subscribe to viewport changes in Solid. In the full desktop layout, Radix still manages menu focus and keyboard navigation. Solid updates the trigger's percentage and accessible name directly, while the React menu observes only whether zoom has reached a limit.
+
 ## Migration boundaries
 
 Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.

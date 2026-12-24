@@ -14,6 +14,7 @@ const MenuTrigger = ({
   className?: string;
   children: React.ReactNode;
   onToggle: () => void;
+  ref?: React.Ref<HTMLButtonElement>;
   title?: string;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onSelect">) => {
   const editorInterface = useEditorInterface();

@@ -62,6 +62,7 @@ describe("zoom menu", () => {
     fireEvent.click(getItem("zoomIn"));
     expect(h.state.zoom.value).toBeGreaterThan(1);
     expect(getTrigger().textContent).toBe("110%");
+    expect(getTrigger().getAttribute("aria-label")).toBe("Zoom: 110%");
     expect(getMenu()).not.toBeNull();
 
     fireEvent.click(getItem("resetZoom"));

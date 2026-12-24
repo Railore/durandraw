@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Popover } from "radix-ui";
 
 import { CLASSES, MAX_ZOOM, MIN_ZOOM } from "@excalidraw/common";
@@ -42,6 +42,7 @@ import {
   useExcalidrawSetAppState,
 } from "./App.context";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
+import { mountZoomLevel } from "./ZoomPanel.solid";
 import { Tooltip } from "./Tooltip";
 import { PropertiesPopover } from "./PropertiesPopover";
 import {
@@ -936,8 +937,15 @@ export const ZoomActions = ({
 const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
   const [isOpen, setIsOpen] = useState(false);
   const setAppState = useExcalidrawSetAppState();
-  const zoomValue = useAppStateValue((appState) => appState.zoom.value);
-  const zoomLevel = `${(zoomValue * 100).toFixed(0)}%`;
+  const trigger = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(
+    () => mountZoomLevel(trigger.current!, actionManager.app),
+    [actionManager],
+  );
+  // Radix only needs a menu update at a zoom limit.
+  const limit = useAppStateValue(({ zoom }) =>
+    zoom.value >= MAX_ZOOM ? "max" : zoom.value <= MIN_ZOOM ? "min" : null,
+  );
 
   const renderItem = (
     action:
@@ -967,14 +975,14 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
     <DropdownMenu open={isOpen}>
       <DropdownMenu.Trigger
         className="zoom-menu-trigger"
-        aria-label={`${t("labels.zoom")}: ${zoomLevel}`}
+        ref={trigger}
         data-testid="zoom-menu-trigger"
         onToggle={() => {
           setIsOpen(!isOpen);
           setAppState({ openMenu: null, openPopup: null });
         }}
       >
-        {zoomLevel}
+        {null}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
         className="zoom-menu"
@@ -982,10 +990,10 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
         onClickOutside={() => setIsOpen(false)}
       >
         {renderItem(actionZoomIn, t("buttons.zoomIn"), {
-          disabled: zoomValue >= MAX_ZOOM,
+          disabled: limit === "max",
         })}
         {renderItem(actionZoomOut, t("buttons.zoomOut"), {
-          disabled: zoomValue <= MIN_ZOOM,
+          disabled: limit === "min",
         })}
         <DropdownMenu.Separator />
         {renderItem(actionZoomToFit, t("buttons.zoomToFit"))}

@@ -43,4 +43,3 @@ The web app in [`excalidraw-app/`](excalidraw-app) also supports:
 - 🔒 **End-to-end encryption**: the server can't read what you draw.
 - 💾 **Local-first**: autosaves to the browser.
 - 🔗 **Shareable links**: export to a read-only link you can share with others.
-- ✨ **Generative AI**: text to diagram and wireframe to code.

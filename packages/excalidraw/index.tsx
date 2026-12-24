@@ -114,7 +114,6 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     children,
     validateEmbeddable,
     renderEmbeddable,
-    aiEnabled,
     showDeprecatedFonts,
     fontProviders,
     fontPickerTip,
@@ -260,7 +259,6 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           onDuplicate={onDuplicate}
           validateEmbeddable={validateEmbeddable}
           renderEmbeddable={renderEmbeddable}
-          aiEnabled={aiEnabled !== false}
           showDeprecatedFonts={showDeprecatedFonts}
           fontProviders={fontProviders}
           fontPickerTip={fontPickerTip}
@@ -281,8 +279,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
 const isUIConfigSame = (prev: UIConfig, next: UIConfig) => {
   const getControls = (config: UIConfig) =>
     ("enabled" in config ? config.enabled : config.disabled) as
-      | Record<string, boolean | undefined>
-      | undefined;
+      Record<string, boolean | undefined> | undefined;
   if ("enabled" in prev !== "enabled" in next) {
     return false;
   }
@@ -523,19 +520,6 @@ export { LiveCollaborationTrigger };
 export { Stats } from "./components/Stats";
 
 export { DefaultSidebar } from "./components/DefaultSidebar";
-export { TTDDialog } from "./components/TTDDialog/TTDDialog";
-export { TTDDialogTrigger } from "./components/TTDDialog/TTDDialogTrigger";
-export {
-  TTDStreamFetch,
-  parseSSEStream,
-} from "./components/TTDDialog/utils/TTDStreamFetch";
-export type { StreamChunk } from "./components/TTDDialog/utils/TTDStreamFetch";
-export type {
-  TTDPersistenceAdapter,
-  SavedChat,
-  SavedChats,
-} from "./components/TTDDialog/types";
-
 export type {
   ViewportStatusFrame,
   ElementRenderOverride,
@@ -600,7 +584,6 @@ export {
 
 export { elementsOverlappingBBox } from "@excalidraw/element";
 
-export { DiagramToCodePlugin } from "./components/DiagramToCodePlugin/DiagramToCodePlugin";
 export { getDataURL } from "./data/blob";
 export { isElementLink } from "@excalidraw/element";
 
@@ -640,9 +623,7 @@ export function useExcalidrawStateValue<T>(
 ): T | undefined;
 export function useExcalidrawStateValue(
   selector:
-    | keyof AppState
-    | (keyof AppState)[]
-    | ((appState: AppState) => unknown),
+    keyof AppState | (keyof AppState)[] | ((appState: AppState) => unknown),
 ) {
   return _useAppStateValue(selector as any, false);
 }

@@ -38,14 +38,14 @@ export type {
 };
 
 export type ChartType = "bar" | "line" | "radar";
-export type Theme = typeof THEME[keyof typeof THEME];
+export type Theme = (typeof THEME)[keyof typeof THEME];
 export type GroupId = string;
 export type PointerType = "mouse" | "pen" | "touch";
 export type StrokeRoundness = "round" | "sharp";
-export type TextAlign = typeof TEXT_ALIGN[keyof typeof TEXT_ALIGN];
+export type TextAlign = (typeof TEXT_ALIGN)[keyof typeof TEXT_ALIGN];
 
 type VerticalAlignKeys = keyof typeof VERTICAL_ALIGN;
-export type VerticalAlign = typeof VERTICAL_ALIGN[VerticalAlignKeys];
+export type VerticalAlign = (typeof VERTICAL_ALIGN)[VerticalAlignKeys];
 export type FractionalIndex = string & { _brand: "franctionalIndex" };
 
 export type BoundElement = Readonly<{
@@ -179,8 +179,7 @@ export type ExcalidrawIframeElement = _ExcalidrawElementBase &
   }>;
 
 export type ExcalidrawIframeLikeElement =
-  | ExcalidrawIframeElement
-  | ExcalidrawEmbeddableElement;
+  ExcalidrawIframeElement | ExcalidrawEmbeddableElement;
 
 export type IframeData = {
   intrinsicSize: { w: number; h: number };
@@ -228,8 +227,7 @@ export type ExcalidrawMagicFrameElement = _ExcalidrawElementBase & {
 };
 
 export type ExcalidrawFrameLikeElement =
-  | ExcalidrawFrameElement
-  | ExcalidrawMagicFrameElement;
+  ExcalidrawFrameElement | ExcalidrawMagicFrameElement;
 
 /**
  * These are elements that don't have any additional properties.
@@ -390,10 +388,7 @@ export type CardinalityArrowhead =
   | "cardinality_zero_or_many";
 
 export type ArrowheadLegacy =
-  | "dot"
-  | "crowfoot_one"
-  | "crowfoot_many"
-  | "crowfoot_one_or_many";
+  "dot" | "crowfoot_one" | "crowfoot_many" | "crowfoot_one_or_many";
 
 export type Arrowhead =
   | "arrow"
@@ -520,18 +515,14 @@ export type NonDeletedSceneElementsMap = Map<
   MakeBrand<"NonDeletedSceneElementsMap">;
 
 export type ElementsMapOrArray =
-  | readonly ExcalidrawElement[]
-  | Readonly<ElementsMap>;
+  readonly ExcalidrawElement[] | Readonly<ElementsMap>;
 
 export type NonDeletedElementsMapOrArray =
   | readonly NonDeletedExcalidrawElement[]
   | Readonly<NonDeletedElementsMap | NonDeletedSceneElementsMap>;
 
 export type ExcalidrawLinearElementSubType =
-  | "line"
-  | "sharpArrow"
-  | "curvedArrow"
-  | "elbowArrow";
+  "line" | "sharpArrow" | "curvedArrow" | "elbowArrow";
 
 export type ConvertibleGenericTypes = "rectangle" | "diamond" | "ellipse";
 export type ConvertibleLinearTypes = ExcalidrawLinearElementSubType;
@@ -588,7 +579,6 @@ export type ToolType =
   | "eraser"
   | "hand"
   | "frame"
-  | "magicframe"
   | "stickynote"
   | "embeddable"
   | "laser"
@@ -628,11 +618,7 @@ export type Offsets = Partial<{
 export type SVGPathString = string & { __brand: "SVGPathString" };
 
 export type ElementShape =
-  | Drawable
-  | Drawable[]
-  | Path2D
-  | (Drawable | SVGPathString)[]
-  | null;
+  Drawable | Drawable[] | Path2D | (Drawable | SVGPathString)[] | null;
 
 export type ElementShapes = {
   rectangle: Drawable;

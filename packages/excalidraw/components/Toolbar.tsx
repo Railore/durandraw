@@ -4,7 +4,6 @@ import { useState } from "react";
 import { KEYS } from "@excalidraw/common";
 
 import { trackEvent } from "../analytics";
-import { useTunnels } from "../context/tunnels";
 import { getFoldedTools } from "../hooks/useToolbarFolding";
 import { t } from "../i18n";
 
@@ -23,7 +22,6 @@ import {
   LassoIcon,
   laserPointerToolIcon,
   bucketFillIcon,
-  MagicIcon,
   mermaidLogoIcon,
   DotsIcon,
 } from "./icons";
@@ -73,7 +71,6 @@ const ExtraToolsDropdown = ({
 }) => {
   const [isExtraToolsMenuOpen, setIsExtraToolsMenuOpen] = useState(false);
   const isFullStylesPanel = useStylesPanelMode() === "full";
-  const { TTDDialogTriggerTunnel } = useTunnels();
 
   const imageToolSelected = activeTool.type === "image";
   const frameToolSelected = activeTool.type === "frame";
@@ -115,20 +112,20 @@ const ExtraToolsDropdown = ({
         {foldedToolSelected
           ? TOOLS[foldedToolSelected].icon
           : imageToolSelected
-          ? ImageIcon
-          : frameToolSelected
-          ? frameToolIcon
-          : embeddableToolSelected
-          ? EmbedIcon
-          : isFullStylesPanel && drawShapeToolSelected
-          ? drawShapeToolIcon
-          : laserToolSelected && !app.props.isCollaborating
-          ? laserPointerToolIcon
-          : lassoToolSelected
-          ? LassoIcon
-          : bucketFillToolSelected
-          ? bucketFillIcon
-          : DotsIcon}
+            ? ImageIcon
+            : frameToolSelected
+              ? frameToolIcon
+              : embeddableToolSelected
+                ? EmbedIcon
+                : isFullStylesPanel && drawShapeToolSelected
+                  ? drawShapeToolIcon
+                  : laserToolSelected && !app.props.isCollaborating
+                    ? laserPointerToolIcon
+                    : lassoToolSelected
+                      ? LassoIcon
+                      : bucketFillToolSelected
+                        ? bucketFillIcon
+                        : DotsIcon}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
         onClickOutside={() => setIsExtraToolsMenuOpen(false)}
@@ -226,28 +223,13 @@ const ExtraToolsDropdown = ({
             {t("toolBar.lasso")}
           </DropdownMenu.Item>
         )}
-        <div style={{ margin: "6px 0", fontSize: 14, fontWeight: 600 }}>
-          Generate
-        </div>
-        {app.props.aiEnabled !== false && <TTDDialogTriggerTunnel.Out />}
         <DropdownMenu.Item
           onSelect={() => app.setOpenDialog({ name: "ttd", tab: "mermaid" })}
           icon={mermaidLogoIcon}
-          data-testid="toolbar-embeddable"
+          data-testid="toolbar-mermaid"
         >
           {t("toolBar.mermaidToExcalidraw")}
         </DropdownMenu.Item>
-        {app.props.aiEnabled !== false && app.plugins.diagramToCode && (
-          <DropdownMenu.Item
-            onSelect={() => app.onMagicframeToolSelect()}
-            icon={MagicIcon}
-            data-testid="toolbar-magicframe"
-            badge={<DropdownMenu.Item.Badge>AI</DropdownMenu.Item.Badge>}
-            disabled={isToolButtonDisabled(app, "magicframe")}
-          >
-            {t("toolBar.magicframe")}
-          </DropdownMenu.Item>
-        )}
       </DropdownMenu.Content>
     </DropdownMenu>
   );

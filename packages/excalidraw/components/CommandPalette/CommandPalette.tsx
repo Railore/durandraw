@@ -49,7 +49,6 @@ import {
   bucketFillIcon,
   ExportImageIcon,
   mermaidLogoIcon,
-  brainIconThin,
   LibraryIcon,
   historyCommandIcon,
 } from "../icons";
@@ -623,27 +622,10 @@ function CommandPaletteInner({
           },
         },
         {
-          label: `${t("labels.textToDiagram")}...`,
-          category: DEFAULT_CATEGORIES.tools,
-          icon: brainIconThin,
-          viewMode: false,
-          predicate: appProps.aiEnabled,
-          perform: () => {
-            setAppState((state) => ({
-              ...state,
-              openDialog: {
-                name: "ttd",
-                tab: "text-to-diagram",
-              },
-            }));
-          },
-        },
-        {
           label: `${t("toolBar.mermaidToExcalidraw")}...`,
           category: DEFAULT_CATEGORIES.tools,
           icon: mermaidLogoIcon,
           viewMode: false,
-          predicate: appProps.aiEnabled,
           perform: () => {
             setAppState((state) => ({
               ...state,
@@ -654,16 +636,6 @@ function CommandPaletteInner({
             }));
           },
         },
-        // {
-        //   label: `${t("toolBar.magicframe")}...`,
-        //   category: DEFAULT_CATEGORIES.tools,
-        //   icon: MagicIconThin,
-        //   viewMode: false,
-        //   predicate: appProps.aiEnabled,
-        //   perform: () => {
-        //     app.onMagicframeToolSelect();
-        //   },
-        // },
       ];
 
       const allCommands = [
@@ -821,8 +793,8 @@ function CommandPaletteInner({
         event.key === KEYS.ARROW_DOWN
           ? (index + 1) % selectableCommands.length
           : index <= 0
-          ? selectableCommands.length - 1
-          : index - 1;
+            ? selectableCommands.length - 1
+            : index - 1;
       const nextItem = selectableCommands[nextIndex];
       if (nextItem) {
         setCurrentCommand(nextItem);

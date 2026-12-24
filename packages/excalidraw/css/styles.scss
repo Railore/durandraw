@@ -39,8 +39,9 @@ body.excalidraw-cursor-resize * {
 }
 
 .excalidraw {
-  --ui-font: Assistant, system-ui, BlinkMacSystemFont, -apple-system, Segoe UI,
-    Roboto, Helvetica, Arial, sans-serif;
+  --ui-font:
+    Assistant, system-ui, BlinkMacSystemFont, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, sans-serif;
   --viewport-status-frame-border-width: 0px;
 
   &.excalidraw--viewport-status-border {
@@ -573,10 +574,9 @@ body.excalidraw-cursor-resize * {
     // the toolbar moves aside for it instead of covering it. The toolbar
     // track is `minmax(<fully folded>, <unfolded>)` once `useToolbarFolding`
     // has measured the toolbar (`auto` until then, or where it can't measure)
-    grid-template-columns: minmax(auto, 1fr) var(--exc-toolbar-track, auto) minmax(
-        auto,
-        1fr
-      );
+    grid-template-columns:
+      minmax(auto, 1fr) var(--exc-toolbar-track, auto)
+      minmax(auto, 1fr);
     // clearance between the toolbar and the side columns
     column-gap: 1rem;
     min-height: 0;
@@ -819,13 +819,19 @@ body.excalidraw-cursor-resize * {
     appearance: none;
     background-image: var(--dropdown-icon);
     background-repeat: no-repeat;
-    background-position: right 0.7rem top 50%, 0 0;
+    background-position:
+      right 0.7rem top 50%,
+      0 0;
 
     :root[dir="rtl"] & {
-      background-position: left 0.7rem top 50%, 0 0;
+      background-position:
+        left 0.7rem top 50%,
+        0 0;
     }
 
-    background-size: 0.65em auto, 100%;
+    background-size:
+      0.65em auto,
+      100%;
 
     &:focus {
       box-shadow: 0 0 0 2px var(--focus-highlight-color);
@@ -1042,8 +1048,8 @@ body.excalidraw-cursor-resize * {
     .zoom-actions,
     .main-menu-trigger,
     .scroll-back-to-content {
-      transition: background-color var(--zen-mode-transition-duration)
-          ease-in-out,
+      transition:
+        background-color var(--zen-mode-transition-duration) ease-in-out,
         border-color var(--zen-mode-transition-duration) ease-in-out,
         box-shadow var(--zen-mode-transition-duration) ease-in-out,
         opacity var(--zen-mode-transition-duration) ease-in-out,
@@ -1305,31 +1311,6 @@ body.excalidraw-cursor-resize * {
     align-items: center;
     justify-content: center;
     border-radius: var(--embeddable-radius);
-  }
-
-  .excalidraw__embeddable__generating {
-    position: absolute;
-    z-index: 1;
-    bottom: 1rem;
-    right: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    font-size: 0.875rem;
-    font-family: "Assistant";
-    pointer-events: none;
-
-    .Spinner {
-      --spinner-color: #fff;
-
-      flex: 0 0 auto;
-      height: auto;
-      margin: 0;
-    }
   }
 
   .excalidraw__embeddable__outer {

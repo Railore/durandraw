@@ -818,7 +818,7 @@ const LayerUI = ({
       {/* Keep supporting surfaces available to host-supplied UI, including
           MainMenu.DefaultItems. */}
       <DefaultOverwriteConfirmDialog />
-      {appState.openDialog?.name === "ttd" && <TTDDialog __fallback />}
+      {appState.openDialog?.name === "ttd" && <TTDDialog />}
       {/* ------------------------------------------------------------------ */}
 
       {defaultUIEnabled && appState.isLoading && <LoadingMessage delay={250} />}
@@ -854,8 +854,8 @@ const LayerUI = ({
                     ? "strokeColor"
                     : "backgroundColor"
                   : colorPickerType === "elementBackground"
-                  ? "backgroundColor"
-                  : "strokeColor";
+                    ? "backgroundColor"
+                    : "strokeColor";
 
               if (selectedElements.length) {
                 const elementsMap = arrayToMap(elements);
@@ -898,19 +898,20 @@ const LayerUI = ({
         />
       )}
       <ActiveConfirmDialog />
-      {defaultUIEnabled && appState.openDialog?.name === "elementLinkSelector" && (
-        <ElementLinkDialog
-          sourceElementId={appState.openDialog.sourceElementId}
-          onClose={() => {
-            setAppState({
-              openDialog: null,
-            });
-          }}
-          scene={app.scene}
-          appState={appState}
-          generateLinkForSelection={generateLinkForSelection}
-        />
-      )}
+      {defaultUIEnabled &&
+        appState.openDialog?.name === "elementLinkSelector" && (
+          <ElementLinkDialog
+            sourceElementId={appState.openDialog.sourceElementId}
+            onClose={() => {
+              setAppState({
+                openDialog: null,
+              });
+            }}
+            scene={app.scene}
+            appState={appState}
+            generateLinkForSelection={generateLinkForSelection}
+          />
+        )}
       <tunnels.OverwriteConfirmDialogTunnel.Out />
       {renderImageExportDialog()}
       {renderJSONExportDialog()}

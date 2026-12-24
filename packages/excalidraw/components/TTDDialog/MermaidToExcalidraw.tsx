@@ -11,7 +11,6 @@ import {
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { useApp } from "../App.context";
-import { ArrowRightIcon } from "../icons";
 import { EditorLocalStorage } from "../../data/EditorLocalStorage";
 import { t } from "../../i18n";
 import Trans from "../Trans";
@@ -22,7 +21,6 @@ import { TTDDialogInput } from "./TTDDialogInput";
 import { TTDDialogOutput } from "./TTDDialogOutput";
 import { TTDDialogPanel } from "./TTDDialogPanel";
 import { TTDDialogPanels } from "./TTDDialogPanels";
-import { TTDDialogSubmitShortcut } from "./TTDDialogSubmitShortcut";
 import {
   getMermaidErrorLineNumber,
   isMermaidAutoFixableError,
@@ -67,25 +65,22 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 /** a link to the Mermaid syntax docs of a diagram type */
-const mermaidSyntaxLink = (page: string) => (el: React.ReactNode) =>
-  (
-    <a
-      href={`https://mermaid.js.org/syntax/${page}.html`}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {el}
-    </a>
-  );
+const mermaidSyntaxLink = (page: string) => (el: React.ReactNode) => (
+  <a
+    href={`https://mermaid.js.org/syntax/${page}.html`}
+    target="_blank"
+    rel="noreferrer"
+  >
+    {el}
+  </a>
+);
 
 const MermaidToExcalidraw = ({
   mermaidToExcalidrawLib,
   onRetryLoad,
-  isActive,
 }: {
   mermaidToExcalidrawLib: MermaidToExcalidrawLibProps;
   onRetryLoad?: () => void;
-  isActive?: boolean;
 }) => {
   const [text, setText] = useState(
     () =>
@@ -143,11 +138,9 @@ const MermaidToExcalidraw = ({
       }
     };
 
-    if (isActive) {
-      doRender();
-      debouncedSaveMermaidDefinition(deferredText);
-    }
-  }, [deferredText, mermaidToExcalidrawLib, isActive, theme, app]);
+    doRender();
+    debouncedSaveMermaidDefinition(deferredText);
+  }, [deferredText, mermaidToExcalidrawLib, theme, app]);
 
   useEffect(() => {
     const flush = () => debouncedSaveMermaidDefinition.flush();
@@ -166,7 +159,6 @@ const MermaidToExcalidraw = ({
     const errorMessage = error?.message ?? "";
     const sourceText = deferredText;
     const shouldTryAutoFix =
-      isActive &&
       isMermaidAutoFixableError(errorMessage) &&
       !!sourceText.trim() &&
       mermaidToExcalidrawLib.status === "loaded";
@@ -242,7 +234,7 @@ const MermaidToExcalidraw = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [deferredText, error?.message, isActive, mermaidToExcalidrawLib]);
+  }, [deferredText, error?.message, mermaidToExcalidrawLib]);
 
   const onInsertToEditor = () => {
     insertToEditor({
@@ -287,19 +279,7 @@ const MermaidToExcalidraw = ({
             }}
           />
         </TTDDialogPanel>
-        <TTDDialogPanel
-          panelActions={[
-            {
-              action: () => {
-                onInsertToEditor();
-              },
-              label: t("mermaid.button"),
-              icon: ArrowRightIcon,
-              variant: "button",
-            },
-          ]}
-          renderSubmitShortcut={() => <TTDDialogSubmitShortcut />}
-        >
+        <TTDDialogPanel onInsert={onInsertToEditor}>
           <TTDDialogOutput
             canvasRef={canvasRef}
             loadStatus={mermaidToExcalidrawLib.status}

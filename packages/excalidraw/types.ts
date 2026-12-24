@@ -424,7 +424,7 @@ export interface AppState extends ElementsState {
     | null
     | { name: "imageExport"; confirmClipboardSize?: boolean }
     | { name: "help" | "jsonExport" }
-    | { name: "ttd"; tab: "text-to-diagram" | "mermaid" }
+    | { name: "ttd"; tab: "mermaid" }
     | { name: "commandPalette" }
     | { name: "settings" }
     | { name: "elementLinkSelector"; sourceElementId: ExcalidrawElement["id"] }
@@ -1137,7 +1137,6 @@ export interface ExcalidrawProps {
     element: NonDeleted<ExcalidrawEmbeddableElement>,
     appState: AppState,
   ) => JSX.Element | null;
-  aiEnabled?: boolean;
   showDeprecatedFonts?: boolean;
   /**
    * Font providers for custom font support, keyed by provider key. Custom
@@ -1298,7 +1297,6 @@ export type AppProps = Merge<
     handleKeyboardGlobally: boolean;
     isCollaborating: boolean;
     children?: React.ReactNode;
-    aiEnabled: boolean;
   }
 >;
 
@@ -1337,7 +1335,6 @@ export type AppClassProperties = {
   setActiveTool: App["setActiveTool"];
   setOpenDialog: App["setOpenDialog"];
   insertEmbeddableElement: App["insertEmbeddableElement"];
-  onMagicframeToolSelect: App["onMagicframeToolSelect"];
   getName: App["getName"];
   dismissLinearEditor: App["dismissLinearEditor"];
   flowchart: App["flowchart"];
@@ -1356,8 +1353,6 @@ export type AppClassProperties = {
   modifiers: App["modifiers"];
   isToolLocked: App["isToolLocked"];
   getEffectiveGridSize: App["getEffectiveGridSize"];
-  setPlugins: App["setPlugins"];
-  plugins: App["plugins"];
   visibleElements: App["visibleElements"];
   excalidrawContainerValue: App["excalidrawContainerValue"];
 
@@ -1633,18 +1628,6 @@ export type Primitive =
   number | string | boolean | bigint | symbol | null | undefined;
 
 export type JSONValue = string | number | boolean | null | object;
-
-/** Runtime gridSize value. Null indicates disabled grid. */
-export type GenerateDiagramToCode = (props: {
-  frame: NonDeleted<ExcalidrawMagicFrameElement>;
-  children: readonly NonDeletedExcalidrawElement[];
-  /**
-   * Optional streaming hook. Call with the accumulated response text as it
-   * streams in so the editor can progressively render the partial HTML
-   * inside the generated frame.
-   */
-  onPartial?: (html: string) => void;
-}) => MaybePromise<{ html: string }>;
 
 /**
  * Value of the `data-viewport-ui` attribute, marking a DOM node as a UI

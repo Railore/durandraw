@@ -432,6 +432,8 @@ describe("collaboration message formats", () => {
 
     it("sends a pointer and the change it made as one message", async () => {
       await joinRoom();
+      // Let the initial scene sync clear the send throttle before the gesture.
+      await settle();
       mocks.emitted.length = 0;
 
       sendPointer(5);

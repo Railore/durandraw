@@ -2,7 +2,6 @@ import {
   Excalidraw,
   LiveCollaborationTrigger,
   Region,
-  TTDDialogTrigger,
   CaptureUpdateAction,
   reconcileElements,
   useEditorInterface,
@@ -130,7 +129,7 @@ import DebugCanvas, {
   loadSavedDebugState,
 } from "./components/DebugCanvas";
 import { useSimulatedCollaborators } from "./debugCollaborators";
-import { AIComponents } from "./components/AI";
+import { MermaidCache } from "./components/MermaidCache";
 import { fontProviders } from "./data/googleFonts";
 
 import "./index.scss";
@@ -1024,9 +1023,7 @@ const ExcalidrawWrapper = ({
           <OverwriteConfirmDialog.Actions.SaveToDisk />
         </OverwriteConfirmDialog>
         <AppFooter onChange={() => excalidrawAPI?.refresh()} />
-        {excalidrawAPI && <AIComponents excalidrawAPI={excalidrawAPI} />}
-
-        <TTDDialogTrigger />
+        <MermaidCache />
         {isCollaborating && isOffline && (
           <div className="alertalert--warning">
             {t("alerts.collabOfflineWarning")}

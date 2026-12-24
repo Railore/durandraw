@@ -16,7 +16,6 @@ type TunnelsContextValue = {
   DefaultSidebarTriggerTunnel: Tunnel;
   DefaultSidebarTabTriggersTunnel: Tunnel;
   OverwriteConfirmDialogTunnel: Tunnel;
-  TTDDialogTriggerTunnel: Tunnel;
   /** host-registered `<Region.Item>`s */
   regions: RegionRegistry;
   // this can be removed once we create jotai stores per each editor
@@ -42,7 +41,6 @@ export const useInitializeTunnels = () => {
       DefaultSidebarTriggerTunnel: tunnel(),
       DefaultSidebarTabTriggersTunnel: tunnel(),
       OverwriteConfirmDialogTunnel: tunnel(),
-      TTDDialogTriggerTunnel: tunnel(),
       regions: new RegionRegistry(),
       tunnelsJotai,
     };

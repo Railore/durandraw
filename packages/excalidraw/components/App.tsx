@@ -103,7 +103,6 @@ import {
   newFrameElement,
   newFreeDrawElement,
   newEmbeddableElement,
-  newMagicFrameElement,
   newStickyNoteElement,
   newIframeElement,
   newArrowElement,
@@ -126,7 +125,6 @@ import {
   isUsingAdaptiveRadius,
   isIframeElement,
   isIframeLikeElement,
-  isMagicFrameElement,
   isTextBindableContainer,
   isElbowArrow,
   isEllipseArcElement,
@@ -164,7 +162,6 @@ import {
   elementOverlapsWithFrame,
   updateFrameMembershipOfSelectedElements,
   getFrameLikeTitle,
-  getElementsOverlappingFrame,
   hitElementBoundText,
   hitElementItself,
   isElementLink,
@@ -227,13 +224,11 @@ import type {
   NonDeletedExcalidrawElement,
   ExcalidrawTextContainer,
   ExcalidrawFrameLikeElement,
-  ExcalidrawMagicFrameElement,
   ExcalidrawIframeLikeElement,
   IframeData,
   ExcalidrawIframeElement,
   ExcalidrawEmbeddableElement,
   Ordered,
-  MagicGenerationData,
   ExcalidrawArrowElement,
   ExcalidrawElbowArrowElement,
   SceneElementsMap,
@@ -376,7 +371,6 @@ import { ViewportStatusBorder } from "./ViewportStatusFrame/ViewportStatusFrame"
 import LayerUI from "./LayerUI";
 import { ElementCanvasButton } from "./MagicButton";
 import { SVGLayer } from "./SVGLayer";
-import Spinner from "./Spinner";
 import { searchItemInFocusAtom } from "./SearchMenu";
 import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
 import { hideTooltip } from "./Tooltip";
@@ -385,7 +379,7 @@ import NewElementCanvas from "./canvases/NewElementCanvas";
 import { isPointHittingLink } from "./hyperlink/helpers";
 import { AppHost } from "./App.host";
 import { CursorHint, CursorHints } from "./CursorHint";
-import { MagicIcon, copyIcon, fullscreenIcon } from "./icons";
+import { copyIcon, fullscreenIcon } from "./icons";
 import { AppStateObserver, type OnStateChange } from "./AppStateObserver";
 
 import { findShapeByKey, TOGGLE_TOOLS } from "./Tools";
@@ -442,7 +436,6 @@ import type {
   EmbedsValidationStatus,
   ElementsPendingErasure,
   ExcalidrawImperativeAPIEventMap,
-  GenerateDiagramToCode,
   NullableGridSize,
   UIConfig,
   UIControl,
@@ -1446,18 +1439,11 @@ class App extends React.Component<AppProps, AppState> {
     return this.iFrameRefs.get(element.id);
   }
 
-  /**
-   * AI-generated iframe elements aren't interactive while their generation
-   * is still in progress (the partial content is render-only).
-   */
   private isIframeLikeInteractive(element: ExcalidrawElement): boolean {
-    if (isIframeElement(element)) {
-      const data =
-        element.customData?.generationData ??
-        this.magicGenerations.get(element.id);
-      return data?.status !== "pending";
-    }
-    return true;
+    return (
+      !isIframeElement(element) ||
+      element.customData?.generationData?.status !== "pending"
+    );
   }
 
   private handleIframeLikeElementHover = ({
@@ -1777,19 +1763,11 @@ class App extends React.Component<AppProps, AppState> {
           }
 
           let src: IframeData | null;
-          let isPendingGeneration = false;
 
           if (isIframeElement(el)) {
-            src = null;
-
-            const data: MagicGenerationData = (el.customData?.generationData ??
-              this.magicGenerations.get(el.id)) || {
-              status: "error",
-              message: "No generation data",
-              code: "ERR_NO_GENERATION_DATA",
-            };
-
-            if (data.status === "done") {
+            // Older drawings can contain HTML saved by the former wireframe tool.
+            const data = el.customData?.generationData;
+            if (data?.status === "done") {
               const html = data.html;
               src = {
                 intrinsicSize: { w: el.width, h: el.height },
@@ -1798,63 +1776,7 @@ class App extends React.Component<AppProps, AppState> {
                   return html;
                 },
               } as const;
-            } else if (data.status === "pending") {
-              src = {
-                intrinsicSize: { w: el.width, h: el.height },
-                type: "document",
-                srcdoc: () => {
-                  return createSrcDoc(`
-                    <style>
-                      html, body {
-                        width: 100%;
-                        height: 100%;
-                        margin: 0;
-                      }
-                    </style>
-                    <script>
-                      // progressively renders the partial HTML snapshots the
-                      // editor streams in during generation by document.write-
-                      // ing them into this very document — feeding the
-                      // browser's incremental HTML parser, so incomplete
-                      // markup renders progressively
-                      // (see App.onMagicFrameGenerate)
-                      let writtenLength = 0;
-                      let opened = false;
-
-                      const onPartialMessage = (event) => {
-                        const data = event.data;
-                        if (
-                          !data ||
-                          data.type !== "excalidraw:diagramToCode:partial" ||
-                          typeof data.html !== "string" ||
-                          data.html.length <= writtenLength
-                        ) {
-                          return;
-                        }
-                        if (!opened) {
-                          opened = true;
-                          document.open();
-                          // document.open() wipes all listeners from both the
-                          // document and the window, so re-register
-                          window.addEventListener("message", onPartialMessage);
-                        }
-                        document.write(data.html.slice(writtenLength));
-                        writtenLength = data.html.length;
-                      };
-
-                      window.addEventListener("message", onPartialMessage);
-                    </script>
-                  `);
-                },
-              } as const;
-              isPendingGeneration = true;
             } else {
-              let message: string;
-              if (data.code === "ERR_GENERATION_INTERRUPTED") {
-                message = "Generation was interrupted...";
-              } else {
-                message = data.message || "Generation failed";
-              }
               src = {
                 intrinsicSize: { w: el.width, h: el.height },
                 type: "document",
@@ -1877,7 +1799,7 @@ class App extends React.Component<AppProps, AppState> {
                       }
                     </style>
                     <h1>Error!</h1>
-                    <h3>${message}</h3>
+                    <h3>No saved preview available</h3>
                   `);
                 },
               } as const;
@@ -2018,12 +1940,6 @@ class App extends React.Component<AppProps, AppState> {
                     )}
                   </div>
                 </div>
-                {isPendingGeneration && (
-                  <div className="excalidraw__embeddable__generating">
-                    <Spinner size="1em" />
-                    Generating…
-                  </div>
-                )}
               </div>
             </div>
           );
@@ -2495,27 +2411,6 @@ class App extends React.Component<AppProps, AppState> {
                               />
                             )}
                           {this.isDefaultUIEnabled() &&
-                            this.props.aiEnabled !== false &&
-                            selectedElements.length === 1 &&
-                            isMagicFrameElement(firstSelectedElement) && (
-                              <ElementCanvasButtons
-                                element={firstSelectedElement}
-                                elementsMap={renderableElementsMap}
-                              >
-                                <ElementCanvasButton
-                                  title={t("labels.convertToCode")}
-                                  icon={MagicIcon}
-                                  checked={false}
-                                  onChange={() =>
-                                    this.onMagicFrameGenerate(
-                                      firstSelectedElement,
-                                      "button",
-                                    )
-                                  }
-                                />
-                              </ElementCanvasButtons>
-                            )}
-                          {this.isDefaultUIEnabled() &&
                             selectedElements.length === 1 &&
                             isIframeElement(firstSelectedElement) &&
                             firstSelectedElement.customData?.generationData
@@ -2813,172 +2708,6 @@ class App extends React.Component<AppProps, AppState> {
     }
   };
 
-  private magicGenerations = new Map<
-    ExcalidrawIframeElement["id"],
-    MagicGenerationData
-  >();
-
-  private updateMagicGeneration = ({
-    frameElement,
-    data,
-  }: {
-    frameElement: ExcalidrawIframeElement;
-    data: MagicGenerationData;
-  }) => {
-    if (data.status === "pending") {
-      // We don't wanna persist pending state to storage. It should be in-app
-      // state only.
-      // Thus reset so that we prefer local cache (if there was some
-      // generationData set previously)
-      this.scene.mutateElement(
-        frameElement,
-        {
-          customData: { generationData: undefined },
-        },
-        { informMutation: false, isDragging: false },
-      );
-    } else {
-      this.scene.mutateElement(
-        frameElement,
-        {
-          customData: { generationData: data },
-        },
-        { informMutation: false, isDragging: false },
-      );
-    }
-    this.magicGenerations.set(frameElement.id, data);
-    this.triggerRender();
-  };
-
-  public plugins: {
-    diagramToCode?: {
-      generate: GenerateDiagramToCode;
-    };
-  } = {};
-
-  public setPlugins(plugins: Partial<App["plugins"]>) {
-    Object.assign(this.plugins, plugins);
-  }
-
-  private async onMagicFrameGenerate(
-    magicFrame: Readonly<NonDeleted<ExcalidrawMagicFrameElement>>,
-    source: "button" | "upstream",
-  ) {
-    const generateDiagramToCode = this.plugins.diagramToCode?.generate;
-
-    if (!generateDiagramToCode) {
-      this.setState({
-        errorMessage: "No diagram to code plugin found",
-      });
-      return;
-    }
-
-    const magicFrameChildren = getElementsOverlappingFrame(
-      this.scene.getNonDeletedElements(),
-      magicFrame,
-      this.scene.getNonDeletedElementsMap(),
-    ).filter((el) => !isMagicFrameElement(el));
-
-    if (!magicFrameChildren.length) {
-      if (source === "button") {
-        this.setState({ errorMessage: "Cannot generate from an empty frame" });
-        trackEvent("ai", "generate (no-children)", "d2c");
-      } else {
-        this.setActiveTool({ type: "magicframe" });
-      }
-      return;
-    }
-
-    const frameElement = this.insertIframeElement({
-      sceneX: magicFrame.x + magicFrame.width + 30,
-      sceneY: magicFrame.y,
-      width: magicFrame.width,
-      height: magicFrame.height,
-    });
-
-    if (!frameElement) {
-      return;
-    }
-
-    this.updateMagicGeneration({
-      frameElement,
-      data: { status: "pending" },
-    });
-
-    this.setState({
-      selectedElementIds: { [frameElement.id]: true },
-    });
-
-    trackEvent("ai", "generate (start)", "d2c");
-    try {
-      const { html } = await generateDiagramToCode({
-        frame: magicFrame,
-        children: magicFrameChildren,
-        onPartial: (partialResponse) => {
-          // only stream into the frame while this generation is still pending
-          if (
-            this.magicGenerations.get(frameElement.id)?.status !== "pending"
-          ) {
-            return;
-          }
-          const htmlStartIndex = partialResponse.search(
-            /<!doctype html|<html[\s>]/i,
-          );
-          if (htmlStartIndex === -1) {
-            return;
-          }
-          // the pending iframe document renders the partial html itself
-          // (see the streaming shell in `renderEmbeddables`) — we only feed
-          // it snapshots of the html received so far
-          this.getHTMLIFrameElement(frameElement)?.contentWindow?.postMessage(
-            {
-              type: "excalidraw:diagramToCode:partial",
-              html: partialResponse.slice(htmlStartIndex),
-            },
-            "*",
-          );
-        },
-      });
-
-      trackEvent("ai", "generate (success)", "d2c");
-
-      if (!html.trim()) {
-        this.updateMagicGeneration({
-          frameElement,
-          data: {
-            status: "error",
-            code: "ERR_OAI",
-            message: "Nothing genereated :(",
-          },
-        });
-        return;
-      }
-
-      const parsedHtml =
-        html.includes("<!DOCTYPE html>") && html.includes("</html>")
-          ? html.slice(
-              html.indexOf("<!DOCTYPE html>"),
-              html.indexOf("</html>") + "</html>".length,
-            )
-          : html;
-
-      this.updateMagicGeneration({
-        frameElement,
-        data: { status: "done", html: parsedHtml },
-      });
-    } catch (error: any) {
-      trackEvent("ai", "generate (failed)", "d2c");
-      this.updateMagicGeneration({
-        frameElement,
-        data: {
-          status: "error",
-          code: "ERR_OAI",
-          message: error.message || "Unknown error during generation",
-        },
-      });
-    }
-  }
-
   private onIframeSrcCopy(element: ExcalidrawIframeElement) {
     if (element.customData?.generationData?.status === "done") {
       copyTextToSystemClipboard(element.customData.generationData.html);
@@ -2989,69 +2718,6 @@ class App extends React.Component<AppProps, AppState> {
       });
     }
   }
-
-  public onMagicframeToolSelect = () => {
-    const selectedElements = this.scene.getSelectedElements({
-      selectedElementIds: this.state.selectedElementIds,
-    });
-
-    if (selectedElements.length === 0) {
-      this.setActiveTool({ type: TOOL_TYPE.magicframe });
-      trackEvent("ai", "tool-select (empty-selection)", "d2c");
-    } else {
-      const selectedMagicFrame:
-        NonDeleted<ExcalidrawMagicFrameElement> | false =
-        selectedElements.length === 1 &&
-        isMagicFrameElement(selectedElements[0]) &&
-        selectedElements[0];
-
-      // case: user selected elements containing frame-like(s) or are frame
-      // members, we don't want to wrap into another magicframe
-      // (unless the only selected element is a magic frame which we reuse)
-      if (
-        !selectedMagicFrame &&
-        selectedElements.some((el) => isFrameLikeElement(el) || el.frameId)
-      ) {
-        this.setActiveTool({ type: TOOL_TYPE.magicframe });
-        return;
-      }
-
-      trackEvent("ai", "tool-select (existing selection)", "d2c");
-
-      let frame: NonDeleted<ExcalidrawMagicFrameElement>;
-      if (selectedMagicFrame) {
-        // a single magicframe already selected -> use it
-        frame = selectedMagicFrame;
-      } else {
-        // selected elements aren't wrapped in magic frame yet -> wrap now
-
-        const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
-        const padding = 50;
-
-        frame = newMagicFrameElement({
-          ...FRAME_STYLE,
-          x: minX - padding,
-          y: minY - padding,
-          width: maxX - minX + padding * 2,
-          height: maxY - minY + padding * 2,
-          opacity: 100,
-          locked: false,
-        });
-
-        this.insertNewElement(frame);
-
-        for (const child of selectedElements) {
-          this.scene.mutateElement(child, { frameId: frame.id });
-        }
-
-        this.setState({
-          selectedElementIds: { [frame.id]: true },
-        });
-      }
-
-      this.onMagicFrameGenerate(frame, "upstream");
-    }
-  };
 
   private openEyeDropper = ({ type }: { type: "stroke" | "background" }) => {
     this.host.setActiveEyeDropper({
@@ -8017,14 +7683,8 @@ class App extends React.Component<AppProps, AppState> {
       );
     } else if (this.state.activeTool.type === "custom") {
       this.cursor.applyForTool();
-    } else if (
-      this.state.activeTool.type === TOOL_TYPE.frame ||
-      this.state.activeTool.type === TOOL_TYPE.magicframe
-    ) {
-      this.createFrameElementOnPointerDown(
-        pointerDownState,
-        this.state.activeTool.type,
-      );
+    } else if (this.state.activeTool.type === TOOL_TYPE.frame) {
+      this.createFrameElementOnPointerDown(pointerDownState);
     } else if (this.state.activeTool.type === "laser") {
       this.laserTrails.startPath(
         pointerDownState.lastCoords.x,
@@ -9014,7 +8674,6 @@ class App extends React.Component<AppProps, AppState> {
 
   private createFrameElementOnPointerDown = (
     pointerDownState: PointerDownState,
-    type: Extract<ToolType, "frame" | "magicframe">,
   ): void => {
     const [gridX, gridY] = getGridPoint(
       pointerDownState.origin.x,
@@ -9032,10 +8691,7 @@ class App extends React.Component<AppProps, AppState> {
       ...FRAME_STYLE,
     } as const;
 
-    const frame =
-      type === TOOL_TYPE.magicframe
-        ? newMagicFrameElement(constructorOpts)
-        : newFrameElement(constructorOpts);
+    const frame = newFrameElement(constructorOpts);
 
     this.insertNewElement(frame);
 
@@ -11269,10 +10925,7 @@ class App extends React.Component<AppProps, AppState> {
     });
 
     // highlight elements that are to be added to frames on frames creation
-    if (
-      this.state.activeTool.type === TOOL_TYPE.frame ||
-      this.state.activeTool.type === TOOL_TYPE.magicframe
-    ) {
+    if (this.state.activeTool.type === TOOL_TYPE.frame) {
       this.setState({
         elementsToHighlight: getElementsInResizingFrame(
           this.scene.getNonDeletedElements(),

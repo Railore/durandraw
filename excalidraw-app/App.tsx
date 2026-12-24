@@ -120,7 +120,7 @@ import {
 } from "./data/LocalData";
 import { ShareDialog, shareDialogStateAtom } from "./share/ShareDialog";
 import CollabError, { collabErrorIndicatorAtom } from "./collab/CollabError";
-import { DrawingTabs, type DrawingEditorProps } from "./DrawingTabs";
+
 import { getPreferredLanguage } from "./app-language/language-detector";
 import { useAppLangCode } from "./app-language/language-state";
 import DebugCanvas, {
@@ -134,6 +134,7 @@ import { fontProviders } from "./data/googleFonts";
 
 import "./index.scss";
 
+import type { DrawingEditorProps } from "./Workspace.solid";
 import type { CollabAPI } from "./collab/Collab";
 
 polyfill();
@@ -1238,17 +1239,13 @@ const ExcalidrawWrapper = ({
   return editor;
 };
 
-const ExcalidrawApp = () => {
+const ExcalidrawApp = (props: DrawingEditorProps) => {
   return (
     <TopErrorBoundary>
       <Provider store={appJotaiStore}>
-        <DrawingTabs>
-          {(props) => (
-            <ExcalidrawAPIProvider key={props.drawing.id}>
-              <ExcalidrawWrapper {...props} />
-            </ExcalidrawAPIProvider>
-          )}
-        </DrawingTabs>
+        <ExcalidrawAPIProvider key={props.drawing.id}>
+          <ExcalidrawWrapper {...props} />
+        </ExcalidrawAPIProvider>
       </Provider>
     </TopErrorBoundary>
   );

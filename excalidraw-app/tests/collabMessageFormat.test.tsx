@@ -22,9 +22,10 @@ import {
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 import type { SocketId } from "@excalidraw/excalidraw/types";
 
-import ExcalidrawApp from "../App";
 import { WS_EVENTS, WS_SUBTYPES } from "../app_constants";
 import { JOIN_ANSWER_STEP } from "../collab/joinAnswers";
+
+import ExcalidrawApp from "./WorkspaceHost";
 
 const { h } = window;
 

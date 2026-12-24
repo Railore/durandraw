@@ -164,6 +164,9 @@ export const t = (
 /** @private atom used solely to rerender components using `useI18n` hook */
 const editorLangCodeAtom = atom(defaultLang.code);
 
+export const subscribeToLanguage = (notify: () => void) =>
+  editorJotaiStore.sub(editorLangCodeAtom, notify);
+
 // Should be used in components that fall under these cases:
 // - component is rendered as an <Excalidraw> child
 // - component is rendered internally by <Excalidraw>, but the component

@@ -4,6 +4,7 @@ import { parseEnv } from "node:util";
 
 import { compile } from "sass";
 
+import { solidViews } from "./solid";
 import {
   fontsDirectory,
   fontStylesheet,
@@ -126,7 +127,7 @@ export async function bundleApp(
       ".svg": "file",
       ".woff2": "file",
     },
-    plugins: [appAssets],
+    plugins: [solidViews, appAssets],
   });
 
   for (const log of result.logs) {

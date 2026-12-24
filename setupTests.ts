@@ -7,6 +7,7 @@ import { configure } from "@testing-library/react";
 import { diffStringsUnified } from "jest-diff";
 import { expect, vi } from "vitest";
 
+import { solidViews } from "./scripts/solid";
 import polyfill from "./packages/excalidraw/polyfill";
 import { yellow } from "./packages/excalidraw/tests/helpers/colorize";
 import {
@@ -17,9 +18,20 @@ import { mockThrottleRAF } from "./packages/excalidraw/tests/helpers/throttleRAF
 
 // Unlike Vite, Bun does not replace these asset imports during transpilation.
 // Tests do not need styles, but font export needs the real font file paths.
+Bun.plugin(solidViews);
 Bun.plugin({
   name: "excalidraw-test-assets",
   setup(build) {
+    // Bun tests run under Node export conditions, but jsdom needs the client
+    // implementation of both the renderer and the reactive runtime.
+    build.onResolve({ filter: /^solid-js(\/web)?$/ }, ({ path }) => ({
+      path: Bun.resolveSync(
+        path === "solid-js"
+          ? "solid-js/dist/solid.js"
+          : "solid-js/web/dist/web.js",
+        `${import.meta.dir}/excalidraw-app`,
+      ),
+    }));
     build.onLoad({ filter: /\.(?:css|scss)$/ }, () => ({
       contents: "export {};",
       loader: "js",

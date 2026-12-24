@@ -6,7 +6,10 @@ import { createInterface } from "node:readline";
 const server = spawn(
   process.execPath,
   ["scripts/dev.ts", "--host", "127.0.0.1", "--port", "0"],
-  { stdio: ["ignore", "pipe", "inherit"] },
+  {
+    stdio: ["ignore", "pipe", "inherit"],
+    env: { ...process.env, VITE_APP_DEV_DISABLE_LIVE_RELOAD: "true" },
+  },
 );
 const stopped = once(server, "exit");
 const lines = createInterface({ input: server.stdout });

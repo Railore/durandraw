@@ -111,6 +111,12 @@ describe("Test <MermaidToExcalidraw/>", () => {
 
   it("should open mermaid popup when active tool is mermaid", async () => {
     const dialog = document.querySelector(".ttd-dialog")!;
+    // The preview and the fallback editor finish loading independently.
+    await waitFor(() =>
+      expect(
+        dialog.querySelector("textarea.ttd-dialog-input")?.value,
+      ).toContain("flowchart TD"),
+    );
     await waitFor(() => expect(dialog.querySelector("canvas")).not.toBeNull());
     expect(dialog.querySelector('[role="tab"]')).toBeNull();
     expect(dialog.outerHTML).toMatchSnapshot();

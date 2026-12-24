@@ -111,6 +111,22 @@ try {
   await tabs.first().click();
   await ready();
   await checkBlue();
+  const activeCanvas = await main.elementHandle();
+  const closeInactive = page.locator(".drawing-tab button:nth-child(2)").last();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await closeInactive.click();
+  assert.equal(await tabs.count(), 2);
+  page.once("dialog", (dialog) => dialog.accept());
+  await closeInactive.click();
+  assert.equal(await tabs.count(), 1);
+  assert.equal(
+    await activeCanvas.evaluate(
+      (canvas) => canvas === window.h.app.interactiveCanvas,
+    ),
+    true,
+    "Closing an inactive tab must preserve the editor",
+  );
+  await checkBlue();
   process.stdout.write(
     "Imported SVG retained its exact blue on the dark canvas\n",
   );

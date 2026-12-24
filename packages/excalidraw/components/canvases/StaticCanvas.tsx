@@ -2,147 +2,51 @@ import React, { useEffect, useRef } from "react";
 
 import { isShallowEqual } from "@excalidraw/common";
 
-import type {
-  NonDeletedExcalidrawElement,
-  NonDeletedSceneElementsMap,
-} from "@excalidraw/element/types";
-
-import type { RoughCanvas } from "@excalidraw/sloppy";
+import type { Merge } from "@excalidraw/common/utility-types";
 
 import { isRenderThrottlingEnabled } from "../../reactUtils";
-import { frameTime } from "../../remoteTransforms";
-import { AnimationController } from "../../renderer/animation";
-import {
-  cancelStaticSceneThrottle,
-  renderStaticScene,
-} from "../../renderer/staticScene";
+
+import { StaticCanvasController } from "./StaticCanvasController";
 
 import type { RemoteTransforms } from "../../remoteTransforms";
 import type { Renderer } from "../../scene/Renderer";
-import type {
-  RenderableElementsMap,
-  StaticCanvasRenderConfig,
-  StaticSceneRenderConfig,
-} from "../../scene/types";
+import type { StaticSceneRenderConfig } from "../../scene/types";
 import type { AppState, StaticCanvasAppState } from "../../types";
 
-type StaticCanvasProps = {
-  canvas: HTMLCanvasElement;
-  rc: RoughCanvas;
-  elementsMap: RenderableElementsMap;
-  allElementsMap: NonDeletedSceneElementsMap;
-  visibleElements: readonly NonDeletedExcalidrawElement[];
-  canvasNonce: string;
-  selectionNonce: number | undefined;
-  scale: number;
-  appState: StaticCanvasAppState;
-  renderConfig: StaticCanvasRenderConfig;
-  remoteTransforms: RemoteTransforms;
-  renderer: Renderer;
-};
-
-/**
- * Draws the scene on every frame for as long as elements glide: they move
- * without React re-rendering.
- */
-const startTransformLoop = (
-  animationKey: symbol,
-  rendererParams: React.RefObject<StaticSceneRenderConfig | null>,
-  remoteTransforms: RemoteTransforms,
-) => {
-  const canvas = rendererParams.current?.canvas;
-  const ownerDocument = canvas?.ownerDocument;
-  if (
-    !canvas ||
-    !ownerDocument?.defaultView ||
-    AnimationController.running(animationKey)
-  ) {
-    return;
+type StaticCanvasProps = Merge<
+  StaticSceneRenderConfig,
+  {
+    canvasNonce: string;
+    selectionNonce: number | undefined;
+    remoteTransforms: RemoteTransforms;
+    renderer: Renderer;
   }
-  // The animation frame draws the most recent scene, superseding queued paints.
-  cancelStaticSceneThrottle(canvas);
-  AnimationController.start<{ gliding: true }>(
-    animationKey,
-    ({ state }) => {
-      if (!state) {
-        // the first call comes at once, outside a frame
-        return { gliding: true };
-      }
-      if (!rendererParams.current) {
-        return undefined;
-      }
-      const now = frameTime(ownerDocument);
-      remoteTransforms.renderOverlays(now);
-      renderStaticScene(rendererParams.current, false);
-      // the frame that shows everything where it is, is the last one
-      return remoteTransforms.isAnimating(now) ? state : undefined;
-    },
-    ownerDocument.defaultView,
-  );
-};
+>;
 
 const StaticCanvas = (props: StaticCanvasProps) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const isComponentMounted = useRef(false);
-  const rendererParams = useRef(null as StaticSceneRenderConfig | null);
-  // unique per mounted instance, so editors don't share the animation slot
-  const animationKeyRef = useRef<symbol | null>(null);
-  if (animationKeyRef.current === null) {
-    animationKeyRef.current = Symbol("staticSceneTransforms");
+  const controllerRef = useRef<StaticCanvasController | null>(null);
+  if (controllerRef.current === null) {
+    controllerRef.current = new StaticCanvasController(
+      isRenderThrottlingEnabled,
+    );
   }
-  const animationKey = animationKeyRef.current;
+  const controller = controllerRef.current;
+
+  useEffect(() => () => controller.cancelAnimation(), [controller]);
+
+  const { canvas, remoteTransforms, scale } = props;
+  const { width, height } = props.appState;
+  useEffect(() => {
+    return controller.subscribe(remoteTransforms);
+  }, [remoteTransforms, controller]);
 
   useEffect(() => {
-    return () => {
-      AnimationController.cancel(animationKey);
-    };
-  }, [animationKey]);
-
-  const { remoteTransforms } = props;
-  useEffect(() => {
-    return remoteTransforms.subscribe(() => {
-      startTransformLoop(animationKey, rendererParams, remoteTransforms);
-    });
-  }, [remoteTransforms, animationKey]);
+    controller.resize(canvas, width, height, scale);
+  }, [height, width, canvas, scale, controller]);
 
   useEffect(() => {
-    props.canvas.style.width = `${props.appState.width}px`;
-    props.canvas.style.height = `${props.appState.height}px`;
-    props.canvas.width = props.appState.width * props.scale;
-    props.canvas.height = props.appState.height * props.scale;
-  }, [props.appState.height, props.appState.width, props.canvas, props.scale]);
-
-  useEffect(() => {
-    const wrapper = wrapperRef.current;
-    if (!wrapper) {
-      return;
-    }
-
-    const canvas = props.canvas;
-
-    if (!isComponentMounted.current) {
-      isComponentMounted.current = true;
-
-      wrapper.replaceChildren(canvas);
-      canvas.classList.add("excalidraw__canvas", "static");
-    }
-
-    rendererParams.current = {
-      canvas,
-      rc: props.rc,
-      scale: props.scale,
-      elementsMap: props.elementsMap,
-      allElementsMap: props.allElementsMap,
-      visibleElements: props.visibleElements,
-      renderer: props.renderer,
-      appState: props.appState,
-      renderConfig: props.renderConfig,
-    };
-    if (AnimationController.running(animationKey)) {
-      // elements are gliding: the next frame draws this
-      return;
-    }
-    renderStaticScene(rendererParams.current, isRenderThrottlingEnabled());
+    controller.update(wrapperRef.current, props);
   });
 
   return <div className="excalidraw__canvas-wrapper" ref={wrapperRef} />;

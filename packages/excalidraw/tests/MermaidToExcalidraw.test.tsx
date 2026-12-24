@@ -114,7 +114,8 @@ describe("Test <MermaidToExcalidraw/>", () => {
     // The preview and the fallback editor finish loading independently.
     await waitFor(() =>
       expect(
-        dialog.querySelector("textarea.ttd-dialog-input")?.value,
+        dialog.querySelector<HTMLTextAreaElement>("textarea.ttd-dialog-input")
+          ?.value,
       ).toContain("flowchart TD"),
     );
     await waitFor(() => expect(dialog.querySelector("canvas")).not.toBeNull());

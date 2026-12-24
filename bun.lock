@@ -124,6 +124,7 @@
         "png-chunk-text": "1.0.0",
         "png-chunks-extract": "1.0.0",
         "radix-ui": "1.9.0",
+        "solid-js": "1.9.21",
         "tunnel-rat": "0.1.2",
       },
       "devDependencies": {

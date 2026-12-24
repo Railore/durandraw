@@ -73,6 +73,12 @@ Solid owns the workspace, tab strip, document selection and theme. `mountWorkspa
 
 Use `.solid.tsx` and `/** @jsxImportSource solid-js */` for Solid views. `scripts/solid.ts` runs the Solid compiler only on those files, then Bun handles TypeScript and bundling. Both builds and tests use that transform. The jsdom test setup selects Solid's browser runtime. `tests/WorkspaceHost.tsx` uses a React portal so existing tests retain their `act()` and unmount boundaries.
 
+## Phase 5: editor surfaces
+
+The static and interactive canvas controllers own rendering inputs, animation scheduling and remote update subscriptions. Their React adapters still attach refs, compare props and determine when to call the controllers. Keep each controller local to one mounted editor.
+
+The file-drop overlay runs as a Solid view. It listens to the editor container and its owner document, and releases those subscriptions when the view is disposed. The existing React parent controls whether to mount it in the current editor mode. File decoding, scene replacement, Shift-to-append and the resulting undo transactions stay in the editor.
+
 ## Migration boundaries
 
 Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.

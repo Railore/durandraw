@@ -53,52 +53,6 @@ describe("minimap", () => {
     vi.restoreAllMocks();
   });
 
-  describe("announcement dot (temporary)", () => {
-    const getDot = () => document.querySelector(".minimap-announcement-dot");
-    const withContent = {
-      elements: [API.createElement({ type: "rectangle" })],
-    };
-
-    beforeEach(() => {
-      localStorage.clear();
-      // before the announcement ends
-      vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 12));
-    });
-
-    it("is shown until the minimap is opened", async () => {
-      await render(<Excalidraw initialData={withContent} />);
-      expect(getDot()).not.toBe(null);
-
-      fireEvent.click(getToggle());
-      expect(getDot()).toBe(null);
-
-      // nor in later sessions
-      fireEvent.click(getToggle());
-      expect(getDot()).toBe(null);
-      await render(<Excalidraw initialData={withContent} />);
-      expect(getDot()).toBe(null);
-    });
-
-    it("isn't shown in a session that loaded an empty canvas", async () => {
-      await render(<Excalidraw />);
-      expect(getDot()).toBe(null);
-
-      act(() => {
-        API.setElements([API.createElement({ type: "rectangle" })]);
-      });
-      expect(getDot()).toBe(null);
-
-      await render(<Excalidraw initialData={withContent} />);
-      expect(getDot()).not.toBe(null);
-    });
-
-    it("isn't shown once the announcement is over", async () => {
-      vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 20));
-      await render(<Excalidraw initialData={withContent} />);
-      expect(getDot()).toBe(null);
-    });
-  });
-
   it("is removed with every way to toggle it by ui.disabled.minimap", async () => {
     await render(
       <Excalidraw

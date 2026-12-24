@@ -1,52 +1,21 @@
 import React, { useEffect, useRef } from "react";
 
-import { isShallowEqual, type EditorInterface } from "@excalidraw/common";
-
-import type {
-  NonDeletedExcalidrawElement,
-  NonDeletedSceneElementsMap,
-} from "@excalidraw/element/types";
+import { isShallowEqual } from "@excalidraw/common";
 
 import { t } from "../../i18n";
-import { getSelectionColor } from "../../renderer/helpers";
-import { renderInteractiveScene } from "../../renderer/interactiveScene";
 
-import { AnimationController } from "../../renderer/animation";
+import { InteractiveCanvasController } from "./InteractiveCanvasController";
 
-import type {
-  InteractiveCanvasRenderConfig,
-  InteractiveSceneRenderAnimationState,
-  InteractiveSceneRenderConfig,
-  RenderableElementsMap,
-  RenderInteractiveSceneCallback,
-} from "../../scene/types";
-
-import type {
-  AppClassProperties,
-  AppState,
-  InteractiveCanvasAppState,
-} from "../../types";
+import type { InteractiveCanvasRenderInputs } from "./InteractiveCanvasController";
+import type { AppState, InteractiveCanvasAppState } from "../../types";
 import type { DOMAttributes } from "react";
 
-type InteractiveCanvasProps = {
+type InteractiveCanvasProps = InteractiveCanvasRenderInputs & {
   containerRef: React.RefObject<HTMLDivElement | null>;
-  canvas: HTMLCanvasElement | null;
-  elementsMap: RenderableElementsMap;
-  visibleElements: readonly NonDeletedExcalidrawElement[];
-  selectedElements: readonly NonDeletedExcalidrawElement[];
-  allElementsMap: NonDeletedSceneElementsMap;
   canvasNonce: string;
   selectionNonce: number | undefined;
-  scale: number;
-  appState: InteractiveCanvasAppState;
-  renderScrollbars: boolean;
-  editorInterface: EditorInterface;
-  app: AppClassProperties;
   interactionEnabled: boolean;
   navigationEnabled: boolean;
-  renderInteractiveSceneCallback: (
-    data: RenderInteractiveSceneCallback,
-  ) => void;
   handleCanvasRef: (canvas: HTMLCanvasElement | null) => void;
   onContextMenu: Exclude<
     DOMAttributes<HTMLCanvasElement | HTMLDivElement>["onContextMenu"],
@@ -79,126 +48,22 @@ type InteractiveCanvasProps = {
   >;
 };
 
-const startRenderLoop = (
-  animationKey: symbol,
-  rendererParams: React.RefObject<InteractiveSceneRenderConfig | null>,
-  ownerWindow: AppClassProperties["ownerWindow"],
-  deferFirstFrame = false,
-) => {
-  if (!rendererParams.current || AnimationController.running(animationKey)) {
-    return;
-  }
-  AnimationController.start<InteractiveSceneRenderAnimationState>(
-    animationKey,
-    ({ deltaTime, state }) => {
-      // start() calls back synchronously. A pointer and the change it made
-      // arrive in one task: don't advance playback between the two, before
-      // we know how long the element (and its cursor) should glide.
-      if (!state && deferFirstFrame) {
-        return { bindingHighlight: undefined };
-      }
-      const nextAnimationState = renderInteractiveScene({
-        ...rendererParams.current!,
-        deltaTime,
-        animationState: state,
-      }).animationState;
-
-      if (nextAnimationState) {
-        for (const key in nextAnimationState) {
-          if (
-            nextAnimationState[
-              key as keyof InteractiveSceneRenderAnimationState
-            ] !== undefined
-          ) {
-            return nextAnimationState;
-          }
-        }
-      }
-
-      return undefined;
-    },
-    ownerWindow,
-  );
-};
-
 const InteractiveCanvas = (props: InteractiveCanvasProps) => {
-  const isComponentMounted = useRef(false);
-  const rendererParams = useRef(null as InteractiveSceneRenderConfig | null);
-  // Unique per mounted instance so concurrent editors don't share the
-  // interactive scene animation slot.
-  const animationKeyRef = useRef<symbol | null>(null);
-  if (animationKeyRef.current === null) {
-    animationKeyRef.current = Symbol("interactiveSceneAnimation");
+  const controllerRef = useRef<InteractiveCanvasController | null>(null);
+  if (controllerRef.current === null) {
+    controllerRef.current = new InteractiveCanvasController();
   }
-  const animationKey = animationKeyRef.current;
+  const controller = controllerRef.current;
 
-  useEffect(() => {
-    return () => {
-      AnimationController.cancel(animationKey);
-    };
-  }, [animationKey]);
+  useEffect(() => () => controller.cancelAnimation(), [controller]);
 
-  // Animate remote cursors and selection outlines without re-rendering React.
   const { app } = props;
   useEffect(() => {
-    const onRemoteUpdate = () =>
-      startRenderLoop(animationKey, rendererParams, app.ownerWindow, true);
-    const unsubscribeCursors = app.remoteCursors.subscribe(onRemoteUpdate);
-    const unsubscribeTransforms =
-      app.remoteTransforms.subscribe(onRemoteUpdate);
-    return () => {
-      unsubscribeCursors();
-      unsubscribeTransforms();
-    };
-  }, [app, animationKey]);
+    return controller.subscribe(app);
+  }, [app, controller]);
 
   useEffect(() => {
-    if (!isComponentMounted.current) {
-      isComponentMounted.current = true;
-      return;
-    }
-
-    const remoteSelectedElementIds: InteractiveCanvasRenderConfig["remoteSelectedElementIds"] =
-      new Map();
-
-    props.appState.collaborators.forEach((user, socketId) => {
-      if (user.selectedElementIds) {
-        for (const id of Object.keys(user.selectedElementIds)) {
-          if (!remoteSelectedElementIds.has(id)) {
-            remoteSelectedElementIds.set(id, []);
-          }
-          remoteSelectedElementIds.get(id)!.push(socketId);
-        }
-      }
-    });
-
-    const selectionColor = getSelectionColor(props.containerRef?.current);
-
-    rendererParams.current = {
-      app: props.app,
-      canvas: props.canvas,
-      elementsMap: props.elementsMap,
-      visibleElements: props.visibleElements,
-      selectedElements: props.selectedElements,
-      allElementsMap: props.allElementsMap,
-      scale: props.scale,
-      appState: props.appState,
-      renderConfig: {
-        remoteSelectedElementIds,
-        selectionColor,
-        renderScrollbars: props.renderScrollbars,
-        // NOTE not memoized on so we don't rerender on cursor move
-        lastViewportPosition: props.app.viewport.lastPosition,
-      },
-      editorInterface: props.editorInterface,
-      callback: props.renderInteractiveSceneCallback,
-      animationState: {
-        bindingHighlight: undefined,
-      },
-      deltaTime: 0,
-    };
-
-    startRenderLoop(animationKey, rendererParams, props.app.ownerWindow);
+    controller.update(props.containerRef?.current ?? null, props);
   });
 
   return (

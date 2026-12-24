@@ -62,7 +62,7 @@ describe("search", () => {
   });
 
   it("should match text and cycle through matches on Enter", async () => {
-    const scrollIntoViewMock = jest.fn();
+    const scrollIntoViewMock = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 
     API.setElements([
@@ -100,7 +100,7 @@ describe("search", () => {
   });
 
   it("should match text split across multiple lines", async () => {
-    const scrollIntoViewMock = jest.fn();
+    const scrollIntoViewMock = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 
     API.setElements([
@@ -148,7 +148,7 @@ describe("search", () => {
   });
 
   it("should match frame names", async () => {
-    const scrollIntoViewMock = jest.fn();
+    const scrollIntoViewMock = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 
     API.setElements([

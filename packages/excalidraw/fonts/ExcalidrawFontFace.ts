@@ -50,11 +50,8 @@ export class ExcalidrawFontFace {
 
   private readonly uri: string;
 
-  private static readonly ASSETS_FALLBACK_URL = `https://esm.sh/${
-    import.meta.env.PKG_NAME
-      ? `${import.meta.env.PKG_NAME}@${import.meta.env.PKG_VERSION}` // is provided during package build
-      : "@excalidraw/excalidraw" // fallback to the latest package version (i.e. for app)
-  }/dist/prod/`;
+  private static readonly ASSETS_FALLBACK_URL =
+    "https://esm.sh/@excalidraw/excalidraw/dist/prod/";
 
   constructor(
     family: string,
@@ -90,8 +87,8 @@ export class ExcalidrawFontFace {
       return;
     }
 
-    const codepoints = Array.from(characters).map(
-      (char) => char.codePointAt(0)!,
+    const codepoints = Array.from(characters).map((char) =>
+      char.codePointAt(0)!,
     );
 
     // carry the face's distinguishing descriptors into the declaration, or a

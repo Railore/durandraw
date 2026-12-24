@@ -2,18 +2,17 @@
 
 ## Project Structure
 
-Excalidraw is a **monorepo** with a clear separation between the core library and the application:
+Excalidraw is a **monorepo**:
 
-- **`packages/excalidraw/`** - Main React component library published to npm as `@excalidraw/excalidraw`
-- **`excalidraw-app/`** - Full-featured web application (excalidraw.com) that uses the library
-- **`packages/`** - Core packages: `@excalidraw/common`, `@excalidraw/element`, `@excalidraw/history`, `@excalidraw/math`, `@excalidraw/utils`
-- **`examples/`** - Integration examples (NextJS, browser script)
+- **`excalidraw-app/`** - Web application
+- **`packages/excalidraw/`** - React editor used by the app
+- **`packages/`** - Internal workspaces for the editor and shared code
 
 ## Development Workflow
 
 1. **Package Development**: Work in `packages/*` for editor features
 2. **App Development**: Work in `excalidraw-app/` for app-specific features
-3. **Testing**: Always run `bun run test:update` before committing
+3. **Testing**: Run `bun run test` before committing and review any snapshot differences
 4. **Type Safety**: Use `bun run test:typecheck` to verify TypeScript
 
 ## Development Commands
@@ -21,7 +20,7 @@ Excalidraw is a **monorepo** with a clear separation between the core library an
 ```bash
 bun install --linker isolated --frozen-lockfile
 bun run test:typecheck  # TypeScript type checking
-bun run test:update     # Run all tests (with snapshot updates)
+bun run test            # Run tests with file isolation
 bun run fix             # Auto-fix formatting and linting issues
 ```
 
@@ -29,8 +28,8 @@ bun run fix             # Auto-fix formatting and linting issues
 
 ### Package System
 
-- Uses Bun 1.5.0 workspaces with isolated installs; Vite and Vitest run on Node.js 22.13 or later
-- Internal packages depend on each other via `workspace:*` and resolve to their sources through the `excalidraw-source` export condition (enabled in tsconfig, Vite, Vitest and the esbuild scripts); `publishConfig.exports` holds the published dist exports
+- Uses Bun 1.5.0 workspaces with isolated installs
+- Internal packages depend on each other via `workspace:*`; their `exports` point directly to TypeScript sources
 - A package can't import itself by name: use relative imports inside a package
-- Build system uses esbuild for packages, Vite for the app
+- The app builds from the workspace sources
 - TypeScript throughout with strict configuration

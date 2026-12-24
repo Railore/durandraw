@@ -1,18 +1,12 @@
 build/
-dev-docs/.docusaurus/
 firebase/
 dist/
 public/workbox
-packages/excalidraw/types/
-examples/**/public/
 dev-dist/
 coverage/
 worktree-*/
 
 bun.lock
-
-# Contains EJS control flow interleaved with HTML.
-excalidraw-app/index.html
 
 # Crowdin owns the translated locales.
 packages/excalidraw/locales/*.json

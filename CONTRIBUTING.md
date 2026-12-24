@@ -1,6 +1,6 @@
 # Contributing
 
-Use [Bun 1.5.0](https://bun.com/docs/installation) and [Node.js 22.13 or later](https://nodejs.org/en/download). Bun installs dependencies and runs project scripts. Vite and Vitest still run on Node.js.
+Use [Bun 1.5.0](https://bun.com/docs/installation) to install dependencies and run project scripts.
 
 From the repository root:
 
@@ -18,14 +18,16 @@ bun run test:typecheck
 bun run test:app
 ```
 
-Use `bun run build` for a production build and `bun run test:all` for the combined checks. On Vercel, keep the project's Node.js version at 22.13 or later.
+Use `bun run build` for a production build and `bun run test:all` for the combined checks.
 
-Use `bun run test` to start Vitest. `bun test` invokes Bun's own runner, which this project doesn't use yet. Local Vitest runs use one worker to limit memory consumption.
+Use `bun run test` to run the suite with file isolation, or pass a test path to run one suite. The `vitest` imports in test files refer to Bun 1.5's built-in compatibility module. No Vitest installation is needed.
 
-The app runs `bun check --threads=1` before starting Vite or building. During editing, run `bun run test:typecheck` on demand. Vite does not run a background checker. Package builds still use TypeScript to emit declarations.
+The Bun dev server rebuilds on demand and reloads the page when sources change. A reload restores saved drafts and clears in-memory undo history. Set `VITE_APP_DEV_DISABLE_LIVE_RELOAD=true` to reload manually. Only `VITE_`-prefixed environment variables are exposed to the browser. `bun run start:production` builds and serves the production output, including offline support, on port 5001.
+
+The app runs `bun check --threads=1` before starting or building. During editing, run `bun run test:typecheck` on demand. The app builds from the workspace sources.
 
 `bun run test:other` checks formatting for files changed since `HEAD` locally, or since the pull request base in CI. Set `FORMAT_BASE` to compare against another commit. Use `bun run fix:other` to format those files or `bun run format:check` to audit the entire tree. Some unchanged files still follow the old formatter's conventions.
 
 To enable the optional staged lint and formatting checks, run `bun run setup:hooks`. If this checkout already used Husky, Git may already point to `.husky`.
 
-See the [contribution guidelines](https://plus.excalidraw.com/docs/sdk/contributing) for pull requests and translations.
+See the [localization guide](packages/excalidraw/locales/README.md) for translating the app.

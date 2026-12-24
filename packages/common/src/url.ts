@@ -7,7 +7,11 @@ export const normalizeLink = (link: string) => {
   if (!link) {
     return link;
   }
-  return sanitizeUrl(escapeDoubleQuotes(link));
+  const sanitized = sanitizeUrl(escapeDoubleQuotes(link));
+  // Preserve bare origins in drawing files when URL parsing only added "/".
+  return sanitized === `${link}/` && /^https?:\/\/[^/?#]+$/i.test(link)
+    ? link
+    : sanitized;
 };
 
 export const isLocalLink = (link: string | null) => {

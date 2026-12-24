@@ -3,6 +3,7 @@ import { isDevEnv } from "@excalidraw/common";
 import type { NestedKeyOf } from "@excalidraw/common/utility-types";
 
 import { useAtomValue, editorJotaiStore, atom } from "./editor-jotai";
+import { localeImports } from "./localeImports";
 import fallbackLangData from "./locales/en.json";
 import percentages from "./locales/percentages.json";
 
@@ -98,7 +99,8 @@ export const setLanguage = async (lang: Language) => {
     currentLangData = {};
   } else {
     try {
-      currentLangData = await import(`./locales/${currentLang.code}.json`);
+      const load = localeImports[lang.code];
+      currentLangData = load ? (await load()).default : fallbackLangData;
     } catch (error: any) {
       console.error(`Failed to load language ${lang.code}:`, error.message);
       currentLangData = fallbackLangData;

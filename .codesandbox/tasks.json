@@ -34,14 +34,14 @@
     },
     "test": {
       "name": "Run Tests",
-      "command": "bun run test",
+      "command": "bun run test:app",
       "runAtStart": false
     },
     "install-deps": {
       "name": "Install Dependencies",
       "command": "bun install --linker isolated --frozen-lockfile",
       "restartOn": {
-        "files": ["bun.lock", "bunfig.toml"],
+        "files": ["package.json", "bun.lock", "bunfig.toml"],
         "branch": false,
         "resume": false
       }

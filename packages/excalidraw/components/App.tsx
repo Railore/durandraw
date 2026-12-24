@@ -3852,7 +3852,6 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     if (isTestEnv() || isDevEnv()) {
-      const setState = this.setState.bind(this);
       Object.defineProperties(window.h, {
         state: {
           configurable: true,
@@ -3862,7 +3861,7 @@ class App extends React.Component<AppProps, AppState> {
         },
         setState: {
           configurable: true,
-          value: (...args: Parameters<typeof setState>) => {
+          value: (...args: Parameters<typeof this.setState>) => {
             return this.setState(...args);
           },
         },
@@ -4976,8 +4975,6 @@ class App extends React.Component<AppProps, AppState> {
        *  - `CaptureUpdateAction.IMMEDIATELY`: Updates are immediately undoable. Use for most local updates.
        *  - `CaptureUpdateAction.NEVER`: Updates never make it to undo/redo stack. Use for remote updates or scene initialization.
        *  - `CaptureUpdateAction.EVENTUALLY`: Updates will be eventually be captured as part of a future increment.
-       *
-       * Check [API docs](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/api/props/excalidraw-api#captureUpdate) for more details.
        *
        * @default CaptureUpdateAction.EVENTUALLY
        */

@@ -219,7 +219,7 @@ export const Sidebar = Object.assign(
       return null;
     }
 
-    return <SidebarInner {...props} ref={ref} key={props.name} />;
+    return <SidebarInner key={props.name} {...props} ref={ref} />;
   }),
   {
     Header: SidebarHeader,

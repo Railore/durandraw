@@ -70,6 +70,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  // Preserve the original post-cleanup checkpoints across test runners.
+  unmountComponent();
   checkpoint("end of test");
 });
 

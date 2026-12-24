@@ -880,7 +880,9 @@ describe("interaction={false} ui={false}", () => {
 });
 
 describe("interaction={{ enabled: { links } }}", () => {
-  let onLinkOpenSpy: ReturnType<typeof vi.fn>;
+  let onLinkOpenSpy: ReturnType<
+    typeof vi.fn<NonNullable<ExcalidrawProps["onLinkOpen"]>>
+  >;
   let windowOpenSpy: MockInstance<typeof window.open>;
 
   // prevent default inside the handler so the editor doesn't call

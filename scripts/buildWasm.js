@@ -8,12 +8,12 @@ const wasmModules = [
   {
     pkg: `../node_modules/fonteditor-core`,
     src: `./wasm/woff2.wasm`,
-    dest: `../packages/excalidraw/fonts/wasm/woff2-wasm.ts`,
+    dest: `../packages/excalidraw/subset/woff2/woff2-wasm.ts`,
   },
   {
     pkg: `../node_modules/harfbuzzjs`,
     src: `./wasm/hb-subset.wasm`,
-    dest: `../packages/excalidraw/fonts/wasm/hb-subset-wasm.ts`,
+    dest: `../packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts`,
   },
 ];
 
@@ -23,14 +23,9 @@ for (const { pkg, src, dest } of wasmModules) {
   const sourcePath = path.resolve(__dirname, src);
   const destPath = path.resolve(__dirname, dest);
 
-  const {
-    name,
-    version,
-    author,
-    license,
-    authors,
-    licenses,
-  } = require(packagePath);
+  const { name, version, author, license, authors, licenses } = require(
+    packagePath,
+  );
 
   const licenseContent = fs.readFileSync(licensePath, "utf-8") || "";
   const base64 = fs.readFileSync(sourcePath, "base64");

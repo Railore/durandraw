@@ -191,9 +191,9 @@ const getFrameRenderingConfig = (
   frames: ExportSceneBaseConfig["frames"],
 ): AppState["frameRendering"] => ({
   enabled: true,
-  outline: exportingFrame ? false : frames?.outline ?? true,
-  name: exportingFrame ? false : frames?.name ?? true,
-  clip: exportingFrame ? true : frames?.clip ?? true,
+  outline: exportingFrame ? false : (frames?.outline ?? true),
+  name: exportingFrame ? false : (frames?.name ?? true),
+  clip: exportingFrame ? true : (frames?.clip ?? true),
 });
 
 const prepareElementsForRender = ({
@@ -366,10 +366,6 @@ type ExportSceneBaseConfig = {
    * Rather than passing them to every export, register them once with
    * `registerFontResolvers()`. What is passed here wins over a registered
    * resolver for the same provider.
-   *
-   * Needed even when an editor on the page has the fonts registered, if
-   * exporting through `@excalidraw/utils` - it ships its own copy of the font
-   * registry (and of the registered resolvers).
    *
    * Exports render persisted geometry as-is - text measured before its font
    * loaded keeps those (fallback-derived) measurements.
@@ -859,7 +855,7 @@ const configExportDimension = async ({
   const scale =
     typeof cfg.scale === "function"
       ? cfg.scale(width + cfg.padding * 2, height + cfg.padding * 2)
-      : cfg.scale ?? 1;
+      : (cfg.scale ?? 1);
 
   // scale the whole frame by `scale` (on top of whatever canvasScale we
   // calculated above)
@@ -1011,12 +1007,9 @@ const exportToPng = async (
     } catch (error) {
       // Some devices have smaller canvas limits. Retry without changing the
       // requested resolution only if the browser failed to encode the canvas.
-      if (
-        !(
-          error instanceof CanvasError &&
-          error.name === "CANVAS_POSSIBLY_TOO_BIG"
-        )
-      ) {
+      if (!(
+        error instanceof CanvasError && error.name === "CANVAS_POSSIBLY_TOO_BIG"
+      )) {
         throw error;
       }
       target.scene.canvas.height = 0;
@@ -1374,7 +1367,7 @@ const measurePreview = (
     size: {
       width: bounds[2],
       height: bounds[3],
-      padding: exportingFrame ? 0 : config.padding ?? DEFAULT_EXPORT_PADDING,
+      padding: exportingFrame ? 0 : (config.padding ?? DEFAULT_EXPORT_PADDING),
     },
   };
 };

@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import { syncInvalidIndices } from "@excalidraw/element";
 
 import { randomInteger, cloneJSON } from "@excalidraw/common";

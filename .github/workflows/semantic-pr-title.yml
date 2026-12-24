@@ -34,7 +34,6 @@ jobs:
             app
             editor
             packages/excalidraw
-            packages/utils
             docker
             repo
           ignoreLabels: |

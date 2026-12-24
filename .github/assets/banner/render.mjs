@@ -8,6 +8,7 @@
 // Run with: bun .github/assets/banner/render.mjs
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+
 import { chromium } from "playwright";
 
 const here = new URL(".", import.meta.url);

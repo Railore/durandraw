@@ -10,10 +10,9 @@ import type { FontResolvers } from "./Fonts";
 
 /**
  * Kept on the global object rather than in this module, so that every copy of
- * the package in the realm (a page, a worker, a server process) reads the
- * same registrations: the editor, `@excalidraw/utils`, a second bundle of
- * either. Whichever copy an export runs in, and whenever that copy got
- * loaded, it finds what the host registered.
+ * the module in the realm (a page, a worker, a server process) reads the
+ * same registrations. Whichever copy an export runs in, and whenever that
+ * copy got loaded, it finds what the host registered.
  */
 const REGISTRY_KEY = Symbol.for("excalidraw.fontResolvers");
 

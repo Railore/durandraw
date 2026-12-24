@@ -9,6 +9,7 @@ import {
   THEME,
   useOnExcalidrawStateChange,
 } from "@excalidraw/excalidraw";
+import { useApp } from "@excalidraw/excalidraw/components/App.context";
 import { getDataURL } from "@excalidraw/excalidraw/data/blob";
 import { safelyParseJSON } from "@excalidraw/common";
 
@@ -23,11 +24,12 @@ export const AIComponents = ({
 }: {
   excalidrawAPI: ExcalidrawImperativeAPI;
 }) => {
+  const app = useApp();
   useOnExcalidrawStateChange(
     (appState) => appState.openDialog?.name === "ttd",
     (isTTDDialogOpen) => {
       if (isTTDDialogOpen) {
-        cacheMermaidChunks();
+        cacheMermaidChunks(app.ownerWindow);
       }
     },
   );

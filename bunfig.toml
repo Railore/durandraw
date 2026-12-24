@@ -1,6 +1,13 @@
-# Vite and Vitest load their own mode-specific files. Inheriting development
-# values from `bun run` would override production and test settings.
+# Load browser configuration explicitly for each build mode.
 env = false
+
+[test]
+# Bun 1.5 implements the Vitest API and snapshot format natively.
+globals = "vitest"
+environment = "jsdom"
+preload = ["./setupTests.ts"]
+coverageReporter = ["text", "lcov"]
+coverageSkipTestFiles = true
 
 [install]
 linker = "isolated"
@@ -8,6 +15,8 @@ exact = true
 # Seven days, in seconds. Add new first-party packages here as needed.
 minimumReleaseAge = 604800
 minimumReleaseAgeExcludes = [
+  # Type declarations for the pinned Bun runtime's built-in Vitest module.
+  "bun-types@1.5.0",
   "@excalidraw/common",
   "@excalidraw/element",
   "@excalidraw/excalidraw",
@@ -19,5 +28,4 @@ minimumReleaseAgeExcludes = [
   "@excalidraw/mermaid-to-excalidraw",
   "@excalidraw/random-username",
   "@excalidraw/sloppy",
-  "@excalidraw/utils",
 ]

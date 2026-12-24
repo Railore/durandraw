@@ -3,38 +3,13 @@ import React from "react";
 import { vi } from "vitest";
 
 import type { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
-import type { throttleRAF as throttleRAFType } from "@excalidraw/common";
 
-type ThrottledFn<T extends unknown[]> = ((...args: T) => void) & {
-  flush: () => void;
-  cancel: () => void;
-};
-
-export const mockThrottleRAF: typeof throttleRAFType = <T extends unknown[]>(
-  fn: (...args: T) => void,
-) => {
-  const ret = ((...args: T) => {
-    fn(...args);
-  }) as ThrottledFn<T>;
-
-  ret.flush = () => {};
-  ret.cancel = () => {};
-
-  return ret;
-};
+export { mockThrottleRAF } from "./throttleRAF";
 
 export const mockMermaidToExcalidraw = (opts: {
   parseMermaidToExcalidraw: typeof parseMermaidToExcalidraw;
   mockRef?: boolean;
 }) => {
-  vi.mock("@excalidraw/mermaid-to-excalidraw", async (importActual) => {
-    const module = (await importActual()) as any;
-
-    return {
-      __esModule: true,
-      ...module,
-    };
-  });
   const parseMermaidToExcalidrawSpy = vi.spyOn(
     MermaidToExcalidraw,
     "parseMermaidToExcalidraw",

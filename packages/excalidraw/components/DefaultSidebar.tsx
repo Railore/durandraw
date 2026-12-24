@@ -78,9 +78,9 @@ export const DefaultSidebar = Object.assign(
 
       return (
         <Sidebar
+          key="default"
           {...rest}
           name="default"
-          key="default"
           className={clsx("default-sidebar", className)}
           docked={
             isForceDocked || (docked ?? appState.defaultSidebarDockedPreference)

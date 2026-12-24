@@ -22,9 +22,8 @@
  *   bun run stats:compare --url http://localhost:3000 --base https://excalidraw.com
  */
 
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -553,19 +552,16 @@ async function measureOnce(browser, scenario, appUrl) {
   }
 }
 
-/** A free local port, from the OS. */
-const getFreePort = () =>
-  new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once("error", reject);
-    server.listen(0, () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-
 const git = (...gitArgs) =>
   execFileSync("git", gitArgs, { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+
+/** Historical checkouts use their original package manager and lockfile. */
+function getPackageManager(dir) {
+  if (fs.existsSync(path.join(dir, "bun.lock"))) {
+    return "bun";
+  }
+  return fs.existsSync(path.join(dir, "pnpm-lock.yaml")) ? "pnpm" : "yarn";
+}
 
 /** Runs a command with its output kept back, but for the end of it when it fails. */
 function runQuietly(command, commandArgs, options, failure) {
@@ -624,16 +620,14 @@ function checkOut(revision) {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
   git("worktree", "add", "--quiet", "--detach", dir, sha);
-  // Historic revisions need their original package manager and lockfile.
-  let packageManager = "bun";
-  if (!fs.existsSync(path.join(dir, "bun.lock"))) {
-    packageManager = fs.existsSync(path.join(dir, "pnpm-lock.yaml"))
-      ? "pnpm"
-      : "yarn";
+  const packageManager = getPackageManager(dir);
+  const installArgs = ["install", "--frozen-lockfile", "--prefer-offline"];
+  if (packageManager === "bun") {
+    installArgs.push("--linker", "isolated");
   }
   runQuietly(
     packageManager,
-    ["install", "--frozen-lockfile", "--prefer-offline"],
+    installArgs,
     // no git hooks for the worktree
     { cwd: dir, env: { ...process.env, HUSKY: "0" } },
     `Installing the dependencies of ${label} failed`,
@@ -643,52 +637,54 @@ function checkOut(revision) {
 }
 
 /**
- * Builds a checkout's app for production — as Vercel does (`build:app`),
- * minus linting — and serves it with `vite preview`: its url, and how to stop
- * the server.
+ * Builds a checkout's production app with its own `build:app` script and
+ * serves the output the same way for both revisions.
  */
 async function serveLocalBuild({ dir, sha, label }) {
-  const appDir = path.join(dir, "excalidraw-app");
-  const vite = path.join(dir, "node_modules/vite/bin/vite.js");
-
   console.info(`⏱️ Building ${label}…`);
   runQuietly(
-    "node",
-    [vite, "build"],
+    getPackageManager(dir),
+    ["run", "build:app"],
     {
-      cwd: appDir,
+      cwd: dir,
       env: {
         ...process.env,
-        VITE_APP_GIT_SHA: sha,
-        VITE_APP_ENABLE_TRACKING: "true",
+        VERCEL_GIT_COMMIT_SHA: sha,
+        // Disable the lint plugin in historical builds that still have it.
         VITE_APP_ENABLE_ESLINT: "false",
       },
     },
     `Building ${label} failed (run the checkout's build:app script for details)`,
   );
 
-  const port = await getFreePort();
-  const server = spawn(
-    "node",
-    [vite, "preview", "--port", String(port), "--strictPort"],
-    { cwd: appDir, stdio: "ignore" },
-  );
-  // however the script ends
-  process.on("exit", () => server.kill());
-  const url = `http://localhost:${port}`;
-  for (let attempt = 0; ; attempt++) {
-    const isUp = await fetch(url)
-      .then((response) => response.ok)
-      .catch(() => false);
-    if (isUp) {
-      return { url, stop: () => server.kill() };
-    }
-    if (attempt > 60 || server.exitCode !== null) {
-      server.kill();
-      throw new Error("`vite preview` didn't start");
-    }
-    await sleep(500);
+  const buildDir = path.join(dir, "excalidraw-app/build");
+  const index = Bun.file(path.join(buildDir, "index.html"));
+  if (!(await index.exists())) {
+    throw new Error(`${label} did not build ${index.name}`);
   }
+
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(request) {
+      const { pathname } = new URL(request.url);
+      if (pathname === "/") {
+        return new Response(index);
+      }
+      const filePath = path.join(buildDir, decodeURIComponent(pathname));
+      if (!filePath.startsWith(`${buildDir}${path.sep}`)) {
+        return new Response(null, { status: 404 });
+      }
+      const file = Bun.file(filePath);
+      return (await file.exists())
+        ? new Response(file)
+        : new Response(null, { status: 404 });
+    },
+  });
+  server.unref();
+  const stop = () => server.stop(true);
+  process.once("exit", stop);
+  return { url: withoutSlash(server.url.href), stop };
 }
 
 // so a stopped run still removes its worktree and servers

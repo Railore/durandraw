@@ -166,7 +166,7 @@ B\t20`,
     const result = tryParseSpreadsheet(
       `App or package,LOC,SLOC
 excalidraw-app,"8,456","7,134"
-packages/utils,452,358
+packages/math,452,358
 "Scripts, ""rules"", and other source","4,680","3,675"`,
     );
 
@@ -176,7 +176,7 @@ packages/utils,452,358
         title: "App or package",
         labels: [
           "excalidraw-app",
-          "packages/utils",
+          "packages/math",
           'Scripts, "rules", and other source',
         ],
         series: [

@@ -18,7 +18,7 @@ export const trackEvent = (
   try {
     if (
       typeof window === "undefined" ||
-      import.meta.env.VITE_WORKER_ID ||
+      import.meta.env.MODE === "test" ||
       import.meta.env.VITE_APP_ENABLE_TRACKING !== "true"
     ) {
       return;

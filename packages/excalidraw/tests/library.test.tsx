@@ -2,7 +2,7 @@ import { act, queryByTestId } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
 
-import { KEYS, MIME_TYPES, ORIG_ID } from "@excalidraw/common";
+import { KEYS, MIME_TYPES } from "@excalidraw/common";
 
 import { getCommonBoundingBox } from "@excalidraw/element";
 
@@ -181,7 +181,9 @@ describe("library", () => {
       },
     ]);
     await waitFor(() => {
-      expect(h.elements).toEqual([expect.objectContaining({ [ORIG_ID]: "A" })]);
+      expect(h.elements).toHaveLength(1);
+      expect(h.elements[0].id).not.toBe("A");
+      expect(h.elements[0].type).toBe(libraryItems[0].elements[0].type);
     });
   });
 
@@ -210,15 +212,10 @@ describe("library", () => {
     ]);
 
     await waitFor(() => {
-      expect(h.elements).toEqual([
-        expect.objectContaining({
-          [ORIG_ID]: "elem1",
-        }),
-        expect.objectContaining({
-          id: expect.not.stringMatching(/^elem1$/),
-          [ORIG_ID]: expect.not.stringMatching(/^\w+$/),
-        }),
-      ]);
+      const ids = h.elements.map((element) => element.id);
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(2);
+      expect(ids).not.toContain(elem1.id);
     });
   });
 });

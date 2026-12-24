@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import * as common from "@excalidraw/common";
 
 import { getTargetElements, isArrowElement } from "@excalidraw/element";

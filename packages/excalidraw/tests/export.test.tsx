@@ -41,6 +41,11 @@ import { act, fireEvent, render, screen, waitFor } from "./test-utils";
 
 const { h } = window;
 
+vi.mock("../clipboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof clipboardModule>()),
+  probablySupportsClipboardBlob: true,
+}));
+
 vi.mock("browser-fs-access", async (importOriginal) => ({
   ...(await importOriginal<typeof browserFs>()),
   fileSave: vi.fn(),
@@ -62,18 +67,6 @@ const testElements = [
     height: 16,
   },
 ];
-
-// tiny polyfill for TextDecoder.decode on which we depend
-Object.defineProperty(window, "TextDecoder", {
-  value: class TextDecoder {
-    decode(ab: ArrayBuffer) {
-      return new Uint8Array(ab).reduce(
-        (acc, c) => acc + String.fromCharCode(c),
-        "",
-      );
-    }
-  },
-});
 
 describe("export", () => {
   beforeEach(async () => {
@@ -1058,15 +1051,7 @@ describe("PNG export button", () => {
     await exportOnce();
   });
 
-  const enablePngClipboard = () => {
-    const supported = vi
-      .spyOn(clipboardModule, "probablySupportsClipboardBlob", "get")
-      .mockReturnValue(true);
-    onTestFinished(() => supported.mockRestore());
-  };
-
   it("copies a 1920 × 1080 drawing at 3× with padding without prompting", async () => {
-    enablePngClipboard();
     await render(<Excalidraw />);
     const run = vi.spyOn(h.app, "onExportImage").mockResolvedValue(true);
     onTestFinished(() => run.mockRestore());
@@ -1086,7 +1071,6 @@ describe("PNG export button", () => {
   });
 
   it("only shows a copy as done while the options it was made with are picked", async () => {
-    enablePngClipboard();
     await render(<Excalidraw />);
     const write = resolvablePromise<null>();
     const run = vi.spyOn(data, "exportCanvas").mockReturnValue(write);
@@ -1141,7 +1125,6 @@ describe("PNG export button", () => {
   });
 
   it("shows a spinner and prevents duplicate actions until the smaller copy finishes", async () => {
-    enablePngClipboard();
     await openDialog(9980, 9980);
     const write = resolvablePromise<null>();
     const run = vi.spyOn(data, "exportCanvas").mockReturnValue(write);
@@ -1171,7 +1154,6 @@ describe("PNG export button", () => {
   });
 
   it("only suggests actions available for an oversized clipboard image", async () => {
-    enablePngClipboard();
     await openDialog(49980, 49980);
     fireEvent.click(
       screen.getByRole("button", { name: "Copy PNG to clipboard" }),
@@ -1183,7 +1165,6 @@ describe("PNG export button", () => {
   });
 
   it("offers a smaller clipboard copy even at 1× and keeps the configured scale", async () => {
-    enablePngClipboard();
     await render(<Excalidraw />);
     const run = vi.spyOn(h.app, "onExportImage").mockResolvedValue(false);
     onTestFinished(() => run.mockRestore());

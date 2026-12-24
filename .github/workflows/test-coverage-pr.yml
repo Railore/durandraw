@@ -15,16 +15,56 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: "1.5.0"
-      - name: "Install Node"
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22.x"
-      - name: "Install Deps"
+      - name: Install dependencies
         run: bun install --linker isolated --frozen-lockfile
-      - name: "Test Coverage"
+      - name: Test coverage
         run: bun run test:coverage
-      - name: "Report Coverage"
-        if: always() # Also generate the report if tests are failing
-        uses: davelosert/vitest-coverage-report-action@2500dafcee7dd64f85ab689c0b83798a8359770e # v2
+      - name: Summarize coverage
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
+        id: coverage
+        run: |
+          report="$RUNNER_TEMP/coverage.md"
+          awk -F: '
+            $1 == "LF" { lines += $2 }
+            $1 == "LH" { linesHit += $2 }
+            $1 == "FNF" { functions += $2 }
+            $1 == "FNH" { functionsHit += $2 }
+            function row(label, hit, total) {
+              percent = total ? sprintf("%.2f%%", 100 * hit / total) : "—"
+              printf "| %s | %d / %d | %s |\n", label, hit, total, percent
+            }
+            END {
+              print "<!-- excalidraw-bun-coverage -->"
+              print "### Test coverage\n"
+              print "| Metric | Covered | Coverage |"
+              print "| --- | ---: | ---: |"
+              row("Lines", linesHit, lines)
+              row("Functions", functionsHit, functions)
+            }
+          ' coverage/lcov.info > "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+      - name: Upload LCOV report
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: coverage
+          path: coverage/lcov.info
+      - name: Post coverage to PR
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPORT: ${{ steps.coverage.outputs.report }}
+        run: |
+          comments="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+          comment_id=$(gh api --paginate "$comments" --jq '
+            .[] | select(.user.login == "github-actions[bot]" and
+              (.body | startswith("<!-- excalidraw-bun-coverage -->"))) | .id
+          ' | tail -n 1)
+          if [[ -n "$comment_id" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              --method PATCH --field "body=@$REPORT" --silent
+          else
+            gh pr comment "$PR_NUMBER" --body-file "$REPORT"
+          fi

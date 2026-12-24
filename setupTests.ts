@@ -1,22 +1,61 @@
-import fs from "fs";
+import { readFile } from "node:fs/promises";
+import { relative } from "node:path";
+import { pathToFileURL } from "node:url";
 
-// vitest.setup.ts
-import "vitest-canvas-mock";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
 import { diffStringsUnified } from "jest-diff";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 
 import polyfill from "./packages/excalidraw/polyfill";
-import { mockThrottleRAF } from "./packages/excalidraw/tests/helpers/mocks";
 import { yellow } from "./packages/excalidraw/tests/helpers/colorize";
 import {
   PolyfillLocalStorage,
   testPolyfills,
 } from "./packages/excalidraw/tests/helpers/polyfills";
+import { mockThrottleRAF } from "./packages/excalidraw/tests/helpers/throttleRAF";
+
+// Unlike Vite, Bun does not replace these asset imports during transpilation.
+// Tests do not need styles, but font export needs the real font file paths.
+Bun.plugin({
+  name: "excalidraw-test-assets",
+  setup(build) {
+    build.onLoad({ filter: /\.(?:css|scss)$/ }, () => ({
+      contents: "export {};",
+      loader: "js",
+    }));
+    build.onLoad({ filter: /\.woff2$/ }, ({ path }) => {
+      const assetPath = relative(import.meta.dir, path);
+      return {
+        contents: `export default ${JSON.stringify(assetPath)};`,
+        loader: "js",
+      };
+    });
+  },
+});
+
+// Under Vite these came from its test mode. Bun's Vitest compatibility layer
+// exposes environment variables through import.meta.env.
+process.env.MODE = "test";
+process.env.BASE_URL ??= "/";
 
 Object.assign(globalThis, testPolyfills);
 PolyfillLocalStorage();
+
+// jsdom does not implement Web Workers. Keep font subsetting and rendering
+// on the main thread as in the previous test environment.
+Object.defineProperty(globalThis, "Worker", {
+  configurable: true,
+  writable: true,
+  value: undefined,
+});
+
+// jest-canvas-mock reads the Jest API from the global object when it loads.
+Object.defineProperty(globalThis, "jest", {
+  configurable: true,
+  value: vi,
+});
+require("jest-canvas-mock");
 
 // The canvas mock reads every pixel as transparent, like a canvas that got no
 // memory, which PNG exports reject. Return opaque pixels instead.
@@ -26,7 +65,7 @@ CanvasRenderingContext2D.prototype.getImageData = (_x, _y, width, height) => {
   return image;
 };
 
-// typed in packages/excalidraw/global.d.ts
+// typed in packages/excalidraw/tests/custom-matchers.d.ts
 expect.extend({
   toCloselyEqualPoints(received, expected, precision) {
     if (!Array.isArray(received) || !Array.isArray(expected)) {
@@ -62,7 +101,7 @@ ${diffStringsUnified(
 // By default testing-library dumps the entire serialized DOM into the error
 // message whenever a `waitFor`/`getBy*` fails, which floods the test output
 // (often hundreds of lines of HTML per failure). Strip it out unless
-// VITE_DEBUG_DOM is enabled (see .env.test), e.g. `VITE_DEBUG_DOM=true bun run test`.
+// VITE_DEBUG_DOM is enabled, e.g. `VITE_DEBUG_DOM=true bun run test`.
 const debugDom = ["true", "1"].includes(process.env.VITE_DEBUG_DOM ?? "");
 if (!debugDom) {
   configure({
@@ -144,7 +183,7 @@ Object.defineProperty(document, "fonts", {
 });
 
 Object.defineProperty(window, "EXCALIDRAW_ASSET_PATH", {
-  value: `file://${__dirname}/`,
+  value: pathToFileURL(`${import.meta.dir}/`).href,
 });
 
 // mock the font fetch only, so that everything else, as font subsetting, can run inside of the (snapshot) tests
@@ -160,14 +199,14 @@ vi.mock(
     return {
       ...mod,
       ExcalidrawFontFace: class extends ExcalidrawFontFaceImpl {
-        public async fetchFont(url: URL): Promise<ArrayBuffer> {
-          if (!url.toString().startsWith("file://")) {
+        public async fetchFont(url: URL | string): Promise<ArrayBuffer> {
+          if (typeof url === "string" || url.protocol !== "file:") {
             return super.fetchFont(url);
           }
 
           // read local assets directly, without running a server
-          const content = await fs.promises.readFile(url);
-          return content.buffer;
+          const content = await readFile(url);
+          return new Uint8Array(content).buffer;
         }
       },
     };

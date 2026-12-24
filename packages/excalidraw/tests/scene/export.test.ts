@@ -551,7 +551,7 @@ describe("registerFontResolvers", () => {
     const resolver = createResolver();
     const unregister = registerFontResolvers({ "test.shared": resolver });
 
-    // i.e. `@excalidraw/utils`, or a second bundle - loaded later, at that
+    // Load the module again to simulate a second bundle.
     vi.resetModules();
     const otherCopy = await import("../../fonts/resolvers");
 

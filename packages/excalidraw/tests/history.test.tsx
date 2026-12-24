@@ -13,7 +13,6 @@ import { newElementWith } from "@excalidraw/element";
 import {
   EXPORT_DATA_TYPES,
   MIME_TYPES,
-  ORIG_ID,
   KEYS,
   arrayToMap,
   COLOR_PALETTE,
@@ -74,7 +73,6 @@ import {
   assertSelectedElements,
   render,
   togglePopover,
-  getCloneByOrigId,
   checkpointHistory,
   unmountComponent,
 } from "./test-utils";
@@ -1517,6 +1515,11 @@ describe("history", () => {
         expect.objectContaining({ A: true }),
       );
 
+      // Undo reconstructs elements without non-enumerable test symbols.
+      // Track the actual duplicate IDs through both history operations.
+      const [copy1, copy2] = h.elements.slice(2);
+      expect(new Set(h.elements.map((el) => el.id)).size).toBe(4);
+      expect([copy1.x, copy2.x]).toEqual([rect1.x + 10, rect2.x + 10]);
       Keyboard.undo();
       expect(API.getUndoStack().length).toBe(1);
       expect(API.getRedoStack().length).toBe(1);
@@ -1524,8 +1527,8 @@ describe("history", () => {
       expect(h.elements).toEqual([
         expect.objectContaining({ id: rect1.id, isDeleted: false }),
         expect.objectContaining({ id: rect2.id, isDeleted: false }),
-        expect.objectContaining({ [ORIG_ID]: rect1.id, isDeleted: true }),
-        expect.objectContaining({ [ORIG_ID]: rect2.id, isDeleted: true }),
+        expect.objectContaining({ id: copy1.id, isDeleted: true }),
+        expect.objectContaining({ id: copy2.id, isDeleted: true }),
       ]);
       expect(h.state.editingGroupId).toBeNull();
       expect(h.state.selectedGroupIds).toEqual({ A: true });
@@ -1537,8 +1540,8 @@ describe("history", () => {
       expect(h.elements).toEqual([
         expect.objectContaining({ id: rect1.id, isDeleted: false }),
         expect.objectContaining({ id: rect2.id, isDeleted: false }),
-        expect.objectContaining({ [ORIG_ID]: rect1.id, isDeleted: false }),
-        expect.objectContaining({ [ORIG_ID]: rect2.id, isDeleted: false }),
+        expect.objectContaining({ id: copy1.id, isDeleted: false }),
+        expect.objectContaining({ id: copy2.id, isDeleted: false }),
       ]);
       expect(h.state.editingGroupId).toBeNull();
       expect(h.state.selectedGroupIds).not.toEqual(
@@ -1553,18 +1556,21 @@ describe("history", () => {
       expect(API.getUndoStack().length).toBe(2);
       expect(API.getRedoStack().length).toBe(0);
       expect(h.elements.length).toBe(6);
+      expect(new Set(h.elements.map((el) => el.id)).size).toBe(6);
       expect(h.elements).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: rect1.id, isDeleted: false }),
           expect.objectContaining({ id: rect2.id, isDeleted: false }),
-          expect.objectContaining({ [ORIG_ID]: rect1.id, isDeleted: true }),
-          expect.objectContaining({ [ORIG_ID]: rect2.id, isDeleted: true }),
+          expect.objectContaining({ id: copy1.id, isDeleted: true }),
+          expect.objectContaining({ id: copy2.id, isDeleted: true }),
           expect.objectContaining({
-            [ORIG_ID]: getCloneByOrigId(rect1.id)?.id,
+            x: copy1.x,
+            y: copy1.y,
             isDeleted: false,
           }),
           expect.objectContaining({
-            [ORIG_ID]: getCloneByOrigId(rect2.id)?.id,
+            x: copy2.x,
+            y: copy2.y,
             isDeleted: false,
           }),
         ]),
@@ -4557,7 +4563,7 @@ describe("history", () => {
             ...textProps,
             // text element got redrawn!
             x: 241.295259647664,
-            y: 247.59240920619527,
+            y: expect.closeTo(247.59240920619527, 11),
             angle: 90,
             id: text.id,
             containerId: container.id,
@@ -4601,7 +4607,7 @@ describe("history", () => {
           expect.objectContaining({
             ...textProps,
             x: 241.295259647664,
-            y: 247.59240920619527,
+            y: expect.closeTo(247.59240920619527, 11),
             angle: 90,
             id: text.id,
             containerId: container.id,

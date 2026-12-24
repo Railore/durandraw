@@ -108,6 +108,8 @@ import type {
 
 import type { ElementUpdate, Scene } from "@excalidraw/element";
 
+import { ActionPanel } from "../components/ActionPanel";
+
 import { trackEvent } from "../analytics";
 import { RadioSelection } from "../components/RadioSelection";
 import { IconButton } from "../components/IconButton";
@@ -361,7 +363,7 @@ const changeFontSize = (
       currentItemFontSize:
         newFontSizes.size === 1
           ? [...newFontSizes][0]
-          : fallbackValue ?? appState.currentItemFontSize,
+          : (fallbackValue ?? appState.currentItemFontSize),
     },
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
   };
@@ -2130,7 +2132,7 @@ export const actionChangeRoundness = register<"sharp" | "round">({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, renderAction }) => {
+  PanelComponent: ({ elements, appState, updateData, app }) => {
     const targetElements = getTargetElements(
       getNonDeletedElements(elements),
       appState,
@@ -2165,8 +2167,8 @@ export const actionChangeRoundness = register<"sharp" | "round">({
                 hasLegacyRoundness
                   ? null
                   : element.roundness
-                  ? "round"
-                  : "sharp",
+                    ? "round"
+                    : "sharp",
               (element) =>
                 !isArrowElement(element) && element.hasOwnProperty("roundness"),
               (hasSelection) =>
@@ -2174,7 +2176,7 @@ export const actionChangeRoundness = register<"sharp" | "round">({
             )}
             onChange={(value) => updateData(value)}
           />
-          {renderAction("togglePolygon")}
+          <ActionPanel name="togglePolygon" />
         </div>
       </fieldset>
     );
@@ -2402,11 +2404,11 @@ export const actionChangeArrowProperties = register({
     // It's just a container for the arrow type and arrowhead actions
     return false;
   },
-  PanelComponent: ({ elements, appState, updateData, app, renderAction }) => {
+  PanelComponent: ({ elements, appState, updateData, app }) => {
     return (
       <div className="selected-shape-actions">
-        {renderAction("changeArrowhead")}
-        {renderAction("changeArrowType")}
+        <ActionPanel name="changeArrowhead" />
+        <ActionPanel name="changeArrowType" />
       </div>
     );
   },
@@ -2541,9 +2543,8 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
           startBinding,
           endBinding,
           ...updateElbowArrowPoints(newElement, elementsMap, {
-            points: [startGlobalPoint, endGlobalPoint].map(
-              (p): LocalPoint =>
-                pointFrom(p[0] - newElement.x, p[1] - newElement.y),
+            points: [startGlobalPoint, endGlobalPoint].map((p): LocalPoint =>
+              pointFrom(p[0] - newElement.x, p[1] - newElement.y),
             ),
             startBinding,
             endBinding,
@@ -2646,8 +2647,8 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
                   return element.elbowed
                     ? ARROW_TYPE.elbow
                     : element.roundness
-                    ? ARROW_TYPE.round
-                    : ARROW_TYPE.sharp;
+                      ? ARROW_TYPE.round
+                      : ARROW_TYPE.sharp;
                 }
 
                 return null;

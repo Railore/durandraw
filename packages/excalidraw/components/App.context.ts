@@ -12,8 +12,6 @@ import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { getDefaultAppState } from "../appState";
 
-import type { ActionManager } from "../actions/manager";
-
 import type {
   AppClassProperties,
   AppProps,
@@ -57,15 +55,6 @@ export const ExcalidrawAppStateContext = React.createContext<AppState>({
   offsetTop: 0,
 });
 
-export const ExcalidrawSetAppStateContext = React.createContext<
-  React.Component<any, AppState>["setState"]
->(() => {
-  console.warn("Uninitialized ExcalidrawSetAppStateContext context!");
-});
-
-export const ExcalidrawActionManagerContext =
-  React.createContext<ActionManager>(null!);
-
 export const ExcalidrawAPIContext =
   React.createContext<ExcalidrawImperativeAPI | null>(null);
 
@@ -92,11 +81,9 @@ export const useExcalidrawElements = () =>
 export const useExcalidrawAppState = () =>
   useContext(ExcalidrawAppStateContext);
 
-export const useExcalidrawSetAppState = () =>
-  useContext(ExcalidrawSetAppStateContext);
+export const useExcalidrawSetAppState = () => useApp().setAppState;
 
-export const useExcalidrawActionManager = () =>
-  useContext(ExcalidrawActionManagerContext);
+export const useExcalidrawActionManager = () => useApp().actionManager;
 
 /**
  * Requires wrapping your component in <ExcalidrawAPIContext.Provider>
@@ -107,7 +94,5 @@ EditorInterfaceContext.displayName = "EditorInterfaceContext";
 ExcalidrawContainerContext.displayName = "ExcalidrawContainerContext";
 ExcalidrawElementsContext.displayName = "ExcalidrawElementsContext";
 ExcalidrawAppStateContext.displayName = "ExcalidrawAppStateContext";
-ExcalidrawSetAppStateContext.displayName = "ExcalidrawSetAppStateContext";
-ExcalidrawActionManagerContext.displayName = "ExcalidrawActionManagerContext";
 ExcalidrawAPIContext.displayName = "ExcalidrawAPIContext";
 ExcalidrawAPISetContext.displayName = "ExcalidrawAPISetContext";

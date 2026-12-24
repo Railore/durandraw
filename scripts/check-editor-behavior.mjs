@@ -76,7 +76,13 @@ try {
   );
   await page.keyboard.press("Delete");
   await count(0);
-  await page.keyboard.press("Control+z");
+  // Exercise the UI action panels separately from the keyboard shortcuts.
+  await page.getByTestId("button-undo").click();
+  await count(1);
+  await atOffset(40, 30);
+  await page.getByTestId("button-redo").click();
+  await count(0);
+  await page.getByTestId("button-undo").click();
   await count(1);
   await atOffset(40, 30);
 

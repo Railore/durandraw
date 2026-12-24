@@ -57,6 +57,12 @@ The runner builds each revision with its own dependencies and alternates the ord
 
 Each drag produced 59 measured redraw delays from 60 moves. Pan and zoom is the clearest workload to investigate: p95 frame work exceeded the 16.7 ms budget for 60 Hz. This measurement includes drawing and browser work; attributing it to React would require profiling.
 
+## Phase 2: simplify the React integration
+
+`ActionPanel` renders the controls for a named action. Nested panels use the same component directly. `ActionManager` handles shortcuts, execution and tracking; panel callbacks read the current scene and state when invoked. The action definitions still reference React components, so a future UI port will need to replace those views.
+
+The action manager and state setter are stable for the lifetime of a mounted editor. Both now come from the existing app context. Changing elements and state keep their separate subscriptions. The font picker uses React's built-in external store hook, and the unused custom embed renderer has been removed. Built-in iframe rendering and the toolbar slots used by interaction tests remain.
+
 ## Migration boundaries
 
 Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.

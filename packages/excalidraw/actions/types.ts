@@ -15,11 +15,7 @@ import type {
 import type React from "react";
 
 export type ActionSource =
-  | "ui"
-  | "keyboard"
-  | "contextMenu"
-  | "api"
-  | "commandPalette";
+  "ui" | "keyboard" | "contextMenu" | "api" | "commandPalette";
 
 /** if false, the action should be prevented */
 export type ActionResult =
@@ -159,10 +155,6 @@ export type PanelComponentProps = {
   appProps: ExcalidrawProps;
   data?: Record<string, any>;
   app: AppClassProperties;
-  renderAction: (
-    name: ActionName,
-    data?: PanelComponentProps["data"],
-  ) => React.JSX.Element | null;
 };
 
 export interface Action<TData = any> {

@@ -113,7 +113,6 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     onDuplicate,
     children,
     validateEmbeddable,
-    renderEmbeddable,
     showDeprecatedFonts,
     fontProviders,
     fontPickerTip,
@@ -258,7 +257,6 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           userToFollow={userToFollow}
           onDuplicate={onDuplicate}
           validateEmbeddable={validateEmbeddable}
-          renderEmbeddable={renderEmbeddable}
           showDeprecatedFonts={showDeprecatedFonts}
           fontProviders={fontProviders}
           fontPickerTip={fontPickerTip}

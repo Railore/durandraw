@@ -335,7 +335,6 @@ const LayerUI = ({
             <CompactShapeActions
               appState={appState}
               elementsMap={app.scene.getNonDeletedElementsMap()}
-              renderAction={actionManager.renderAction}
               app={app}
               setAppState={setAppState}
             />
@@ -350,7 +349,6 @@ const LayerUI = ({
             <SelectedShapeActions
               appState={appState}
               elementsMap={app.scene.getNonDeletedElementsMap()}
-              renderAction={actionManager.renderAction}
               app={app}
             />
           </Island>
@@ -651,7 +649,6 @@ const LayerUI = ({
                             )}
                           {defaultUIEnabled && !appState.viewModeEnabled && (
                             <UndoRedoActions
-                              renderAction={actionManager.renderAction}
                               className={clsx("zen-mode-transition", {
                                 "transition-bottom": appState.zenModeEnabled,
                               })}

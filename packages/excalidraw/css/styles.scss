@@ -1090,10 +1090,7 @@ body.excalidraw-cursor-resize * {
       touch-action: none;
     }
 
-    // override inline pointer-events set when embeddable is active
-    // (also covers custom `renderEmbeddable` content) — unless embeds are
-    // an allowed interaction, in which case the inline (activation-driven)
-    // pointer-events apply, same as in view mode
+    // Override activation-driven pointer events when embed interaction is disabled.
     &:not(.excalidraw--embeds) .excalidraw__embeddable-container__inner {
       pointer-events: none !important;
     }

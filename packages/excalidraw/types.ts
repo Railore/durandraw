@@ -18,7 +18,6 @@ import type {
   ExcalidrawElement,
   ExcalidrawArrowElement,
   Theme,
-  ExcalidrawEmbeddableElement,
   ExcalidrawMagicFrameElement,
   ExcalidrawFrameLikeElement,
   OrderedExcalidrawElement,
@@ -1133,10 +1132,6 @@ export interface ExcalidrawProps {
   onUserFollow?: (payload: OnUserFollowedPayload) => void;
   children?: React.ReactNode;
   validateEmbeddable?: EmbeddableValidator;
-  renderEmbeddable?: (
-    element: NonDeleted<ExcalidrawEmbeddableElement>,
-    appState: AppState,
-  ) => JSX.Element | null;
   showDeprecatedFonts?: boolean;
   /**
    * Font providers for custom font support, keyed by provider key. Custom
@@ -1248,7 +1243,7 @@ export type ImageOptions = Partial<{
 
 // NOTE at the moment, if action name corresponds to canvasAction prop, its
 // truthiness value will determine whether the action is rendered or not
-// (see manager renderAction). We also override canvasAction values in
+// (see ActionPanel). We also override canvasAction values in
 // Excalidraw package index.tsx.
 export type CanvasActions = Partial<{
   changeViewBackgroundColor: boolean;
@@ -1371,6 +1366,7 @@ export type AppClassProperties = {
   emitUserFollowIntent: App["emitUserFollowIntent"];
   requestUnfollow: App["requestUnfollow"];
 
+  actionManager: App["actionManager"];
   setAppState: App["setAppState"];
 
   isInteractionEnabled: App["isInteractionEnabled"];

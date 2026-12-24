@@ -10,10 +10,11 @@ import React, {
 
 import { isCustomFontFamily, KEYS } from "@excalidraw/common";
 
+import { useSyncExternalStore } from "react";
+
 import type { FontFamily } from "@excalidraw/common";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { useSyncExternalStore } from "../../hooks/useSyncExternalStore";
 import { t } from "../../i18n";
 import {
   useApp,

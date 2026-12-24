@@ -10,6 +10,8 @@ import { trackEvent } from "../analytics";
 import { nativeFileSystemSupported } from "../data/filesystem";
 import { t } from "../i18n";
 
+import { ActionPanel } from "./ActionPanel";
+
 import { Card } from "./Card";
 import { Dialog } from "./Dialog";
 import { IconButton } from "./IconButton";
@@ -55,8 +57,9 @@ const JSONExportModal = ({
             <h2>{t("exportDialog.disk_title")}</h2>
             <div className="Card-details">
               {t("exportDialog.disk_details")}
-              {!nativeFileSystemSupported &&
-                actionManager.renderAction("changeProjectName")}
+              {!nativeFileSystemSupported && (
+                <ActionPanel name="changeProjectName" />
+              )}
             </div>
             <IconButton
               className="Card-button"

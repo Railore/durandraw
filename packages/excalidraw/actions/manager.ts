@@ -1,5 +1,3 @@
-import React from "react";
-
 import { isPromiseLike } from "@excalidraw/common";
 
 import type {
@@ -9,13 +7,14 @@ import type {
 
 import { trackEvent } from "../analytics";
 
+import type React from "react";
+
 import type { AppClassProperties, AppState } from "../types";
 import type {
   Action,
   UpdaterFn,
   ActionName,
   ActionResult,
-  PanelComponentProps,
   ActionSource,
 } from "./types";
 
@@ -164,6 +163,15 @@ export class ActionManager {
       return;
     }
 
+    this.performAction(action, source, value);
+  }
+
+  // Panel callbacks may outlive their render. Read state only on invocation.
+  updatePanel(action: Action, value?: unknown) {
+    this.performAction(action, "ui", value);
+  }
+
+  private performAction(action: Action, source: ActionSource, value: unknown) {
     if (this.isActionBlockedByViewportTransition(action)) {
       return;
     }
@@ -175,64 +183,6 @@ export class ActionManager {
 
     this.updater(action.perform(elements, appState, value, this.app));
   }
-
-  /**
-   * @param data additional data sent to the PanelComponent
-   */
-  renderAction = (name: ActionName, data?: PanelComponentProps["data"]) => {
-    const canvasActions = this.app.props.UIOptions.canvasActions;
-
-    if (
-      this.actions[name] &&
-      "PanelComponent" in this.actions[name] &&
-      (name in canvasActions
-        ? canvasActions[name as keyof typeof canvasActions]
-        : true)
-    ) {
-      const action = this.actions[name];
-      const PanelComponent = action.PanelComponent!;
-      PanelComponent.displayName = "PanelComponent";
-      const updateData = (formState?: any) => {
-        if (this.isActionBlockedByViewportTransition(action)) {
-          return;
-        }
-
-        // read fresh state at call time — memoized panel children may invoke
-        // an `updateData` closure minted by an earlier render
-        trackAction(
-          action,
-          "ui",
-          this.getAppState(),
-          this.getElementsIncludingDeleted(),
-          this.app,
-          formState,
-        );
-
-        this.updater(
-          action.perform(
-            this.getElementsIncludingDeleted(),
-            this.getAppState(),
-            formState,
-            this.app,
-          ),
-        );
-      };
-
-      return (
-        <PanelComponent
-          elements={this.getElementsIncludingDeleted()}
-          appState={this.getAppState()}
-          updateData={updateData}
-          appProps={this.app.props}
-          app={this.app}
-          data={data}
-          renderAction={this.renderAction}
-        />
-      );
-    }
-
-    return null;
-  };
 
   isActionEnabled = (action: Action) => {
     const elements = this.getElementsIncludingDeleted();

@@ -1,19 +1,13 @@
 #!/usr/bin/env bun
 
 /**
- * Measures excalidraw.com in a real browser (Playwright, Chromium) for the
- * Excalidraw+ admin's Performance page — page loads, and panning and zooming
- * a large scene: every scenario `--iterations` times, each in a fresh browser
- * context (cold HTTP cache) on a throttled fast-desktop connection — the
- * conditions of Excalidraw+'s own runs, so the apps' numbers compare.
+ * Measures the local production build in Chromium. Each sample uses a
+ * fresh context (cold HTTP cache) on a throttled desktop connection.
  *
  * `--compare` (`bun run stats:compare`) measures two builds on this machine,
  * alternating them, and prints a table of their differences: this checkout's
  * production build — built and served locally — or `--url`, against `--base`,
- * a url (staging by default) or a commit, checked out and built the same way.
- * The machine's speed shows in every timing, so only builds measured side by
- * side compare. Master CI compares every commit with the one before it, and
- * `post.mjs` stores both builds' loads.
+ * a URL or a commit, checked out and built the same way.
  *
  *   bun scripts/stats/perf.mjs --url http://localhost:3000 --iterations 3
  *   bun scripts/stats/perf.mjs --scenario oss-pan-zoom --iterations 1
@@ -32,11 +26,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { chromium } from "playwright";
 
-const STAGING_URL = "https://staging.excalidraw.com";
-
 const { values: args } = parseArgs({
   options: {
-    // the app to measure — staging by default; with --compare, this checkout's build
+    // Override the local production build.
     url: { type: "string" },
     iterations: { type: "string", default: "5" },
     // the JSON file to write the run to (printed when left out); with --compare, a
@@ -45,7 +37,7 @@ const { values: args } = parseArgs({
     // compare --url (this checkout's build by default) with --base, measured alternately
     compare: { type: "boolean", default: false },
     // a url, or a commit to build
-    base: { type: "string", default: STAGING_URL },
+    base: { type: "string", default: "HEAD^" },
     // only these scenarios (comma-separated ids)
     scenario: { type: "string" },
   },
@@ -53,7 +45,7 @@ const { values: args } = parseArgs({
 
 const withoutSlash = (url) => url.replace(/\/$/, "");
 
-const APP_URL = withoutSlash(args.url ?? STAGING_URL);
+const APP_URL = args.url && withoutSlash(args.url);
 /**
  * Loads per scenario (per build with --compare). Consecutive loads differ a
  * little (one browser runs them all), so --compare alternates which build
@@ -68,7 +60,7 @@ const REPO_ROOT = path.resolve(
   "../..",
 );
 
-/** Same as Excalidraw+'s runs (`PERF_ENVIRONMENT` there), close to Lighthouse's desktop preset. */
+/** Close to Lighthouse's desktop preset. */
 const PERF_ENVIRONMENT = {
   viewport: { width: 1440, height: 900 },
   network: { latencyMs: 40, downloadKbps: 10_240, uploadKbps: 10_240 },
@@ -249,7 +241,15 @@ function createLargeScene() {
  * before the app's scripts).
  */
 function installPageObservers() {
-  const state = { lcp: 0, cls: 0, longTasks: [], staticDraws: 0 };
+  const state = {
+    lcp: 0,
+    cls: 0,
+    longTasks: [],
+    staticDraws: 0,
+    staticPasses: 0,
+    interactivePasses: 0,
+    drag: null,
+  };
   window.__perf = state;
 
   new PerformanceObserver((list) => {
@@ -276,6 +276,52 @@ function installPageObservers() {
   }).observe({ type: "longtask", buffered: true });
 
   const context = CanvasRenderingContext2D.prototype;
+  // bootstrapCanvas starts each layer with a full-size fill or clear.
+  // The benchmark uses an opaque white background and device scale 1.
+  for (const [method, layer, counter] of [
+    ["fillRect", "static", "staticPasses"],
+    ["clearRect", "interactive", "interactivePasses"],
+  ]) {
+    const draw = context[method];
+    context[method] = function (x, y, w, h) {
+      if (
+        x === 0 &&
+        y === 0 &&
+        w === this.canvas.width &&
+        h === this.canvas.height &&
+        this.canvas.classList.contains(layer)
+      ) {
+        state[counter]++;
+        if (layer === "static" && state.drag?.pending != null) {
+          const start = state.drag.pending;
+          state.drag.delays.push(performance.now() - start);
+          state.drag.pending = null;
+          // A task posted in the next frame runs after that frame's rendering
+          // work. This is a browser scheduling proxy, not a display timestamp.
+          requestAnimationFrame(() => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => {
+              state.drag.afterFrame.push(performance.now() - start);
+              channel.port1.close();
+              channel.port2.close();
+            };
+            channel.port2.postMessage(null);
+          });
+        }
+      }
+      return draw.call(this, x, y, w, h);
+    };
+  }
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (state.drag && event.buttons === 1) {
+        state.drag.moves++;
+        state.drag.pending ??= event.timeStamp;
+      }
+    },
+    true,
+  );
   for (const method of ["drawImage", "fill", "stroke", "fillText"]) {
     const draw = context[method];
     context[method] = function (...drawArgs) {
@@ -445,12 +491,48 @@ function getFrameMetrics({ work, intervals }) {
 
 const LARGE_SCENE = createLargeScene();
 
-/**
- * The scenarios, by their ids in the admin's catalogue (`PERF_SCENARIOS` in
- * Excalidraw+); `readyAt` returns `performance.now()` once the page is ready.
- * One with `interact` measures that once the page is ready and settled,
- * instead of the load.
- */
+async function measureDrag(page) {
+  const canvas = page.locator("canvas.static");
+  const { x, y } = await canvas.boundingBox();
+  await page.mouse.move(x + 360, y + 330);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    window.__perf.drag = {
+      moves: 0,
+      pending: null,
+      delays: [],
+      afterFrame: [],
+    };
+  });
+  await page.mouse.move(x + 720, y + 510, { steps: 60 });
+  await page.mouse.up();
+  // Check the saved geometry outside the timed interval. A missed drag must
+  // never masquerade as a fast sample.
+  await page.waitForFunction(
+    () => {
+      const [rect] = JSON.parse(localStorage.getItem("excalidraw") || "[]");
+      return rect?.x === 660 && rect.y === 460;
+    },
+    undefined,
+    { timeout: 6000 },
+  );
+  const { moves, delays, afterFrame } = await page.evaluate(
+    () => window.__perf.drag,
+  );
+  if (!delays.length || moves !== 60 || afterFrame.length !== delays.length) {
+    throw new Error(`Invalid drag: ${moves} moves, ${delays.length} redraws`);
+  }
+  delays.sort((a, b) => a - b);
+  afterFrame.sort((a, b) => a - b);
+  return {
+    inputP50: quantile(delays, 0.5),
+    inputP95: quantile(delays, 0.95),
+    afterFrameP95: quantile(afterFrame, 0.95),
+    pointerMoves: moves,
+    dragSamples: delays.length,
+  };
+}
+
 const SCENARIOS = [
   {
     id: "oss-editor",
@@ -466,12 +548,30 @@ const SCENARIOS = [
     readyAt: () => (window.__perf.staticDraws > 0 ? performance.now() : 0),
   },
   {
+    id: "drag",
+    scene: {
+      elements: [
+        {
+          ...LARGE_SCENE.elements[0],
+          type: "rectangle",
+          x: 300,
+          y: 280,
+          width: 120,
+          height: 100,
+          backgroundColor: "#1971c2",
+          fillStyle: "solid",
+        },
+      ],
+      appState: { zoom: { value: 1 }, scrollX: 0, scrollY: 0 },
+    },
+    readyAt: () => (window.__perf.staticDraws > 0 ? performance.now() : 0),
+    interact: measureDrag,
+  },
+  {
     id: "oss-pan-zoom",
     scene: LARGE_SCENE,
     readyAt: () => (window.__perf.staticDraws > 0 ? performance.now() : 0),
     interact: async (page) => {
-      // fonts and lazy chunks loaded, so their redraws don't land in the frames
-      await page.waitForLoadState("networkidle", { timeout: LOAD_TIMEOUT_MS });
       const frames = await page.evaluate(panAndZoom, PAN_ZOOM_STEPS);
       if (!frames.draws) {
         throw new Error("The scene didn't redraw while panning and zooming");
@@ -508,7 +608,8 @@ async function measureOnce(browser, scenario, appUrl) {
     }
 
     const page = await context.newPage();
-    const network = await trackNetwork(await context.newCDPSession(page));
+    const cdp = await context.newCDPSession(page);
+    const network = await trackNetwork(cdp);
 
     // without waiting for `load`, so the polling sees the editor as soon as it's ready
     await page.goto(appUrl, { timeout: LOAD_TIMEOUT_MS, waitUntil: "commit" });
@@ -526,9 +627,28 @@ async function measureOnce(browser, scenario, appUrl) {
       ? buildSha
       : null;
 
+    await page.waitForLoadState("networkidle", { timeout: LOAD_TIMEOUT_MS });
+    const retainedHeap = async () => {
+      await cdp.send("HeapProfiler.collectGarbage");
+      return (await cdp.send("Runtime.getHeapUsage")).usedSize;
+    };
     if (scenario.interact) {
+      await page.evaluate(() => {
+        window.__perf.staticPasses = 0;
+        window.__perf.interactivePasses = 0;
+      });
+      const metrics = await scenario.interact(page);
+      const passes = await page.evaluate(() => ({
+        staticPasses: window.__perf.staticPasses,
+        interactivePasses: window.__perf.interactivePasses,
+      }));
+      if (!passes.staticPasses || !passes.interactivePasses) {
+        throw new Error(
+          "Missing canvas passes; check the canvas instrumentation",
+        );
+      }
       return {
-        metrics: await scenario.interact(page),
+        metrics: { ...metrics, ...passes, heapBytes: await retainedHeap() },
         phases: {},
         buildSha: validBuildSha,
       };
@@ -539,6 +659,7 @@ async function measureOnce(browser, scenario, appUrl) {
         ready,
         ...(await readPageMetrics(page, ready)),
         ...transferred,
+        heapBytes: await retainedHeap(),
       },
       // builds without the mark have no phases
       phases:
@@ -621,9 +742,11 @@ function checkOut(revision) {
   });
   git("worktree", "add", "--quiet", "--detach", dir, sha);
   const packageManager = getPackageManager(dir);
-  const installArgs = ["install", "--frozen-lockfile", "--prefer-offline"];
+  const installArgs = ["install", "--frozen-lockfile"];
   if (packageManager === "bun") {
-    installArgs.push("--linker", "isolated");
+    installArgs.push("--linker", "isolated", "--concurrent-scripts", "1");
+  } else {
+    installArgs.push("--prefer-offline");
   }
   runQuietly(
     packageManager,
@@ -692,8 +815,12 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => process.exit(1));
 }
 
-/** The metrics the runner records, in the admin's order (`PERF_METRICS` in Excalidraw+), and their units. */
+/** Only compare metrics where lower is better. Pass counts are diagnostic. */
 const METRIC_UNITS = {
+  heapBytes: "bytes",
+  inputP50: "ms",
+  inputP95: "ms",
+  afterFrameP95: "ms",
   ready: "ms",
   ttfb: "ms",
   fcp: "ms",
@@ -977,6 +1104,9 @@ const toCsv = (rows) =>
 const scenarios = args.scenario
   ? SCENARIOS.filter(({ id }) => args.scenario.split(",").includes(id))
   : SCENARIOS;
+if (!scenarios.length || !Number.isSafeInteger(ITERATIONS) || ITERATIONS < 1) {
+  throw new Error("Choose a known scenario and a positive iteration count.");
+}
 
 /** A build to measure: its url, its commit when it's built here, and its loads. */
 const target = (name, { url, label = url, commitSha = null }) => ({
@@ -1015,15 +1145,21 @@ const targets = args.compare
         ? target("new", { url: APP_URL })
         : await localTarget("new", getThisCheckout()),
     ]
-  : [target(null, { url: APP_URL })];
+  : [
+      APP_URL
+        ? target(null, { url: APP_URL })
+        : await localTarget(null, getThisCheckout()),
+    ];
 
 console.info(
   args.compare
     ? `⏱️ Comparing ${targets[1].label} with ${targets[0].label}, ${ITERATIONS} loads each per scenario, alternating…`
-    : `⏱️ Measuring ${APP_URL}, ${ITERATIONS} loads per scenario…`,
+    : `⏱️ Measuring ${targets[0].label}, ${ITERATIONS} loads per scenario…`,
 );
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_BIN,
+});
 const browserVersion = browser.version();
 
 try {
@@ -1051,13 +1187,15 @@ try {
           });
           console.info(
             `⏱️ ${label}: ${
-              scenario.interact
-                ? `mean frame ${Math.round(
-                    load.metrics.frameMean,
-                  )} ms, p95 ${Math.round(load.metrics.frameP95)} ms, ${
-                    load.metrics.longFrames
-                  } long`
-                : `ready in ${Math.round(load.metrics.ready)} ms`
+              scenario.id === "drag"
+                ? `pointer to static redraw p95 ${load.metrics.inputP95.toFixed(2)} ms`
+                : scenario.interact
+                  ? `mean frame ${Math.round(
+                      load.metrics.frameMean,
+                    )} ms, p95 ${Math.round(load.metrics.frameP95)} ms, ${
+                      load.metrics.longFrames
+                    } long`
+                  : `ready in ${Math.round(load.metrics.ready)} ms`
             }`,
           );
         } catch (error) {
@@ -1088,7 +1226,6 @@ if (targets.some(({ samples }) => !samples.some(({ error }) => !error))) {
 }
 
 const [base, next] = args.compare ? targets : [null, targets[0]];
-// with --compare, the base build's loads too (`post.mjs` stores them with the run)
 const run = {
   appUrl: next.url,
   buildSha: next.buildSha,
@@ -1139,4 +1276,8 @@ if (args.compare) {
   fs.writeFileSync(args.out, JSON.stringify(run, null, 2));
 } else {
   console.info(JSON.stringify(run, null, 2));
+}
+
+if (targets.some(({ samples }) => samples.some(({ error }) => error))) {
+  process.exitCode = 1;
 }

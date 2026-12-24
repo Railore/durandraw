@@ -1,0 +1,381 @@
+{
+  "appUrl": "http://127.0.0.1:34319",
+  "buildSha": "39c04d31135f7d436ecd767ba3d9cb14e75508d1",
+  "environment": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "network": {
+      "latencyMs": 40,
+      "downloadKbps": 10240,
+      "uploadKbps": 10240
+    },
+    "runner": null,
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1240P",
+    "browser": "chromium 145.0.7632.6",
+    "iterations": 5
+  },
+  "samples": [
+    {
+      "scenario": "oss-editor",
+      "iteration": 1,
+      "metrics": {
+        "ready": 2357.3000000044703,
+        "ttfb": 7,
+        "fcp": 2212,
+        "lcp": 2388,
+        "cls": 0.00003210446707015175,
+        "tbt": 0,
+        "requests": 9,
+        "transferBytes": 2360576,
+        "jsBytes": 2099343,
+        "heapBytes": 6091032
+      },
+      "phases": {
+        "appCode": 2179.5,
+        "editor": 2357.3000000044703
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-editor",
+      "iteration": 2,
+      "metrics": {
+        "ready": 2398.2999999970198,
+        "ttfb": 4.399999998509884,
+        "fcp": 2240,
+        "lcp": 2424,
+        "cls": 0.00003210446707015175,
+        "tbt": 0,
+        "requests": 9,
+        "transferBytes": 2360576,
+        "jsBytes": 2099343,
+        "heapBytes": 6090888
+      },
+      "phases": {
+        "appCode": 2194.7999999970198,
+        "editor": 2398.2999999970198
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-editor",
+      "iteration": 3,
+      "metrics": {
+        "ready": 2368.6999999955297,
+        "ttfb": 4.899999998509884,
+        "fcp": 2208,
+        "lcp": 2404,
+        "cls": 0.00003210446707015175,
+        "tbt": 0,
+        "requests": 9,
+        "transferBytes": 2360576,
+        "jsBytes": 2099343,
+        "heapBytes": 6090748
+      },
+      "phases": {
+        "appCode": 2176.2999999970198,
+        "editor": 2368.6999999955297
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-editor",
+      "iteration": 4,
+      "metrics": {
+        "ready": 2350,
+        "ttfb": 4.799999997019768,
+        "fcp": 2212,
+        "lcp": 2372,
+        "cls": 0.00003210446707015175,
+        "tbt": 0,
+        "requests": 9,
+        "transferBytes": 2360576,
+        "jsBytes": 2099343,
+        "heapBytes": 6090952
+      },
+      "phases": {
+        "appCode": 2178.1999999955297,
+        "editor": 2350
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-editor",
+      "iteration": 5,
+      "metrics": {
+        "ready": 2373.9000000059605,
+        "ttfb": 4.600000001490116,
+        "fcp": 2236,
+        "lcp": 2396,
+        "cls": 0.00003210446707015175,
+        "tbt": 0,
+        "requests": 9,
+        "transferBytes": 2360576,
+        "jsBytes": 2099343,
+        "heapBytes": 6090952
+      },
+      "phases": {
+        "appCode": 2203.10000000149,
+        "editor": 2373.9000000059605
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-large-scene",
+      "iteration": 1,
+      "metrics": {
+        "ready": 2961.60000000149,
+        "ttfb": 5.300000004470348,
+        "fcp": 2244,
+        "lcp": 2968,
+        "cls": 0.00003210446707015175,
+        "tbt": 420,
+        "requests": 12,
+        "transferBytes": 2421823,
+        "jsBytes": 2099343,
+        "heapBytes": 22192744
+      },
+      "phases": {
+        "appCode": 2209.10000000149,
+        "editor": 2961.60000000149
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-large-scene",
+      "iteration": 2,
+      "metrics": {
+        "ready": 2934.5,
+        "ttfb": 3.8000000044703484,
+        "fcp": 2232,
+        "lcp": 2940,
+        "cls": 0.00003210446707015175,
+        "tbt": 417,
+        "requests": 12,
+        "transferBytes": 2421823,
+        "jsBytes": 2099343,
+        "heapBytes": 22205252
+      },
+      "phases": {
+        "appCode": 2197.10000000149,
+        "editor": 2934.5
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-large-scene",
+      "iteration": 3,
+      "metrics": {
+        "ready": 2943.8000000044703,
+        "ttfb": 4.200000002980232,
+        "fcp": 2228,
+        "lcp": 2948,
+        "cls": 0.00003210446707015175,
+        "tbt": 404,
+        "requests": 12,
+        "transferBytes": 2421823,
+        "jsBytes": 2099343,
+        "heapBytes": 22205096
+      },
+      "phases": {
+        "appCode": 2191.5,
+        "editor": 2943.8000000044703
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-large-scene",
+      "iteration": 4,
+      "metrics": {
+        "ready": 2996.39999999851,
+        "ttfb": 3.5999999940395355,
+        "fcp": 2252,
+        "lcp": 3004,
+        "cls": 0.00003210446707015175,
+        "tbt": 468,
+        "requests": 12,
+        "transferBytes": 2421823,
+        "jsBytes": 2099343,
+        "heapBytes": 22192112
+      },
+      "phases": {
+        "appCode": 2217.89999999851,
+        "editor": 2996.39999999851
+      },
+      "error": null
+    },
+    {
+      "scenario": "oss-large-scene",
+      "iteration": 5,
+      "metrics": {
+        "ready": 2936.6999999955297,
+        "ttfb": 4.600000001490116,
+        "fcp": 2240,
+        "lcp": 2944,
+        "cls": 0.00003210446707015175,
+        "tbt": 415,
+        "requests": 12,
+        "transferBytes": 2421823,
+        "jsBytes": 2099343,
+        "heapBytes": 22205832
+      },
+      "phases": {
+        "appCode": 2203.10000000149,
+        "editor": 2936.6999999955297
+      },
+      "error": null
+    },
+    {
+      "scenario": "drag",
+      "iteration": 1,
+      "metrics": {
+        "inputP50": 8,
+        "inputP95": 9.320000004023312,
+        "afterFrameP95": 30.509999999403952,
+        "pointerMoves": 60,
+        "dragSamples": 59,
+        "staticPasses": 61,
+        "interactivePasses": 62,
+        "heapBytes": 8228892
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "drag",
+      "iteration": 2,
+      "metrics": {
+        "inputP50": 7.700000002980232,
+        "inputP95": 9.339999997615813,
+        "afterFrameP95": 30.410000005364417,
+        "pointerMoves": 60,
+        "dragSamples": 59,
+        "staticPasses": 61,
+        "interactivePasses": 62,
+        "heapBytes": 8229000
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "drag",
+      "iteration": 3,
+      "metrics": {
+        "inputP50": 8.200000002980232,
+        "inputP95": 9.409999998658895,
+        "afterFrameP95": 30.920000000298,
+        "pointerMoves": 60,
+        "dragSamples": 59,
+        "staticPasses": 61,
+        "interactivePasses": 62,
+        "heapBytes": 8228880
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "drag",
+      "iteration": 4,
+      "metrics": {
+        "inputP50": 8.100000001490116,
+        "inputP95": 9.43000000566244,
+        "afterFrameP95": 30.89999999925494,
+        "pointerMoves": 60,
+        "dragSamples": 59,
+        "staticPasses": 61,
+        "interactivePasses": 62,
+        "heapBytes": 8229116
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "drag",
+      "iteration": 5,
+      "metrics": {
+        "inputP50": 8.5,
+        "inputP95": 9.300000004470348,
+        "afterFrameP95": 30.280000002682204,
+        "pointerMoves": 60,
+        "dragSamples": 59,
+        "staticPasses": 61,
+        "interactivePasses": 62,
+        "heapBytes": 8228888
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "oss-pan-zoom",
+      "iteration": 1,
+      "metrics": {
+        "frameMean": 12.045092305955725,
+        "frameP95": 28.26800000000003,
+        "longFrames": 1,
+        "staticPasses": 193,
+        "interactivePasses": 222,
+        "heapBytes": 22988648
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "oss-pan-zoom",
+      "iteration": 2,
+      "metrics": {
+        "frameMean": 12.658776924567022,
+        "frameP95": 31.800000002980596,
+        "longFrames": 0,
+        "staticPasses": 197,
+        "interactivePasses": 222,
+        "heapBytes": 22991248
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "oss-pan-zoom",
+      "iteration": 3,
+      "metrics": {
+        "frameMean": 12.767869233835443,
+        "frameP95": 33.13400000148977,
+        "longFrames": 1,
+        "staticPasses": 197,
+        "interactivePasses": 222,
+        "heapBytes": 22991200
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "oss-pan-zoom",
+      "iteration": 4,
+      "metrics": {
+        "frameMean": 13.281461536988633,
+        "frameP95": 31.5,
+        "longFrames": 2,
+        "staticPasses": 195,
+        "interactivePasses": 222,
+        "heapBytes": 23045800
+      },
+      "phases": {},
+      "error": null
+    },
+    {
+      "scenario": "oss-pan-zoom",
+      "iteration": 5,
+      "metrics": {
+        "frameMean": 13.12370769363162,
+        "frameP95": 33.29999999850952,
+        "longFrames": 0,
+        "staticPasses": 198,
+        "interactivePasses": 222,
+        "heapBytes": 22994588
+      },
+      "phases": {},
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+# Durandraw: React to SolidJS
+
+**Decision:** use SolidJS for the editor and application UI. The primary goal is a programming model we prefer maintaining. We can retain TypeScript, adapt existing JSX, and use fine-grained reactive state outside components. We will measure the performance impact as we go.
+
+## Phase 1: the React reference
+
+The reference is `39c04d31135f7d436ecd767ba3d9cb14e75508d1`, after removing the AI tools. The application still runs React 19.3.0. This phase changes the measurement and regression tooling only. The existing suite at that revision passed 3,262 tests across 184 files, with 46 skipped. Keep the revision available as a comparison target.
+
+### Behavior to preserve
+
+| Interaction | Observable result | Current implementation to watch |
+| --- | --- | --- |
+| Create and drag a rectangle | Its final position includes the last pointer move. One undo restores its starting position; redo moves it again. | `App.tsx` flushes the pending move on pointer-up. The store commits from `componentDidUpdate`. |
+| Select, delete and undo | Marquee selects the intended ID. Undo restores that ID and its geometry. | `Scene` maintains selection caches; history retains deleted elements. |
+| Edit text | Keyboard submission commits text and exits editing. | `textWysiwyg.tsx` manages a native textarea. `App.text.ts` orders selection, history capture and finalization. |
+| Switch documents | Each tab retains its own draft and undo/redo history. Only one editor is mounted. Reload restores the active draft. | `DrawingDocument.suspend()` flushes saves and snapshots history. A keyed provider mounts the next editor. |
+| Use dark mode | Imported SVG color `#1971c2` stays exact across tab switches. | The browser test reads pixels from the static canvas. |
+| Collaborate | Remote changes remain distinct from local undo history. Pointer batches and scene updates keep their ordering. | The store separates durable and ephemeral changes. Use the existing collaboration tests with mocked transports. |
+
+### Reproduce
+
+Run from the repository root with Bun 1.5.0 and the frozen lockfile. Use Playwright's installed Chromium or set `CHROME_BIN` to a compatible executable. Run commands sequentially.
+
+```sh
+bun run test:browser
+bun run stats:perf --iterations 5 --out perf.json
+```
+
+`test:browser` starts a loopback development server on an ephemeral port. Playwright sends mouse and keyboard input. Some assertions use the development-only `window.h` inspection API, so preserve that API or update the inspection adapter during migration. The production benchmark uses DOM, canvas, storage and Chromium instrumentation independently of `window.h`.
+
+For future milestone comparisons, run this from the candidate revision with the reference commit available locally:
+
+```sh
+bun run stats:compare --base 39c04d3 --iterations 6 --out comparison.json
+```
+
+The runner builds each revision with its own dependencies and alternates the order of the two targets. It creates a temporary worktree for the reference. On systems with a RAM-backed `/tmp`, set `TMPDIR` to a disk-backed directory. Compare on the same host and browser. The historical numbers below are context, not a pass/fail threshold.
+
+### What the measurements mean
+
+- **Startup:** time from navigation to the visible welcome screen, or the first detected static drawing operation for the seeded scene. The latter is a readiness proxy; it does not wait for all fonts to settle.
+- **Pan and zoom:** 260 animation frames using a fixed wheel sequence on a seeded grid of 2,000 elements. Frame work runs from the animation frame timestamp to a posted task after rendering. Long frames have an interval above 50 ms.
+- **Drag:** 60 mouse moves translate one filled rectangle by 360 × 180 pixels. The runner checks its final saved coordinates. Input delay runs from the first pending pointer event's timestamp to the start of the next static canvas pass. Multiple events can share a pass. A second measure includes the next animation frame and a posted task. Neither measures physical input-to-display latency.
+- **Canvas passes:** full-size background fills on the static canvas and clears on the interactive canvas, at device scale 1. These count redraws, not individual shapes. Revisit the instrumentation if the renderer changes how it clears layers.
+- **Heap:** Chromium's used JavaScript heap after forced garbage collection, outside timed interactions. GPU resources, native canvas backing stores and total browser memory are excluded.
+
+### Results
+
+[Raw samples](benchmarks/react-39c04d3.json) · Chromium 145.0.7632.6, Intel i5-1240P, 1440 × 900, 40 ms simulated network latency, 10,240 Kbps each way. Local production build, fresh browser context per sample, service workers blocked. All 20 samples succeeded. Values are medians of five runs per scenario, including medians of the per-run p95 values.
+
+| Scenario | Timing | Static / interactive passes | Retained JS heap |
+| --- | --- | --- | --- |
+| Empty editor | 2,369 ms to welcome screen | — | 5.81 MiB |
+| 2,000 elements | 2,944 ms to first drawing operation | — | 21.18 MiB |
+| Drag | 8.10 ms median, 9.34 ms p95 to redraw start; 30.51 ms p95 through the following frame | 61 / 62 | 7.85 MiB |
+| Pan and zoom | 12.77 ms mean frame work, 31.80 ms p95; 1 long frame | 197 / 222 | 21.93 MiB |
+
+Each drag produced 59 measured redraw delays from 60 moves. Pan and zoom is the clearest workload to investigate: p95 frame work exceeded the 16.7 ms budget for 60 Hz. This measurement includes drawing and browser work; attributing it to React would require profiling.
+
+## Migration boundaries
+
+Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.
+
+The main dependency to untangle is `App.componentDidUpdate`: it commits scene changes, updates fonts and calls `onChange`, which feeds autosave and collaboration. Before replacing that lifecycle, verify the ordering against the interaction checks and the history and collaboration suites. An editor update must still commit when the UI has no reason to redraw.

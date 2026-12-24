@@ -57,6 +57,7 @@
     "start:production": "bun run build && bun scripts/preview.ts",
     "test:all": "bun run test:typecheck && bun run test:code && bun run test:other && bun run test:app",
     "test:app": "bun test --isolate --max-concurrency=1",
+    "test:browser": "bun scripts/check-browser.mjs",
     "test:code": "bun lint --no-script --threads=1 --max-warnings=0 && bun run test:a11y",
     "test:a11y": "bun lint --no-script --threads=1 --max-warnings=0 --config=.oxlintrc.a11y.json",
     "test:other": "bun fmt --no-script --check --changed=${FORMAT_BASE:-HEAD}",

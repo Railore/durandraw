@@ -1,16 +1,16 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 /**
  * Posts a performance run — a commit's build and the commit before's, measured
  * side by side (`perf.mjs --compare --base <commit> --out perf.json`) — or a
- * build's bundle stats (`pnpm stats:bundle` →
+ * build's bundle stats (`bun run stats:bundle` →
  * `excalidraw-app/build/bundle-stats.json`) to the Excalidraw+ api, which
  * stores it for the admin's Performance and Bundle size pages. Needs
  * `OSS_STATS_TOKEN`; the commit is `--commit`, `GITHUB_SHA` or HEAD, read from
  * this repo, and the admin orders the runs by its time (the merge's).
  *
- *   node scripts/stats/post.mjs perf perf.json
- *   node scripts/stats/post.mjs bundle excalidraw-app/build/bundle-stats.json
+ *   bun scripts/stats/post.mjs perf perf.json
+ *   bun scripts/stats/post.mjs bundle excalidraw-app/build/bundle-stats.json
  */
 
 import { execFileSync } from "node:child_process";

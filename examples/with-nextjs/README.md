@@ -2,13 +2,14 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
-First, run the development server:
+Install workspace dependencies with Bun 1.5.0 from the repository root, then start the example:
 
 ```bash
-pnpm dev
+bun install --frozen-lockfile
+bun run --cwd examples/with-nextjs dev
 ```
 
-Open [http://localhost:3000](http://localhost:3005) with your browser to see the result.
+Open [http://localhost:3005](http://localhost:3005) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

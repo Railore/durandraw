@@ -39,20 +39,29 @@ import type {
 import type { MaybePromise } from "@excalidraw/common/utility-types";
 
 import { appJotaiStore, atom } from "../app-jotai";
-import { SAVE_TO_LOCAL_STORAGE_TIMEOUT, STORAGE_KEYS } from "../app_constants";
+import {
+  drawingKeys,
+  type DrawingKeys,
+  SAVE_TO_LOCAL_STORAGE_TIMEOUT,
+  STORAGE_KEYS,
+} from "../app_constants";
 
 import { FileManager } from "./FileManager";
 import { FileStatusStore } from "./fileStatusStore";
 import { Locker } from "./Locker";
-import { updateBrowserStateVersion } from "./tabSync";
-
-const filesStore = createStore("files-db", "files-store");
+import { BrowserVersions } from "./tabSync";
 
 export const localStorageQuotaExceededAtom = atom(false);
 
 class LocalFileManager extends FileManager {
+  constructor(
+    private readonly filesStore: ReturnType<typeof createStore>,
+    options: ConstructorParameters<typeof FileManager>[0],
+  ) {
+    super(options);
+  }
   clearObsoleteFiles = async (opts: { currentFileIds: FileId[] }) => {
-    await entries(filesStore).then((entries) => {
+    await entries(this.filesStore).then((entries) => {
       for (const [id, imageData] of entries as [FileId, BinaryFileData][]) {
         // if image is unused (not on canvas) & is older than 1 day, delete it
         // from storage. We check `lastRetrieved` we care about the last time
@@ -63,7 +72,7 @@ class LocalFileManager extends FileManager {
             Date.now() - imageData.lastRetrieved > 24 * 3600 * 1000) &&
           !opts.currentFileIds.includes(id as FileId)
         ) {
-          del(id, filesStore);
+          del(id, this.filesStore);
         }
       }
     });
@@ -71,6 +80,8 @@ class LocalFileManager extends FileManager {
 }
 
 const saveDataStateToLocalStorage = (
+  keys: DrawingKeys,
+  versions: BrowserVersions,
   elements: readonly ExcalidrawElement[],
   appState: AppState,
 ) => {
@@ -88,14 +99,11 @@ const saveDataStateToLocalStorage = (
     }
 
     localStorage.setItem(
-      STORAGE_KEYS.LOCAL_STORAGE_ELEMENTS,
+      keys.elements,
       JSON.stringify(getNonDeletedElements(elements)),
     );
-    localStorage.setItem(
-      STORAGE_KEYS.LOCAL_STORAGE_APP_STATE,
-      JSON.stringify(_appState),
-    );
-    updateBrowserStateVersion(STORAGE_KEYS.VERSION_DATA_STATE);
+    localStorage.setItem(keys.state, JSON.stringify(_appState));
+    versions.update("dataVersion");
     if (localStorageQuotaExceeded) {
       appJotaiStore.set(localStorageQuotaExceededAtom, false);
     }
@@ -121,15 +129,25 @@ const isQuotaExceededError = (error: any) => {
 
 type SavingLockTypes = "collaboration";
 
-export class LocalData {
-  private static _save = debounce(
+export class DrawingStorage {
+  readonly keys: DrawingKeys;
+  readonly versions: BrowserVersions;
+  readonly fileStorage: LocalFileManager;
+  constructor(id: string) {
+    this.keys = drawingKeys(id);
+    this.versions = new BrowserVersions(this.keys);
+    this.fileStorage = this.createFileStorage(this.versions);
+  }
+  cancelSave = () => this._save.cancel();
+
+  private _save = debounce(
     async (
       elements: readonly ExcalidrawElement[],
       appState: AppState,
       files: BinaryFiles,
       onFilesSaved: () => void,
     ) => {
-      saveDataStateToLocalStorage(elements, appState);
+      saveDataStateToLocalStorage(this.keys, this.versions, elements, appState);
 
       await this.fileStorage.saveFiles({
         elements,
@@ -141,7 +159,7 @@ export class LocalData {
   );
 
   /** Saves DataState, including files. Bails if saving is paused */
-  static save = (
+  save = (
     elements: readonly ExcalidrawElement[],
     appState: AppState,
     files: BinaryFiles,
@@ -153,85 +171,103 @@ export class LocalData {
     }
   };
 
-  static flushSave = () => {
+  flushSave = () => {
     this._save.flush();
   };
 
-  private static locker = new Locker<SavingLockTypes>();
+  private locker = new Locker<SavingLockTypes>();
 
-  static pauseSave = (lockType: SavingLockTypes) => {
+  pauseSave = (lockType: SavingLockTypes) => {
     this.locker.lock(lockType);
   };
 
-  static resumeSave = (lockType: SavingLockTypes) => {
+  resumeSave = (lockType: SavingLockTypes) => {
     this.locker.unlock(lockType);
   };
 
-  static isSavePaused = () => {
+  isSavePaused = () => {
     return document.hidden || this.locker.isLocked();
   };
 
   // ---------------------------------------------------------------------------
 
-  static fileStorage = new LocalFileManager({
-    onFileStatusChange: FileStatusStore.updateStatuses.bind(FileStatusStore),
-    getFiles(ids) {
-      return getMany(ids, filesStore).then(
-        async (filesData: (BinaryFileData | undefined)[]) => {
-          const loadedFiles: BinaryFileData[] = [];
-          const erroredFiles = new Map<FileId, true>();
+  private createFileStorage(versions: BrowserVersions) {
+    // Restoring the tab strip should not open a database for every draft.
+    let store: ReturnType<typeof createStore> | undefined;
+    const filesStore: ReturnType<typeof createStore> = (mode, callback) => {
+      if (!store) {
+        store = createStore(this.keys.database, "files-store");
+      }
+      return store(mode, (objectStore) => {
+        const db = objectStore.transaction.db;
+        // Allow a discarded document's database to be deleted immediately.
+        db.onversionchange = () => {
+          db.close();
+          store = undefined;
+        };
+        return callback(objectStore);
+      });
+    };
+    return new LocalFileManager(filesStore, {
+      onFileStatusChange: FileStatusStore.updateStatuses.bind(FileStatusStore),
+      getFiles(ids) {
+        return getMany(ids, filesStore).then(
+          async (filesData: (BinaryFileData | undefined)[]) => {
+            const loadedFiles: BinaryFileData[] = [];
+            const erroredFiles = new Map<FileId, true>();
 
-          const filesToSave: [FileId, BinaryFileData][] = [];
+            const filesToSave: [FileId, BinaryFileData][] = [];
 
-          filesData.forEach((data, index) => {
-            const id = ids[index];
-            if (data) {
-              const _data: BinaryFileData = {
-                ...data,
-                lastRetrieved: Date.now(),
-              };
-              filesToSave.push([id, _data]);
-              loadedFiles.push(_data);
-            } else {
-              erroredFiles.set(id, true);
+            filesData.forEach((data, index) => {
+              const id = ids[index];
+              if (data) {
+                const _data: BinaryFileData = {
+                  ...data,
+                  lastRetrieved: Date.now(),
+                };
+                filesToSave.push([id, _data]);
+                loadedFiles.push(_data);
+              } else {
+                erroredFiles.set(id, true);
+              }
+            });
+
+            try {
+              // save loaded files back to storage with updated `lastRetrieved`
+              setMany(filesToSave, filesStore);
+            } catch (error) {
+              console.warn(error);
             }
-          });
 
-          try {
-            // save loaded files back to storage with updated `lastRetrieved`
-            setMany(filesToSave, filesStore);
-          } catch (error) {
-            console.warn(error);
-          }
+            return { loadedFiles, erroredFiles };
+          },
+        );
+      },
+      async saveFiles({ addedFiles }) {
+        const savedFiles = new Map<FileId, BinaryFileData>();
+        const erroredFiles = new Map<FileId, BinaryFileData>();
 
-          return { loadedFiles, erroredFiles };
-        },
-      );
-    },
-    async saveFiles({ addedFiles }) {
-      const savedFiles = new Map<FileId, BinaryFileData>();
-      const erroredFiles = new Map<FileId, BinaryFileData>();
+        // before we use `storage` event synchronization, let's update the flag
+        // optimistically. Hopefully nothing fails, and an IDB read executed
+        // before an IDB write finishes will read the latest value.
+        versions.update("filesVersion");
 
-      // before we use `storage` event synchronization, let's update the flag
-      // optimistically. Hopefully nothing fails, and an IDB read executed
-      // before an IDB write finishes will read the latest value.
-      updateBrowserStateVersion(STORAGE_KEYS.VERSION_FILES);
+        await Promise.all(
+          [...addedFiles].map(async ([id, fileData]) => {
+            try {
+              await set(id, fileData, filesStore);
+              savedFiles.set(id, fileData);
+            } catch (error: any) {
+              console.error(error);
+              erroredFiles.set(id, fileData);
+            }
+          }),
+        );
 
-      await Promise.all(
-        [...addedFiles].map(async ([id, fileData]) => {
-          try {
-            await set(id, fileData, filesStore);
-            savedFiles.set(id, fileData);
-          } catch (error: any) {
-            console.error(error);
-            erroredFiles.set(id, fileData);
-          }
-        }),
-      );
-
-      return { savedFiles, erroredFiles };
-    },
-  });
+        return { savedFiles, erroredFiles };
+      },
+    });
+  }
 }
 export class LibraryIndexedDBAdapter {
   /** IndexedDB database and store name */

@@ -1,4 +1,3 @@
-import path from "path";
 import { fileURLToPath } from "url";
 
 import { configDefaults, defineConfig } from "vitest/config";
@@ -11,6 +10,9 @@ export default defineConfig({
   },
   //@ts-ignore
   test: {
+    // Each jsdom worker loads the editor and its canvas mocks.
+    minWorkers: 1,
+    maxWorkers: process.env.CI ? 2 : 1,
     // git worktrees created inside this checkout have their own test runs
     exclude: [...configDefaults.exclude, "worktree-*/**"],
     // Since hooks are running in stack in v2, which means all hooks run serially whereas

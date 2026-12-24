@@ -76,7 +76,6 @@
     "@excalidraw/excalidraw": "workspace:*",
     "@excalidraw/math": "workspace:*",
     "@excalidraw/sloppy": "workspace:*",
-    "cross-env": "7.0.3",
     "typescript": "5.9.3",
     "wawoff2": "2.0.1",
     "which": "4.0.0"
@@ -84,8 +83,8 @@
   "bugs": "https://github.com/excalidraw/excalidraw/issues",
   "repository": "https://github.com/excalidraw/excalidraw",
   "scripts": {
-    "gen:types": "rimraf types && tsc",
-    "build:esm": "rimraf dist && node ../../scripts/buildUtils.js && pnpm gen:types && node ../../scripts/finalizeUtilsTypes.js",
-    "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.js && node ../../scripts/ensure-utils-fonts.js"
+    "gen:types": "rm -rf types && bun run --bun tsc",
+    "build:esm": "rm -rf dist && bun ../../scripts/buildUtils.js && bun run gen:types && bun ../../scripts/finalizeUtilsTypes.js",
+    "prepublishOnly": "bun ../../scripts/ensure-staged-publish.js"
   }
 }

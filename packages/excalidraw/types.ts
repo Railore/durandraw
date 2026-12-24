@@ -74,6 +74,7 @@ import type {
   CaptureUpdateActionType,
   DurableIncrement,
   EphemeralIncrement,
+  HistorySnapshot,
 } from "@excalidraw/history";
 
 import type { Action } from "./actions/types";
@@ -579,6 +580,8 @@ export type ExcalidrawInitialDataState = Merge<
 >;
 
 export type ExcalidrawInitialState = {
+  /** In-memory history captured alongside the same scene, including deleted elements. */
+  history?: HistorySnapshot;
   viewport?: Omit<SetViewportOptions, "animation">;
 };
 
@@ -1180,8 +1183,7 @@ export interface ExcalidrawProps {
    * UI for each surface — in addition to a plain node.
    */
   currentUserControls?:
-    | React.ReactNode
-    | ((isMobile: boolean) => React.ReactNode);
+    React.ReactNode | ((isMobile: boolean) => React.ReactNode);
   /**
    * The user being followed on the canvas, if any. Controlled by the host —
    * the editor never sets it; it emits follow/unfollow intents via
@@ -1501,6 +1503,7 @@ export interface ExcalidrawImperativeAPI {
     typeof App
   >["getSceneElementsMapIncludingDeleted"];
   history: {
+    snapshot: () => HistorySnapshot;
     clear: InstanceType<typeof App>["resetHistory"];
   };
   /**
@@ -1627,13 +1630,7 @@ export type KeyboardModifiersObject = {
 };
 
 export type Primitive =
-  | number
-  | string
-  | boolean
-  | bigint
-  | symbol
-  | null
-  | undefined;
+  number | string | boolean | bigint | symbol | null | undefined;
 
 export type JSONValue = string | number | boolean | null | object;
 

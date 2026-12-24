@@ -88,6 +88,11 @@ export class HistoryChangedEvent {
   ) {}
 }
 
+export type HistorySnapshot = {
+  undo: readonly HistoryDelta[];
+  redo: readonly HistoryDelta[];
+};
+
 export class History {
   public readonly onHistoryChangedEmitter = new Emitter<
     [HistoryChangedEvent]
@@ -105,6 +110,25 @@ export class History {
   }
 
   constructor(private readonly store: Store) {}
+
+  // Snapshots stay in memory. Deltas retain their methods, but the old
+  // editor, store and subscriptions are not retained by the new editor.
+  public snapshot(): HistorySnapshot {
+    return { undo: this.undoStack.slice(), redo: this.redoStack.slice() };
+  }
+
+  public restore(snapshot: HistorySnapshot) {
+    this.clear();
+    for (const delta of snapshot.undo) {
+      this.undoStack.push(delta);
+    }
+    for (const delta of snapshot.redo) {
+      this.redoStack.push(delta);
+    }
+    this.onHistoryChangedEmitter.trigger(
+      new HistoryChangedEvent(this.isUndoStackEmpty, this.isRedoStackEmpty),
+    );
+  }
 
   public clear() {
     this.undoStack.length = 0;

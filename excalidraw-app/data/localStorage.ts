@@ -6,7 +6,7 @@ import {
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 import type { AppState } from "@excalidraw/excalidraw/types";
 
-import { STORAGE_KEYS } from "../app_constants";
+import { drawingKeys, STORAGE_KEYS } from "../app_constants";
 
 export const saveUsernameToLocalStorage = (username: string) => {
   try {
@@ -34,13 +34,13 @@ export const importUsernameFromLocalStorage = (): string | null => {
   return null;
 };
 
-export const importFromLocalStorage = () => {
+export const importFromLocalStorage = (keys = drawingKeys("")) => {
   let savedElements = null;
   let savedState = null;
 
   try {
-    savedElements = localStorage.getItem(STORAGE_KEYS.LOCAL_STORAGE_ELEMENTS);
-    savedState = localStorage.getItem(STORAGE_KEYS.LOCAL_STORAGE_APP_STATE);
+    savedElements = localStorage.getItem(keys.elements);
+    savedState = localStorage.getItem(keys.state);
   } catch (error: any) {
     // Unable to access localStorage
     console.error(error);

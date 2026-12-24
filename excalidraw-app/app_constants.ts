@@ -63,10 +63,15 @@ export const STORAGE_KEYS = {
   __LEGACY_LOCAL_STORAGE_LIBRARY: "excalidraw-library",
 } as const;
 
-export const COOKIES = {
-  AUTH_STATE_COOKIE: "excplus-auth",
-} as const;
-
-export const isExcalidrawPlusSignedUser = document.cookie.includes(
-  COOKIES.AUTH_STATE_COOKIE,
-);
+// Keep the original unsuffixed keys for the pre-workspace drawing.
+export const drawingKeys = (id: string) => {
+  const key = (base: string) => (id ? `${base}:${id}` : base);
+  return {
+    elements: key(STORAGE_KEYS.LOCAL_STORAGE_ELEMENTS),
+    state: key(STORAGE_KEYS.LOCAL_STORAGE_APP_STATE),
+    dataVersion: key(STORAGE_KEYS.VERSION_DATA_STATE),
+    filesVersion: key(STORAGE_KEYS.VERSION_FILES),
+    database: key("files-db"),
+  };
+};
+export type DrawingKeys = ReturnType<typeof drawingKeys>;

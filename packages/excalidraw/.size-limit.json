@@ -1,16 +1,23 @@
 [
   {
-    "path": "dist/excalidraw.production.min.js",
+    "name": "Editor entry",
+    "path": "dist/prod/index.js",
+    "running": false,
+    "webpack": false,
     "limit": "340 kB"
   },
   {
-    "path": "dist/excalidraw-assets/locales",
-    "name": "dist/excalidraw-assets/locales",
+    "path": "dist/prod/locales/*.js",
+    "name": "Locales",
+    "running": false,
+    "webpack": false,
     "limit": "290 kB"
   },
   {
-    "path": "dist/excalidraw-assets/vendor-*.js",
-    "name": "dist/excalidraw-assets/vendor*.js",
+    "path": "dist/prod/chunk-*.js",
+    "name": "Shared chunks",
+    "running": false,
+    "webpack": false,
     "limit": "900 kB"
   }
 ]

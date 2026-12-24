@@ -1,9 +1,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const { execSync } = require("child_process");
+const { execFileSync, execSync } = require("child_process");
 
 const updateChangelog = require("./updateChangelog");
+const { publishPackages } = require("./publish-package");
 
 // skipping utils for now, as it has independent release process
 const PACKAGES = [
@@ -21,12 +22,12 @@ const PACKAGES_DIR = path.resolve(__dirname, "../packages");
  * Returns the arguments for the release script.
  *
  * Usage examples:
- * - pnpm release --help                          -> prints this help message
- * - pnpm release                                 -> publishes `@excalidraw` packages with "test" tag and "-[hash]" version suffix
- * - pnpm release --tag=test                      -> same as above
- * - pnpm release --tag=next                      -> publishes `@excalidraw` packages with "next" tag and version "-[hash]" suffix
- * - pnpm release --tag=next --non-interactive    -> skips interactive prompts (runs on CI/CD), otherwise same as above
- * - pnpm release --tag=latest --version=0.19.0   -> publishes `@excalidraw` packages with "latest" tag and version "0.19.0" & prepares changelog for the release
+ * - bun run release --help                         -> prints this help message
+ * - bun run release                                -> publishes `@excalidraw` packages with "test" tag and "-[hash]" version suffix
+ * - bun run release --tag=test                     -> same as above
+ * - bun run release --tag=next                     -> publishes `@excalidraw` packages with "next" tag and version "-[hash]" suffix
+ * - bun run release --tag=next --non-interactive   -> skips interactive prompts (runs on CI/CD), otherwise same as above
+ * - bun run release --tag=latest --version=0.19.0  -> publishes `@excalidraw` packages with "latest" tag and version "0.19.0" & prepares changelog for the release
  *
  * @returns [tag, version, nonInteractive]
  */
@@ -43,11 +44,11 @@ const getArguments = () => {
   --non-interactive                              -> (optional) disables interactive prompts`);
 
       console.info(`\nUsage examples:
-  - pnpm release                                 -> publishes \`@excalidraw\` packages with "test" tag and "-[hash]" version suffix
-  - pnpm release --tag=test                      -> same as above
-  - pnpm release --tag=next                      -> publishes \`@excalidraw\` packages with "next" tag and version "-[hash]" suffix
-  - pnpm release --tag=next --non-interactive    -> skips interactive prompts (runs on CI/CD), otherwise same as above
-  - pnpm release --tag=latest --version=0.19.0   -> publishes \`@excalidraw\` packages with "latest" tag and version "0.19.0" & prepares changelog for the release`);
+  - bun run release                                -> publishes \`@excalidraw\` packages with "test" tag and "-[hash]" version suffix
+  - bun run release --tag=test                     -> same as above
+  - bun run release --tag=next                     -> publishes \`@excalidraw\` packages with "next" tag and version "-[hash]" suffix
+  - bun run release --tag=next --non-interactive   -> skips interactive prompts (runs on CI/CD), otherwise same as above
+  - bun run release --tag=latest --version=0.19.0  -> publishes \`@excalidraw\` packages with "latest" tag and version "0.19.0" & prepares changelog for the release`);
 
       process.exit(0);
     }
@@ -77,9 +78,9 @@ const getArguments = () => {
 
   if (!version) {
     // set the next version based on the excalidraw package version + commit hash
-    const excalidrawPackageVersion = require(getPackageJsonPath(
-      "excalidraw",
-    )).version;
+    const excalidrawPackageVersion = require(
+      getPackageJsonPath("excalidraw"),
+    ).version;
 
     const hash = getShortCommitHash();
 
@@ -114,8 +115,7 @@ const updatePackageJsons = (nextVersion) => {
   for (const packageName of PACKAGES) {
     const pkg = require(getPackageJsonPath(packageName));
 
-    // internal dependencies use the `workspace:*` protocol, which
-    // `pnpm publish` replaces with the version bumped here
+    // The staged publish manifests resolve workspace dependencies to this version.
     pkg.version = nextVersion;
 
     packageJsons.set(packageName, `${JSON.stringify(pkg, null, 2)}\n`);
@@ -166,22 +166,24 @@ const askToCommit = (tag, nextVersion) => {
 };
 
 const buildPackages = () => {
-  console.info("Running pnpm install...");
-  execSync(`pnpm install --frozen-lockfile`, { stdio: "inherit" });
+  console.info("Running bun install...");
+  execFileSync(process.execPath, ["install", "--frozen-lockfile"], {
+    stdio: "inherit",
+  });
 
   console.info("Removing existing build artifacts...");
-  execSync(`pnpm rm:build`, { stdio: "inherit" });
+  execFileSync(process.execPath, ["run", "rm:build"], { stdio: "inherit" });
 
   for (const packageName of PACKAGES) {
     console.info(`Building "@excalidraw/${packageName}"...`);
-    execSync(`pnpm run build:esm`, {
+    execFileSync(process.execPath, ["run", "build:esm"], {
       cwd: path.resolve(PACKAGES_DIR, packageName),
       stdio: "inherit",
     });
   }
 };
 
-const askToPublish = (tag, version) => {
+const askToPublish = (tag) => {
   return new Promise((resolve) => {
     const rl = require("readline").createInterface({
       input: process.stdin,
@@ -194,7 +196,7 @@ const askToPublish = (tag, version) => {
         rl.close();
 
         if (answer.toLowerCase() === "y") {
-          publishPackages(tag, version);
+          publishPackages(PACKAGES, tag);
         } else {
           console.info("Skipping publish.");
         }
@@ -203,21 +205,6 @@ const askToPublish = (tag, version) => {
       },
     );
   });
-};
-
-const publishPackages = (tag, version) => {
-  for (const packageName of PACKAGES) {
-    // --no-git-checks: the version bumps above stay uncommitted for "test"
-    // and "next" releases, which pnpm's clean-tree check would reject
-    execSync(`pnpm publish --tag ${tag} --no-git-checks`, {
-      cwd: path.resolve(PACKAGES_DIR, packageName),
-      stdio: "inherit",
-    });
-
-    console.info(
-      `Published "@excalidraw/${packageName}@${tag}" with version "${version}"! 🎉`,
-    );
-  }
 };
 
 /** main */
@@ -231,11 +218,19 @@ const publishPackages = (tag, version) => {
   }
 
   updatePackageJsons(version);
+  // bun.lock records each workspace version alongside its dependencies.
+  execFileSync(
+    process.execPath,
+    ["install", "--lockfile-only", "--ignore-scripts"],
+    {
+      stdio: "inherit",
+    },
+  );
 
   if (nonInteractive) {
-    publishPackages(tag, version);
+    publishPackages(PACKAGES, tag);
   } else {
     await askToCommit(tag, version);
-    await askToPublish(tag, version);
+    await askToPublish(tag);
   }
 })();

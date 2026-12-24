@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build:packages": "pnpm --dir ../../ build:packages",
-    "build:workspace": "pnpm build:packages && pnpm copy:assets",
+    "build:packages": "bun run --cwd ../.. build:packages",
+    "build:workspace": "bun run build:packages && bun run copy:assets",
     "copy:assets": "cp -r ../../packages/excalidraw/dist/prod/fonts ./public",
-    "dev": "pnpm build:workspace && next dev -p 3005",
-    "build": "pnpm build:workspace && next build",
-    "start": "next start -p 3006",
-    "lint": "next lint"
+    "dev": "bun run build:workspace && bun run --bun next dev -p 3005",
+    "build": "bun run build:workspace && bun run --bun next build",
+    "start": "bun run --bun next start -p 3006",
+    "lint": "bun run --bun next lint"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "workspace:*",

@@ -37,17 +37,10 @@ interface ImportMetaEnv {
   //Debug flags
 
   VITE_APP_DISABLE_SENTRY: string;
-  // Set this flag to false if you want to open the overlay by default
-  VITE_APP_COLLAPSE_OVERLAY: string;
-  // Enable eslint in dev server
-  VITE_APP_ENABLE_ESLINT: string;
   VITE_APP_ENABLE_TRACKING: string;
 
   PKG_NAME: string;
   PKG_VERSION: string;
-
-  VITE_APP_PLUS_LP: string;
-  VITE_APP_PLUS_APP: string;
 
   VITE_WORKER_ID: string;
   MODE: string;

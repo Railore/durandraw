@@ -1,0 +1,23 @@
+# Vite and Vitest load their own mode-specific files. Inheriting development
+# values from `bun run` would override production and test settings.
+env = false
+
+[install]
+linker = "isolated"
+exact = true
+# Seven days, in seconds. Add new first-party packages here as needed.
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = [
+  "@excalidraw/common",
+  "@excalidraw/element",
+  "@excalidraw/excalidraw",
+  "@excalidraw/fractional-indexing",
+  "@excalidraw/history",
+  "@excalidraw/laser-pointer",
+  "@excalidraw/markdown-to-text",
+  "@excalidraw/math",
+  "@excalidraw/mermaid-to-excalidraw",
+  "@excalidraw/random-username",
+  "@excalidraw/sloppy",
+  "@excalidraw/utils",
+]

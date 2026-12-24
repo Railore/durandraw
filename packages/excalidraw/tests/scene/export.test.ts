@@ -6,6 +6,7 @@ import {
   BOUND_TEXT_PADDING,
   FONT_FAMILY,
   FRAME_STYLE,
+  MIME_TYPES,
   TEXT_RENDERING,
   THEME,
 } from "@excalidraw/common";
@@ -14,6 +15,7 @@ import { pointFrom } from "@excalidraw/math";
 
 import type {
   ExcalidrawTextElement,
+  FileId,
   FractionalIndex,
   NonDeleted,
   NonDeletedExcalidrawElement,
@@ -36,6 +38,7 @@ import {
 import { API } from "../helpers/api";
 
 import type { ExportSceneData } from "../../scene/export";
+import type { DataURL } from "../../types";
 
 describe("exportToSvg", () => {
   const ELEMENT_HEIGHT = 100;
@@ -153,11 +156,32 @@ describe("exportToSvg", () => {
     expect(textElements.length).toBeGreaterThan(0);
 
     textElements.forEach((textEl) => {
-      // fill color should be inverted in dark mode
+      // Text follows the drawing palette.
       expect(textEl.getAttribute("fill")).toBe(
         applyDarkModeFilter(textFixture.strokeColor),
       );
     });
+  });
+
+  it("preserves imported artwork in a dark SVG export", async () => {
+    const id = "logo" as FileId;
+    const dataURL = `data:image/svg+xml,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="20" height="20" fill="#1971c2"/></svg>',
+    )}` as DataURL;
+    const svg = await exportScene({
+      type: "svg",
+      data: {
+        elements: [API.createElement({ type: "image", fileId: id })],
+        appState: DEFAULT_APP_STATE,
+        files: {
+          [id]: { id, dataURL, mimeType: MIME_TYPES.svg, created: 1 },
+        },
+      },
+      config: { theme: THEME.DARK },
+    });
+    expect(svg.querySelector("image")).toHaveAttribute("href", dataURL);
+    expect(svg.querySelector("use")).toBeTruthy();
+    expect(svg.querySelector("use")!.closest("[filter]")).toBeNull();
   });
 
   it("with exportPadding", async () => {

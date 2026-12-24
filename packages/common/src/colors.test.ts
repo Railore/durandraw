@@ -16,32 +16,32 @@ describe("applyDarkModeFilter", () => {
   describe("basic transformations", () => {
     it("transforms black to near-white", () => {
       const result = applyDarkModeFilter("#000000");
-      // Black inverted 93% + hue rotate should be near white/light gray
+
       expect(result).toBe("#ededed");
     });
 
     it("transforms white to near-black", () => {
       const result = applyDarkModeFilter("#ffffff");
-      // White inverted 93% should be near black/dark gray
+
       expect(result).toBe("#121212");
     });
 
-    it("transforms pure red", () => {
+    it("preserves pure red", () => {
       const result = applyDarkModeFilter("#ff0000");
-      // Invert 93% + hue rotate 180deg produces a cyan-ish tint
-      expect(result).toBe("#ff9090");
+
+      expect(result).toBe("#ff0000");
     });
 
-    it("transforms pure green", () => {
+    it("preserves pure green", () => {
       const result = applyDarkModeFilter("#00ff00");
-      // Invert 93% + hue rotate 180deg
-      expect(result).toBe("#008f00");
+
+      expect(result).toBe("#00ff00");
     });
 
-    it("transforms pure blue", () => {
+    it("preserves pure blue", () => {
       const result = applyDarkModeFilter("#0000ff");
-      // Invert 93% + hue rotate 180deg produces a light purple
-      expect(result).toBe("#cdcdff");
+
+      expect(result).toBe("#0000ff");
     });
   });
 
@@ -49,30 +49,30 @@ describe("applyDarkModeFilter", () => {
     it("handles named colors", () => {
       const result = applyDarkModeFilter("red");
       // "red" = #ff0000, fully opaque
-      expect(result).toBe("#ff9090");
+      expect(result).toBe("#ff0000");
     });
 
     it("handles rgb format", () => {
       const result = applyDarkModeFilter("rgb(255, 0, 0)");
-      expect(result).toBe("#ff9090");
+      expect(result).toBe("#ff0000");
     });
 
     it("handles rgba format and preserves alpha", () => {
       const result = applyDarkModeFilter("rgba(255, 0, 0, 0.5)");
       expect(result).toMatch(/^#[0-9a-f]{8}$/);
       // Alpha 0.5 = 128 in hex = 80
-      expect(result).toBe("#ff909080");
+      expect(result).toBe("#ff000080");
     });
 
     it("handles transparent", () => {
       const result = applyDarkModeFilter("transparent");
-      // transparent = rgba(0,0,0,0), inverted should still have 0 alpha
+
       expect(result).toBe("#ededed00");
     });
 
     it("handles shorthand hex", () => {
       const result = applyDarkModeFilter("#f00");
-      expect(result).toBe("#ff9090");
+      expect(result).toBe("#ff0000");
     });
   });
 
@@ -80,7 +80,7 @@ describe("applyDarkModeFilter", () => {
     it("omits alpha for full opacity", () => {
       const result = applyDarkModeFilter("#ff0000ff");
       // Full opacity returns 6-char hex (no alpha suffix)
-      expect(result).toBe("#ff9090");
+      expect(result).toBe("#ff0000");
     });
 
     it("preserves 50% opacity", () => {
@@ -98,7 +98,7 @@ describe("applyDarkModeFilter", () => {
     it("transforms black from palette", () => {
       // COLOR_PALETTE.black is #1e1e1e (not pure black)
       const result = applyDarkModeFilter(COLOR_PALETTE.black);
-      expect(result).toBe("#d3d3d3");
+      expect(result).toBe("#e5e7eb");
     });
 
     // Snapshot test for full palette to catch any regressions

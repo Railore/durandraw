@@ -12,12 +12,26 @@ export const useHandleAppTheme = () => {
   const [appTheme, setAppTheme] = useState<Theme | "system">(() => {
     return (
       (localStorage.getItem(STORAGE_KEYS.LOCAL_STORAGE_THEME) as
-        | Theme
-        | "system"
-        | null) || THEME.LIGHT
+        Theme | "system" | null) || THEME.LIGHT
     );
   });
   const [editorTheme, setEditorTheme] = useState<Theme>(THEME.LIGHT);
+
+  useEffect(() => {
+    const owner = document.getElementById("root")?.ownerDocument.defaultView;
+    const syncTheme = ({ key, newValue }: StorageEvent) => {
+      if (
+        key === STORAGE_KEYS.LOCAL_STORAGE_THEME &&
+        (newValue === "system" ||
+          newValue === THEME.LIGHT ||
+          newValue === THEME.DARK)
+      ) {
+        setAppTheme(newValue);
+      }
+    };
+    owner?.addEventListener("storage", syncTheme);
+    return () => owner?.removeEventListener("storage", syncTheme);
+  }, []);
 
   useEffect(() => {
     const mediaQuery = getDarkThemeMediaQuery();

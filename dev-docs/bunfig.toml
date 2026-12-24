@@ -1,0 +1,6 @@
+# Docusaurus 2 relies on hoisted theme and plugin dependencies.
+[install]
+linker = "hoisted"
+exact = true
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = ["@excalidraw/excalidraw"]

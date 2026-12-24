@@ -10,9 +10,9 @@
     "node": "^14.13.1 || >=16.0.0"
   },
   "scripts": {
-    "gen:types": "rimraf types && tsc",
-    "build:esm": "rimraf dist && node ../../scripts/buildBase.js && pnpm gen:types",
-    "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.js"
+    "gen:types": "rm -rf types && bun run --bun tsc",
+    "build:esm": "rm -rf dist && bun ../../scripts/buildBase.js && bun run gen:types",
+    "prepublishOnly": "bun ../../scripts/ensure-staged-publish.js"
   },
   "keywords": [
     "fractional",
@@ -26,7 +26,6 @@
   "author": "arv@rocicorp.dev",
   "license": "CC0-1.0",
   "devDependencies": {
-    "prettier": "^2.6.0",
     "typescript": "5.9.3"
   },
   "exports": {

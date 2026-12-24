@@ -1,179 +1,19 @@
 import tinycolor from "tinycolor2";
 
-import { clamp } from "@excalidraw/math";
-import { degreesToRadians } from "@excalidraw/math";
-
-import type { Degrees } from "@excalidraw/math";
-
-// ---------------------------------------------------------------------------
-// Dark mode color transformation
-// ---------------------------------------------------------------------------
-
-// Browser-only cache to avoid memory leaks on server
-const DARK_MODE_COLORS_CACHE: Map<string, string> | null =
-  typeof window !== "undefined" ? new Map() : null;
-
-const DARK_MODE_FILTER_INVERT_PERCENT = 93;
-const DARK_MODE_FILTER_HUE_ROTATE_DEGREES = 180 as Degrees;
-
-function cssHueRotate(
-  red: number,
-  green: number,
-  blue: number,
-  degrees: Degrees,
-): { r: number; g: number; b: number } {
-  // normalize
-  const r = red / 255;
-  const g = green / 255;
-  const b = blue / 255;
-
-  // Convert degrees to radians
-  const a = degreesToRadians(degrees);
-
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-
-  // rotation matrix
-  const matrix = [
-    0.213 + c * 0.787 - s * 0.213,
-    0.715 - c * 0.715 - s * 0.715,
-    0.072 - c * 0.072 + s * 0.928,
-    0.213 - c * 0.213 + s * 0.143,
-    0.715 + c * 0.285 + s * 0.14,
-    0.072 - c * 0.072 - s * 0.283,
-    0.213 - c * 0.213 - s * 0.787,
-    0.715 - c * 0.715 + s * 0.715,
-    0.072 + c * 0.928 + s * 0.072,
-  ];
-
-  // transform
-  const newR = r * matrix[0] + g * matrix[1] + b * matrix[2];
-  const newG = r * matrix[3] + g * matrix[4] + b * matrix[5];
-  const newB = r * matrix[6] + g * matrix[7] + b * matrix[8];
-
-  // clamp the values to [0, 1] range and convert back to [0, 255]
-  return {
-    r: Math.round(Math.max(0, Math.min(1, newR)) * 255),
-    g: Math.round(Math.max(0, Math.min(1, newG)) * 255),
-    b: Math.round(Math.max(0, Math.min(1, newB)) * 255),
-  };
-}
-
-const cssInvert = (
-  r: number,
-  g: number,
-  b: number,
-  percent: number,
-): { r: number; g: number; b: number } => {
-  const p = clamp(percent, 0, 100) / 100;
-
-  // Function to invert a single color component
-  const invertComponent = (color: number): number => {
-    // Apply the invert formula
-    const inverted = color * (1 - p) + (255 - color) * p;
-    // Round to the nearest integer and clamp to [0, 255]
-    return Math.round(clamp(inverted, 0, 255));
-  };
-
-  // Calculate the inverted RGB components
-  const invertedR = invertComponent(r);
-  const invertedG = invertComponent(g);
-  const invertedB = invertComponent(b);
-
-  return { r: invertedR, g: invertedG, b: invertedB };
-};
-
-export const applyDarkModeFilter = (color: string, enable = true): string => {
-  if (!enable) {
-    return color;
-  }
-
-  const cached = DARK_MODE_COLORS_CACHE?.get(color);
-  if (cached) {
-    return cached;
-  }
-
-  const tc = tinycolor(color);
-  const alpha = tc.getAlpha();
-
-  // order of operations matters
-  // (corresponds to "filter: invert(invertPercent) hue-rotate(hueDegrees)" in css)
-  const rgb = tc.toRgb();
-  const inverted = cssInvert(
-    rgb.r,
-    rgb.g,
-    rgb.b,
-    DARK_MODE_FILTER_INVERT_PERCENT,
-  );
-  const rotated = cssHueRotate(
-    inverted.r,
-    inverted.g,
-    inverted.b,
-    DARK_MODE_FILTER_HUE_ROTATE_DEGREES,
-  );
-
-  const result = rgbToHex(rotated.r, rotated.g, rotated.b, alpha);
-
-  if (DARK_MODE_COLORS_CACHE) {
-    DARK_MODE_COLORS_CACHE.set(color, result);
-  }
-
-  return result;
-};
-
-const _reverseDarkModeInvert = (
-  r: number,
-  g: number,
-  b: number,
-): { r: number; g: number; b: number } => {
-  const p = DARK_MODE_FILTER_INVERT_PERCENT / 100;
-  const denominator = 1 - 2 * p;
-  const restore = (color: number) =>
-    Math.round(clamp((color - 255 * p) / denominator, 0, 255));
-
-  return {
-    r: restore(r),
-    g: restore(g),
-    b: restore(b),
-  };
-};
-
-export const removeDarkModeFilter = (color: string): string => {
-  const tc = tinycolor(color);
-  const alpha = tc.getAlpha();
-  const rgb = tc.toRgb();
-
-  // 180deg hue rotation is its own inverse, so undo it before the inversion.
-  const rotatedBack = cssHueRotate(
-    rgb.r,
-    rgb.g,
-    rgb.b,
-    DARK_MODE_FILTER_HUE_ROTATE_DEGREES,
-  );
-  const restored = _reverseDarkModeInvert(
-    rotatedBack.r,
-    rotatedBack.g,
-    rotatedBack.b,
-  );
-
-  return rgbToHex(restored.r, restored.g, restored.b, alpha);
-};
-
-// ---------------------------------------------------------------------------
-// Color palette
-// ---------------------------------------------------------------------------
-
 // FIXME can't put to utils.ts rn because of circular dependency
 const pick = <R extends Record<string, any>, K extends readonly (keyof R)[]>(
   source: R,
   keys: K,
 ) => {
-  return keys.reduce((acc, key: K[number]) => {
-    if (key in source) {
-      acc[key] = source[key];
-    }
-    return acc;
-  }, {} as Pick<R, K[number]>) as Pick<R, K[number]>;
+  return keys.reduce(
+    (acc, key: K[number]) => {
+      if (key in source) {
+        acc[key] = source[key];
+      }
+      return acc;
+    },
+    {} as Pick<R, K[number]>,
+  ) as Pick<R, K[number]>;
 };
 
 export type ColorTuple = readonly [string, string, string, string, string];
@@ -213,6 +53,59 @@ export const COLOR_PALETTE = {
 
 export type ColorPalette = typeof COLOR_PALETTE;
 export type ColorPickerColor = keyof typeof COLOR_PALETTE;
+
+// Match the existing file palette by value, so switching themes never edits
+// the document. Each row runs from subtle fills to high-contrast strokes.
+const darkShades: Record<
+  Exclude<ColorPickerColor, "transparent" | "black" | "white">,
+  ColorTuple
+> = {
+  gray: ["#1b1d21", "#30343b", "#545b66", "#9199a5", "#c9ced6"],
+  red: ["#301d21", "#59292f", "#963e45", "#e06368", "#ff8787"],
+  pink: ["#301b28", "#56223e", "#90355e", "#df5995", "#ff91bf"],
+  grape: ["#291d32", "#482855", "#793e8d", "#bf60d8", "#e59af7"],
+  violet: ["#231f36", "#392e62", "#604ba3", "#9175ef", "#b8a2ff"],
+  blue: ["#182637", "#1a3959", "#285d92", "#4598e8", "#74c0fc"],
+  cyan: ["#142b30", "#16434c", "#206e7e", "#32afc3", "#66d9e8"],
+  teal: ["#132c27", "#17463a", "#22755f", "#36b493", "#63e6be"],
+  green: ["#192c20", "#22492e", "#357945", "#56b96b", "#8ce99a"],
+  yellow: ["#302916", "#554519", "#947321", "#d9ac31", "#ffe066"],
+  orange: ["#312319", "#58341d", "#965426", "#e48038", "#ffb46b"],
+  bronze: ["#2b221f", "#48352e", "#715447", "#af8573", "#dbb5a4"],
+};
+
+const darkColors = new Map([
+  ["#000000", "#ededed"],
+  [COLOR_PALETTE.black, "#e5e7eb"],
+  [COLOR_PALETTE.white, "#121212"],
+  ["#f5faff", "#131c26"],
+  ["#fffce8", "#211e13"],
+  ["#fdf8f6", "#211a18"],
+  ["#ffdf6b", "#705518"],
+]);
+for (const name of Object.keys(darkShades) as (keyof typeof darkShades)[]) {
+  COLOR_PALETTE[name].forEach((value, i) => {
+    darkColors.set(value, darkShades[name][i]);
+  });
+}
+const lightColors = new Map(
+  Array.from(darkColors, ([light, dark]) => [dark, light] as const),
+);
+
+const resolveColor = (color: string, palette: Map<string, string>) => {
+  const hex = /^#[\da-f]{6}$/.test(color) ? color : colorToHex(color);
+  if (!hex) {
+    return color;
+  }
+  const base = hex.slice(0, 7);
+  return (palette.get(base) ?? base) + hex.slice(7);
+};
+
+export const applyDarkModeFilter = (color: string, enable = true) =>
+  enable ? resolveColor(color, darkColors) : color;
+
+export const removeDarkModeFilter = (color: string) =>
+  resolveColor(color, lightColors);
 
 const COMMON_ELEMENT_SHADES = pick(COLOR_PALETTE, [
   "cyan",

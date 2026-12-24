@@ -1,4 +1,4 @@
-// Runs as `prepublishOnly` in `@excalidraw/utils`.
+// Runs before staging the `@excalidraw/utils` tarball.
 //
 // The build only logs an error and skips the TTF fonts when "fonttools" isn't
 // installed. Published without them, the package breaks server-side rendering.
@@ -16,7 +16,7 @@ const hasFonts =
 
 if (!hasFonts) {
   console.error(
-    `\nNo TTF fonts in packages/utils/dist/prod/assets: install "fonttools" (https://github.com/fonttools/fonttools) and run \`pnpm build:esm\` before publishing.\n`,
+    `\nNo TTF fonts in packages/utils/dist/prod/assets: install "fonttools" (https://github.com/fonttools/fonttools) and run \`bun run build:esm\` before publishing.\n`,
   );
   process.exit(1);
 }

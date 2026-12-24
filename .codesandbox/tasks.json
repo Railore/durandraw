@@ -3,7 +3,7 @@
   "setupTasks": [
     {
       "name": "Install Dependencies",
-      "command": "pnpm install"
+      "command": "bun install --linker isolated --frozen-lockfile"
     }
   ],
 
@@ -11,37 +11,37 @@
   "tasks": {
     "build": {
       "name": "Build",
-      "command": "pnpm build",
+      "command": "bun run build",
       "runAtStart": false
     },
     "fix": {
       "name": "Fix",
-      "command": "pnpm fix",
+      "command": "bun run fix",
       "runAtStart": false
     },
-    "prettier": {
+    "format": {
       "name": "Prettify",
-      "command": "pnpm prettier",
+      "command": "bun run fix:other",
       "runAtStart": false
     },
     "start": {
       "name": "Start Excalidraw",
-      "command": "pnpm start",
+      "command": "bun run start",
       "runAtStart": true,
       "preview": {
-        "port": 3000
+        "port": 3001
       }
     },
     "test": {
       "name": "Run Tests",
-      "command": "pnpm test",
+      "command": "bun run test",
       "runAtStart": false
     },
     "install-deps": {
       "name": "Install Dependencies",
-      "command": "pnpm install",
+      "command": "bun install --linker isolated --frozen-lockfile",
       "restartOn": {
-        "files": ["pnpm-lock.yaml"],
+        "files": ["bun.lock", "bunfig.toml"],
         "branch": false,
         "resume": false
       }

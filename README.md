@@ -65,11 +65,13 @@ We'll be adding these features as drop-in plugins for the npm package in the fut
 
 ## Quick start
 
-**Note:** the following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://plus.excalidraw.com/docs/sdk/development).
+**Note:** the following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally, see [Contributing](CONTRIBUTING.md).
 
-Use `npm`, `yarn` or `pnpm` to install the package.
+Use Bun, npm, Yarn, or pnpm to install the package.
 
 ```bash
+bun add react react-dom @excalidraw/excalidraw
+# or
 npm install react react-dom @excalidraw/excalidraw
 # or
 yarn add react react-dom @excalidraw/excalidraw

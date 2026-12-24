@@ -6,7 +6,8 @@
     }
   },
   "outputDirectory": "build",
-  "installCommand": "pnpm install",
+  "installCommand": "bunx bun@1.5.0 install --frozen-lockfile",
+  "buildCommand": "bunx bun@1.5.0 run build",
   "redirects": [
     {
       "source": "/docs/introduction/development",

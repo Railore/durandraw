@@ -1,4 +1,5 @@
 node_modules/
+dev-docs/.docusaurus/
 build/
 package-lock.json
 .vscode/

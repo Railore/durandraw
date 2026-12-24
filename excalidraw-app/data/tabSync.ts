@@ -1,39 +1,31 @@
-import { STORAGE_KEYS } from "../app_constants";
+import type { DrawingKeys } from "../app_constants";
 
-// in-memory state (this tab's current state) versions. Currently just
-// timestamps of the last time the state was saved to browser storage.
-const LOCAL_STATE_VERSIONS = {
-  [STORAGE_KEYS.VERSION_DATA_STATE]: -1,
-  [STORAGE_KEYS.VERSION_FILES]: -1,
-};
+type Version = "dataVersion" | "filesVersion";
 
-type BrowserStateTypes = keyof typeof LOCAL_STATE_VERSIONS;
+// Different browser windows can edit the same drawing. Only compare
+// timestamps belonging to that drawing, including when reactivating a tab.
+export class BrowserVersions {
+  private local = { dataVersion: -1, filesVersion: -1 };
 
-export const isBrowserStorageStateNewer = (type: BrowserStateTypes) => {
-  const storageTimestamp = JSON.parse(localStorage.getItem(type) || "-1");
-  return storageTimestamp > LOCAL_STATE_VERSIONS[type];
-};
+  constructor(private keys: DrawingKeys) {}
 
-export const updateBrowserStateVersion = (type: BrowserStateTypes) => {
-  const timestamp = Date.now();
-  try {
-    localStorage.setItem(type, JSON.stringify(timestamp));
-    LOCAL_STATE_VERSIONS[type] = timestamp;
-  } catch (error) {
-    console.error("error while updating browser state verison", error);
+  isNewer(type: Version) {
+    return (
+      Number(localStorage.getItem(this.keys[type]) ?? -1) > this.local[type]
+    );
   }
-};
 
-export const resetBrowserStateVersions = () => {
-  try {
-    for (const key of Object.keys(
-      LOCAL_STATE_VERSIONS,
-    ) as BrowserStateTypes[]) {
-      const timestamp = -1;
-      localStorage.setItem(key, JSON.stringify(timestamp));
-      LOCAL_STATE_VERSIONS[key] = timestamp;
+  update(type: Version, timestamp = Date.now()) {
+    try {
+      localStorage.setItem(this.keys[type], String(timestamp));
+      this.local[type] = timestamp;
+    } catch (error) {
+      console.error(error);
     }
-  } catch (error) {
-    console.error("error while resetting browser state verison", error);
   }
-};
+
+  reset() {
+    this.update("dataVersion", -1);
+    this.update("filesVersion", -1);
+  }
+}

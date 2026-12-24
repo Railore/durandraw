@@ -6,29 +6,30 @@ These instructions will get you a copy of the project up and running on your loc
 
 ### Requirements
 
-- [Node.js](https://nodejs.org/en/)
-- [pnpm](https://pnpm.io/installation): run `corepack enable` (Corepack ships with Node.js) to use the version pinned in `package.json`
+- [Bun 1.5.0](https://bun.com/docs/installation) for dependency installation and project scripts
+- [Node.js 22.13 or later](https://nodejs.org/en/) for Vite and Vitest
 - [Git](https://git-scm.com/downloads)
 
 ### Clone the repo
 
 ```bash
 git clone https://github.com/excalidraw/excalidraw.git
+cd excalidraw
 ```
 
 ### Install the dependencies
 
 ```bash
-pnpm install
+bun install --linker isolated --frozen-lockfile
 ```
 
 ### Start the server
 
 ```bash
-pnpm start
+bun run start
 ```
 
-Now you can open [http://localhost:3000](http://localhost:3000) and start coding in your favorite code editor.
+Now you can open [http://localhost:3001](http://localhost:3001) and start coding in your favorite code editor.
 
 ## Collaboration
 
@@ -36,49 +37,41 @@ For collaboration, you will need to set up [collab server](https://github.com/ex
 
 ## Commands
 
-### Install the dependencies
+### Fix formatting and lint issues
 
 ```bash
-pnpm install
-```
-
-### Run the project
-
-```bash
-pnpm start
-```
-
-### Reformat all files with Prettier
-
-```bash
-pnpm fix
+bun run fix
 ```
 
 ### Run tests
 
 ```bash
-pnpm test
+bun run test:app
 ```
 
 ### Update test snapshots
 
 ```bash
-pnpm test:update
+bun run test:update
 ```
 
-### Test for formatting with Prettier
+### Check lint, formatting, and types
 
 ```bash
-pnpm test:code
+bun run test:code
+bun run test:other
+bun run test:typecheck
 ```
 
 ### Docker Compose
 
-You can use docker-compose to work on Excalidraw locally if you don't want to setup a Node.js env.
+Docker Compose builds and serves the client without requiring Bun or Node.js on the host.
 
 ```bash
-docker-compose up --build -d
+docker compose up --build -d
 ```
+
+Open [http://localhost:3000](http://localhost:3000) to access the containerized client.
 
 ## Self-hosting
 

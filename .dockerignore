@@ -1,13 +1,11 @@
 *
 !.env.development
 !.env.production
-!.eslintrc.json
-!.npmrc
-!.prettierrc
+!bun.lock
+!bunfig.toml
 !excalidraw-app/
+!examples/
 !package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
 !public/
 !packages/
 !scripts/

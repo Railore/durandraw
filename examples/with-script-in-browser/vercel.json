@@ -6,6 +6,6 @@
     }
   },
   "outputDirectory": "dist",
-  "installCommand": "pnpm install",
-  "buildCommand": "pnpm build:packages && pnpm build"
+  "installCommand": "bunx bun@1.5.0 install --linker isolated --frozen-lockfile",
+  "buildCommand": "bunx bun@1.5.0 run build:packages && bunx bun@1.5.0 run build"
 }

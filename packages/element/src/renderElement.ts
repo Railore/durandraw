@@ -15,7 +15,6 @@ import {
   DEFAULT_REDUCED_GLOBAL_ALPHA,
   ELEMENT_READY_TO_ERASE_OPACITY,
   FRAME_STYLE,
-  DARK_THEME_FILTER,
   MIME_TYPES,
   THEME,
   distance,
@@ -24,7 +23,6 @@ import {
   getVerticalOffset,
   invariant,
   applyDarkModeFilter,
-  isSafari,
   STICKY_NOTE_EDGE_SHADOW_OPACITY,
   STICKY_NOTE_EDGE_SHADOW_WIDTH,
   STICKY_NOTE_FOOTER,
@@ -567,94 +565,17 @@ const drawElementOnCanvas = (
                 height: img.naturalHeight,
               };
 
-          const shouldInvertImage =
-            renderConfig.theme === THEME.DARK &&
-            cacheEntry?.mimeType === MIME_TYPES.svg;
-
-          if (shouldInvertImage && isSafari) {
-            const devicePixelRatio = renderConfig.scale || 1;
-            const tempCanvas = getRenderEnvironment(
-              renderConfig.renderEnvironment,
-            ).createCanvas();
-            // An SVG may be bigger than Safari's canvas limit on its own.
-            // In that case invert only the pixels covered by the current tile.
-            const useTile =
-              renderConfig.exportTile &&
-              (element.width * devicePixelRatio > context.canvas.width ||
-                element.height * devicePixelRatio > context.canvas.height);
-            tempCanvas.width = useTile
-              ? context.canvas.width
-              : element.width * devicePixelRatio;
-            tempCanvas.height = useTile
-              ? context.canvas.height
-              : element.height * devicePixelRatio;
-            const tempContext = tempCanvas.getContext("2d");
-
-            if (tempContext) {
-              if (useTile) {
-                tempContext.setTransform(context.getTransform());
-              } else {
-                tempContext.scale(devicePixelRatio, devicePixelRatio);
-              }
-              tempContext.drawImage(
-                img,
-                x,
-                y,
-                width,
-                height,
-                0,
-                0,
-                element.width,
-                element.height,
-              );
-
-              const imageData = tempContext.getImageData(
-                0,
-                0,
-                tempCanvas.width,
-                tempCanvas.height,
-              );
-
-              const data = imageData.data;
-
-              for (let i = 0; i < data.length; i += 4) {
-                data[i] = 255 - data[i];
-                data[i + 1] = 255 - data[i + 1];
-                data[i + 2] = 255 - data[i + 2];
-              }
-
-              tempContext.putImageData(imageData, 0, 0);
-              if (useTile) {
-                context.resetTransform();
-                context.drawImage(tempCanvas, 0, 0);
-              } else {
-                context.drawImage(
-                  tempCanvas,
-                  0,
-                  0,
-                  element.width,
-                  element.height,
-                );
-              }
-              tempCanvas.width = tempCanvas.height = 0;
-            }
-          } else {
-            if (shouldInvertImage) {
-              context.filter = DARK_THEME_FILTER;
-            }
-
-            context.drawImage(
-              img,
-              x,
-              y,
-              width,
-              height,
-              0 /* hardcoded for the selection box*/,
-              0,
-              element.width,
-              element.height,
-            );
-          }
+          context.drawImage(
+            img,
+            x,
+            y,
+            width,
+            height,
+            0 /* hardcoded for the selection box*/,
+            0,
+            element.width,
+            element.height,
+          );
         } else {
           drawImagePlaceholder(
             element,
@@ -700,8 +621,8 @@ const drawElementOnCanvas = (
             element.textAlign === "center"
               ? element.width / 2
               : element.textAlign === "right"
-              ? element.width
-              : 0;
+                ? element.width
+                : 0;
 
           const lineHeightPx = getLineHeightInPx(
             element.fontSize,

@@ -81,7 +81,7 @@ import {
   updateStaleImageStatuses,
 } from "../data/FileManager";
 import { FileStatusStore } from "../data/fileStatusStore";
-import { LocalData } from "../data/LocalData";
+
 import {
   isSavedToFirebase,
   loadFilesFromFirebase,
@@ -93,12 +93,13 @@ import {
   importUsernameFromLocalStorage,
   saveUsernameToLocalStorage,
 } from "../data/localStorage";
-import { resetBrowserStateVersions } from "../data/tabSync";
 
 import { getSyncableElements } from "../data/syncable";
 
 import { collabErrorIndicatorAtom } from "./CollabError";
 import Portal from "./Portal";
+
+import type { DrawingStorage } from "../data/LocalData";
 
 import type { SocketUpdateDataSource } from "../data";
 import type { SyncableExcalidrawElement } from "../data/syncable";
@@ -146,6 +147,7 @@ export interface CollabAPI {
 }
 
 interface CollabProps {
+  storage: DrawingStorage;
   excalidrawAPI: ExcalidrawImperativeAPI;
 }
 
@@ -292,6 +294,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
   );
 
   componentWillUnmount() {
+    appJotaiStore.set(collabAPIAtom, null);
     window.removeEventListener("online", this.onOfflineStatusChange);
     window.removeEventListener("offline", this.onOfflineStatusChange);
     this.onOfflineStatusChange.cancel();
@@ -428,17 +431,17 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     }
 
     if (!keepRemoteState) {
-      LocalData.fileStorage.reset();
+      this.props.storage.fileStorage.reset();
       this.destroySocketClient();
     } else if (window.confirm(t("alerts.collabStopOverridePrompt"))) {
       // hack to ensure that we prefer we disregard any new browser state
       // that could have been saved in other tabs while we were collaborating
-      resetBrowserStateVersions();
+      this.props.storage.versions.reset();
 
       window.history.pushState({}, APP_NAME, window.location.origin);
       this.destroySocketClient();
 
-      LocalData.fileStorage.reset();
+      this.props.storage.fileStorage.reset();
 
       const elements = this.excalidrawAPI
         .getSceneElementsIncludingDeleted()
@@ -470,7 +473,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       this.excalidrawAPI.updateScene({
         collaborators: this.collaborators,
       });
-      LocalData.resumeSave("collaboration");
+      this.props.storage.resumeSave("collaboration");
     }
   };
 
@@ -637,7 +640,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     >();
 
     this.setIsCollaborating(true);
-    LocalData.pauseSave("collaboration");
+    this.props.storage.pauseSave("collaboration");
 
     const { default: socketIOClient } = await import(
       /* webpackChunkName: "socketIoClient" */ "socket.io-client"

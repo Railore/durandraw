@@ -1,6 +1,19 @@
 {
-  "extends": ["@excalidraw/eslint-config", "react-app"],
+  "extends": ["react-app"],
   "rules": {
+    "curly": "warn",
+    "dot-notation": "warn",
+    "no-console": ["warn", { "allow": ["warn", "error", "info"] }],
+    "no-else-return": "warn",
+    "no-lonely-if": "warn",
+    "no-unneeded-ternary": "warn",
+    "no-useless-return": "warn",
+    "no-var": "warn",
+    "object-shorthand": "warn",
+    "one-var": ["warn", "never"],
+    "prefer-arrow-callback": "warn",
+    "prefer-const": ["warn", { "destructuring": "all" }],
+    "prefer-template": "warn",
     "import/order": [
       "warn",
       {
@@ -47,6 +60,19 @@
     ]
   },
   "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "@typescript-eslint/no-unused-vars": ["warn", { "args": "none", "caughtErrors": "none", "ignoreRestSiblings": true }]
+      }
+    },
+    {
+      "files": ["**/*.{mts,cts}"],
+      "rules": {
+        "no-undef": "off",
+        "no-unused-vars": "off"
+      }
+    },
     {
       "files": ["packages/excalidraw/**/*.{ts,tsx}"],
       "excludedFiles": ["packages/excalidraw/**/*.test.{ts,tsx}", "packages/excalidraw/**/*.test.*.{ts,tsx}"],

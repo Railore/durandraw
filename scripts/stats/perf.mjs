@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 /**
  * Measures excalidraw.com in a real browser (Playwright, Chromium) for the
@@ -7,7 +7,7 @@
  * context (cold HTTP cache) on a throttled fast-desktop connection — the
  * conditions of Excalidraw+'s own runs, so the apps' numbers compare.
  *
- * `--compare` (`pnpm stats:compare`) measures two builds on this machine,
+ * `--compare` (`bun run stats:compare`) measures two builds on this machine,
  * alternating them, and prints a table of their differences: this checkout's
  * production build — built and served locally — or `--url`, against `--base`,
  * a url (staging by default) or a commit, checked out and built the same way.
@@ -15,11 +15,11 @@
  * side compare. Master CI compares every commit with the one before it, and
  * `post.mjs` stores both builds' loads.
  *
- *   node scripts/stats/perf.mjs --url http://localhost:3000 --iterations 3
- *   node scripts/stats/perf.mjs --scenario oss-pan-zoom --iterations 1
- *   pnpm stats:compare [--iterations 10] [--out diff.csv]
- *   pnpm stats:compare --base master --out perf.json
- *   pnpm stats:compare --url http://localhost:3000 --base https://excalidraw.com
+ *   bun scripts/stats/perf.mjs --url http://localhost:3000 --iterations 3
+ *   bun scripts/stats/perf.mjs --scenario oss-pan-zoom --iterations 1
+ *   bun run stats:compare [--iterations 10] [--out diff.csv]
+ *   bun run stats:compare --base master --out perf.json
+ *   bun run stats:compare --url http://localhost:3000 --base https://excalidraw.com
  */
 
 import { execFileSync, spawn } from "node:child_process";
@@ -624,10 +624,13 @@ function checkOut(revision) {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
   git("worktree", "add", "--quiet", "--detach", dir, sha);
-  // revisions from before the move to pnpm only have a yarn.lock
-  const packageManager = fs.existsSync(path.join(dir, "pnpm-lock.yaml"))
-    ? "pnpm"
-    : "yarn";
+  // Historic revisions need their original package manager and lockfile.
+  let packageManager = "bun";
+  if (!fs.existsSync(path.join(dir, "bun.lock"))) {
+    packageManager = fs.existsSync(path.join(dir, "pnpm-lock.yaml"))
+      ? "pnpm"
+      : "yarn";
+  }
   runQuietly(
     packageManager,
     ["install", "--frozen-lockfile", "--prefer-offline"],
@@ -650,7 +653,7 @@ async function serveLocalBuild({ dir, sha, label }) {
 
   console.info(`⏱️ Building ${label}…`);
   runQuietly(
-    process.execPath,
+    "node",
     [vite, "build"],
     {
       cwd: appDir,
@@ -661,12 +664,12 @@ async function serveLocalBuild({ dir, sha, label }) {
         VITE_APP_ENABLE_ESLINT: "false",
       },
     },
-    `Building ${label} failed (\`pnpm build:app\` shows why)`,
+    `Building ${label} failed (run the checkout's build:app script for details)`,
   );
 
   const port = await getFreePort();
   const server = spawn(
-    process.execPath,
+    "node",
     [vite, "preview", "--port", String(port), "--strictPort"],
     { cwd: appDir, stdio: "ignore" },
   );
@@ -741,7 +744,7 @@ function mannWhitneyP(a, b) {
     ...b.map((value) => ({ value, inA: false })),
   ].sort((x, y) => x.value - y.value);
   let rankSumA = 0;
-  for (let i = 0; i < ranked.length; ) {
+  for (let i = 0; i < ranked.length;) {
     let j = i;
     while (j + 1 < ranked.length && ranked[j + 1].value === ranked[i].value) {
       j++;
@@ -866,13 +869,13 @@ const formatValue = (value, unit) =>
         value < 100 ? value.toFixed(1) : Math.round(value).toLocaleString("en")
       } ms`
     : unit === "bytes"
-    ? `${(value / 1024).toLocaleString("en", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      })} KiB`
-    : unit === "score"
-    ? value.toFixed(3)
-    : String(Math.round(value * 10) / 10);
+      ? `${(value / 1024).toLocaleString("en", {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })} KiB`
+      : unit === "score"
+        ? value.toFixed(3)
+        : String(Math.round(value * 10) / 10);
 
 const formatSigned = (value, format) =>
   `${value > 0 ? "+" : value < 0 ? "−" : "±"}${format(Math.abs(value))}`;

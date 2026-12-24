@@ -5,5 +5,7 @@
       "**": false
     }
   },
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "installCommand": "bunx bun@1.5.0 install --linker isolated --frozen-lockfile",
+  "buildCommand": "bunx bun@1.5.0 run build"
 }

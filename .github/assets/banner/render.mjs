@@ -1,11 +1,11 @@
 // Renders the README banner, hero.html, to ../banner-light.png and ../banner-dark.png.
 // Fonts: Geist and Geist Mono (Vercel) and Excalifont (Excalidraw), all under the SIL Open Font License 1.1.
 // The editor in it is a screenshot of the app with scene.excalidraw open and two collaborators in the room.
-// To retake it, when the UI or the scene changes, start the app (yarn start) and pass --editor:
-//   node .github/assets/banner/render.mjs --editor
+// To retake it, when the UI or the scene changes, start the app (bun run start) and pass --editor:
+//   bun .github/assets/banner/render.mjs --editor
 // The app is expected at http://localhost:3001; set EXCALIDRAW_APP_URL if yours runs elsewhere.
-// Needs Playwright's Chromium (npx playwright install chromium).
-// Run with: node .github/assets/banner/render.mjs
+// Needs Playwright's Chromium (bun run playwright install chromium).
+// Run with: bun .github/assets/banner/render.mjs
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";

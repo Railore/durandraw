@@ -22,22 +22,23 @@ jobs:
     environment: stats
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22.x
-          cache: pnpm
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: bun install --linker isolated --frozen-lockfile
       - name: Build with bundle stats
-        run: pnpm stats:bundle
+        run: bun run stats:bundle
         env:
           VITE_APP_GIT_SHA: ${{ github.sha }}
           VITE_APP_ENABLE_ESLINT: "false"
       - name: Post to the Excalidraw+ admin
-        run: node scripts/stats/post.mjs bundle excalidraw-app/build/bundle-stats.json
+        run: bun scripts/stats/post.mjs bundle excalidraw-app/build/bundle-stats.json
         env:
           OSS_STATS_TOKEN: ${{ secrets.OSS_STATS_TOKEN }}
 
@@ -58,20 +59,23 @@ jobs:
       - name: Fetch the commit before the push
         if: env.BEFORE
         run: git fetch --no-tags --depth=1 origin "$BEFORE"
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22.x
-          cache: pnpm
       - name: Install
         run: |
-          pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
+          bun install --linker isolated --frozen-lockfile
+          bun run playwright install --with-deps chromium
+      - name: Enable package managers for pre-Bun baselines
+        run: corepack enable
       - name: Measure this commit and the one before it
-        run: pnpm stats:compare --base "${BEFORE:-HEAD^}" --iterations 6 --out perf.json
+        run: bun run stats:compare --base "${BEFORE:-HEAD^}" --iterations 6 --out perf.json
       - name: Post to the Excalidraw+ admin
-        run: node scripts/stats/post.mjs perf perf.json
+        run: bun scripts/stats/post.mjs perf perf.json
         env:
           OSS_STATS_TOKEN: ${{ secrets.OSS_STATS_TOKEN }}

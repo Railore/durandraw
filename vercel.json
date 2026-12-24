@@ -64,14 +64,8 @@
       "destination": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor"
     }
   ],
-  "rewrites": [
-    {
-      "source": "/excalidraw-plus-export",
-      "destination": "/index.html"
-    }
-  ],
   "framework": null,
-  "buildCommand": "yarn build",
+  "buildCommand": "bunx bun@1.5.0 run build",
   "outputDirectory": "excalidraw-app/build",
-  "installCommand": "pnpm install --frozen-lockfile --config.confirm-modules-purge=false"
+  "installCommand": "bunx bun@1.5.0 install --linker isolated --frozen-lockfile"
 }

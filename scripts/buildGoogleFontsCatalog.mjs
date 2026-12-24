@@ -3,10 +3,10 @@
  * (`packages/excalidraw/fonts/google/catalog.json`), which the Google font
  * resolver reads its family names and metrics from.
  *
- *   yarn gen:google-fonts             # add newly offered families, report drift
- *   yarn gen:google-fonts --new-only  # the same, without checking existing ones
- *   yarn gen:google-fonts --refresh   # also take over drifted metrics
- *   yarn gen:google-fonts --allow "A Family" --allow "Another"
+ *   bun run gen:google-fonts             # add newly offered families, report drift
+ *   bun run gen:google-fonts --new-only  # the same, without checking existing ones
+ *   bun run gen:google-fonts --refresh   # also take over drifted metrics
+ *   bun run gen:google-fonts --allow "A Family" --allow "Another"
  *                                     # add families which were held back
  *
  * Per family it asks Google's `css2` API for the regular (400) face, downloads

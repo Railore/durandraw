@@ -97,3 +97,4 @@ export const collaboratorPaths = {
     "M12 17l0 4",
   ],
 } as const;
+export const simpleArrowheadPath = "M7,11 H33 M23,5 L33,11 L23,17";

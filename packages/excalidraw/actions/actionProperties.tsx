@@ -121,24 +121,7 @@ import {
   pressurePanel,
   fillPanel,
 } from "../components/StylePanel.solid";
-import {
-  ArrowheadArrowIcon,
-  ArrowheadBarIcon,
-  ArrowheadCircleIcon,
-  ArrowheadTriangleIcon,
-  ArrowheadNoneIcon,
-  ArrowheadTriangleOutlineIcon,
-  ArrowheadCircleOutlineIcon,
-  ArrowheadDiamondIcon,
-  ArrowheadDiamondOutlineIcon,
-  fontSizeIcon,
-  ArrowheadCardinalityExactlyOneIcon,
-  ArrowheadCardinalityManyIcon,
-  ArrowheadCardinalityOneIcon,
-  ArrowheadCardinalityOneOrManyIcon,
-  ArrowheadCardinalityZeroOrManyIcon,
-  ArrowheadCardinalityZeroOrOneIcon,
-} from "../components/icons";
+import { fontSizeIcon } from "../components/icons";
 
 import { getLanguage, t } from "../i18n";
 import {
@@ -1990,7 +1973,7 @@ export const actionChangeRoundness = register<"sharp" | "round">({
   }),
 });
 
-const getArrowheadOptions = (flip: boolean) => {
+const getArrowheadOptions = () => {
   return {
     visibleSections: [
       {
@@ -2000,24 +1983,24 @@ const getArrowheadOptions = (flip: boolean) => {
             value: null,
             text: t("labels.arrowhead_none"),
             keyBinding: "q",
-            icon: <ArrowheadNoneIcon flip={flip} />,
+            icon: "None",
           },
           {
             value: "arrow",
             text: t("labels.arrowhead_arrow"),
             keyBinding: "w",
-            icon: <ArrowheadArrowIcon flip={flip} />,
+            icon: "Arrow",
           },
           {
             value: "triangle",
             text: t("labels.arrowhead_triangle"),
-            icon: <ArrowheadTriangleIcon flip={flip} />,
+            icon: "Triangle",
             keyBinding: "e",
           },
           {
             value: "triangle_outline",
             text: t("labels.arrowhead_triangle_outline"),
-            icon: <ArrowheadTriangleOutlineIcon flip={flip} />,
+            icon: "TriangleOutline",
             keyBinding: "r",
           },
         ],
@@ -2031,31 +2014,31 @@ const getArrowheadOptions = (flip: boolean) => {
             value: "circle",
             text: t("labels.arrowhead_circle"),
             keyBinding: "a",
-            icon: <ArrowheadCircleIcon flip={flip} />,
+            icon: "Circle",
           },
           {
             value: "circle_outline",
             text: t("labels.arrowhead_circle_outline"),
             keyBinding: "s",
-            icon: <ArrowheadCircleOutlineIcon flip={flip} />,
+            icon: "CircleOutline",
           },
           {
             value: "diamond",
             text: t("labels.arrowhead_diamond"),
-            icon: <ArrowheadDiamondIcon flip={flip} />,
+            icon: "Diamond",
             keyBinding: "d",
           },
           {
             value: "diamond_outline",
             text: t("labels.arrowhead_diamond_outline"),
-            icon: <ArrowheadDiamondOutlineIcon flip={flip} />,
+            icon: "DiamondOutline",
             keyBinding: "f",
           },
           {
             value: "bar",
             text: t("labels.arrowhead_bar"),
             keyBinding: "z",
-            icon: <ArrowheadBarIcon flip={flip} />,
+            icon: "Bar",
           },
         ],
       },
@@ -2065,37 +2048,37 @@ const getArrowheadOptions = (flip: boolean) => {
           {
             value: "cardinality_one",
             text: t("labels.arrowhead_cardinality_one"),
-            icon: <ArrowheadCardinalityOneIcon flip={flip} />,
+            icon: "CardinalityOne",
             keyBinding: "x",
           },
           {
             value: "cardinality_many",
             text: t("labels.arrowhead_cardinality_many"),
-            icon: <ArrowheadCardinalityManyIcon flip={flip} />,
+            icon: "CardinalityMany",
             keyBinding: "c",
           },
           {
             value: "cardinality_one_or_many",
             text: t("labels.arrowhead_cardinality_one_or_many"),
-            icon: <ArrowheadCardinalityOneOrManyIcon flip={flip} />,
+            icon: "CardinalityOneOrMany",
             keyBinding: "v",
           },
           {
             value: "cardinality_exactly_one",
             text: t("labels.arrowhead_cardinality_exactly_one"),
-            icon: <ArrowheadCardinalityExactlyOneIcon flip={flip} />,
+            icon: "CardinalityExactlyOne",
             keyBinding: null,
           },
           {
             value: "cardinality_zero_or_one",
             text: t("labels.arrowhead_cardinality_zero_or_one"),
-            icon: <ArrowheadCardinalityZeroOrOneIcon flip={flip} />,
+            icon: "CardinalityZeroOrOne",
             keyBinding: null,
           },
           {
             value: "cardinality_zero_or_many",
             text: t("labels.arrowhead_cardinality_zero_or_many"),
-            icon: <ArrowheadCardinalityZeroOrManyIcon flip={flip} />,
+            icon: "CardinalityZeroOrMany",
             keyBinding: null,
           },
         ],
@@ -2106,7 +2089,7 @@ const getArrowheadOptions = (flip: boolean) => {
 
 export const actionChangeArrowhead = register<{
   position: "start" | "end";
-  type: Arrowhead;
+  type: Arrowhead | null;
 }>({
   name: "changeArrowhead",
   label: "Change arrowheads",
@@ -2149,22 +2132,16 @@ export const actionChangeArrowhead = register<{
   },
   PanelComponent: ({ elements, appState, updateData, app }) => {
     const isRTL = getLanguage().rtl;
-    const startArrowheadOptions = useMemo(
-      () => getArrowheadOptions(!isRTL),
-      [isRTL],
-    );
-    const endArrowheadOptions = useMemo(
-      () => getArrowheadOptions(!!isRTL),
-      [isRTL],
-    );
+    const options = getArrowheadOptions();
 
     return (
       <fieldset>
         <legend>{t("labels.arrowheads")}</legend>
         <div className="iconSelectList buttonList">
           <IconPicker
-            visibleSections={startArrowheadOptions.visibleSections}
-            hiddenSections={startArrowheadOptions.hiddenSections}
+            flip={!isRTL}
+            visibleSections={options.visibleSections}
+            hiddenSections={options.hiddenSections}
             label="arrowhead_start"
             value={getFormValue<Arrowhead | null>(
               elements,
@@ -2180,8 +2157,9 @@ export const actionChangeArrowhead = register<{
             onChange={(value) => updateData({ position: "start", type: value })}
           />
           <IconPicker
-            visibleSections={endArrowheadOptions.visibleSections}
-            hiddenSections={endArrowheadOptions.hiddenSections}
+            flip={!!isRTL}
+            visibleSections={options.visibleSections}
+            hiddenSections={options.hiddenSections}
             label="arrowhead_end"
             value={getFormValue<Arrowhead | null>(
               elements,

@@ -156,10 +156,61 @@ try {
   await count(6);
   await clickAction("Delete");
   await count(3);
+
+  // Both arrowheads share the same picker, but update different action data.
+  await page.keyboard.press("a");
+  await page.mouse.move(350, 470);
+  await page.mouse.down();
+  await page.mouse.move(510, 470, { steps: 6 });
+  await page.mouse.up();
+  await count(4);
+  const arrow = (await elements()).at(-1);
+  assert.equal(arrow.type, "arrow");
+  await page.waitForFunction(
+    () => !window.h.state.newElement && !window.h.state.multiElement,
+  );
+  const endPicker = page.getByRole("button", { name: "arrowhead_end" });
+  await endPicker.click();
+  const endDialog = page.getByRole("dialog", { name: "arrowhead_end" });
+  await endDialog.waitFor();
+  await page.keyboard.press("e");
+  await page.waitForFunction(
+    () => window.h.elements.at(-1).endArrowhead === "triangle",
+  );
+  const triangle = endDialog.getByRole("button", {
+    name: "Triangle",
+    exact: true,
+  });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "Triangle",
+  );
+  assert.equal(await triangle.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Escape");
+  await endDialog.waitFor({ state: "hidden" });
+  await page.getByTestId("button-undo").click();
+  await page.waitForFunction(
+    ({ id, endArrowhead }) =>
+      window.h.elements.find((el) => el.id === id)?.endArrowhead ===
+      endArrowhead,
+    arrow,
+  );
+  await clickAction("arrowhead_start");
+  const startDialog = page.getByRole("dialog", { name: "arrowhead_start" });
+  await startDialog.waitFor();
+  await page.keyboard.press("a");
+  await page.waitForFunction(
+    () => window.h.elements.at(-1).startArrowhead === "circle",
+  );
+  await startDialog.getByRole("button", { name: "Circle (outline)" }).click();
+  await page.waitForFunction(
+    () => window.h.elements.at(-1).startArrowhead === "circle_outline",
+  );
+  await page.keyboard.press("Enter");
+  await startDialog.waitFor({ state: "hidden" });
   assert.deepEqual(errors, []);
 
   process.stdout.write(
-    "Drawing, history, text editing, layer order, alignment and distribution passed\n",
+    "Drawing, history, text editing, arrangement, styles and arrowhead shortcuts passed\n",
   );
 } finally {
   await browser.close();

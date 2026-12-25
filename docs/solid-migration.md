@@ -87,7 +87,7 @@ The zoom buttons subscribe to viewport changes in Solid. In the full desktop lay
 
 Alignment, distribution, layer order, grouping, duplication, deletion, link, crop, line and polygon editing, drawing completion and minimap controls now use the same adapter. The local save dialog uses a Solid filename input that commits on blur and leaves Enter to the input method during composition. The image export dialog and save commands still own the export options; four unused panel definitions were removed.
 
-Solid renders the style controls for stroke width, stroke style, roughness, pressure, opacity, fill pattern, roundness, arrow type, font size and both text alignment axes. Horizontal and vertical alignment use separate radio groups so changing one axis preserves the other. The opacity slider dispatches the native `input` event during dragging. Color, font family and arrowhead pickers still use React.
+Solid renders the style controls for stroke width, stroke style, roughness, pressure, opacity, fill pattern, roundness, arrow type, font size and both text alignment axes. Horizontal and vertical alignment use separate radio groups so changing one axis preserves the other. The opacity slider dispatches the native `input` event during dragging. Solid also renders the arrowhead option buttons and previews; React still hosts the Radix popover and its keyboard navigation.
 
 Solid renders each collaborator's avatar, name, call status and follow indicator. The React list still measures available space and manages the searchable Radix popover. The follow command remains responsible for emitting follow and unfollow requests.
 

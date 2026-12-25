@@ -1,41 +1,41 @@
 import { Popover } from "radix-ui";
-import clsx from "clsx";
 import React, { useEffect, useMemo } from "react";
 
 import { isArrowKey, KEYS } from "@excalidraw/common";
 
+import type { Arrowhead } from "@excalidraw/element/types";
+
 import { atom, useAtom } from "../editor-jotai";
 import { getLanguage, t } from "../i18n";
 
+import { ArrowheadOptions } from "./ArrowheadOptions.solid";
+import { ArrowheadPreview } from "./ArrowheadPreview.solid";
+import { mountSolidView } from "./mountSolidView";
 import Collapsible from "./Stats/Collapsible";
 import { useExcalidrawContainer } from "./App.context";
 
 import "./IconPicker.scss";
 
-import type { JSX } from "react";
+import type { ArrowheadOption } from "./ArrowheadOptions.solid";
 
 const moreOptionsAtom = atom(false);
 const PICKER_COLUMNS = 4;
 const DEFAULT_SECTION_NAME = "default";
 
-type Option<T> = {
-  value: T;
-  text: string;
-  icon: JSX.Element;
-  keyBinding: string | null;
-};
+const SolidArrowheadOptions = mountSolidView(ArrowheadOptions);
+const SolidArrowheadPreview = mountSolidView(ArrowheadPreview, "span");
 
-type PickerSection<T> = {
+type PickerSection = {
   name: string;
-  options: readonly Option<T>[];
+  options: readonly ArrowheadOption[];
 };
 
-const flattenOptions = <T,>(sections: readonly PickerSection<T>[]) =>
+const flattenOptions = (sections: readonly PickerSection[]) =>
   sections.flatMap((section) => section.options);
 
-const findOption = <T,>(
-  sections: readonly PickerSection<T>[],
-  predicate: (option: Option<T>) => boolean,
+const findOption = (
+  sections: readonly PickerSection[],
+  predicate: (option: ArrowheadOption) => boolean,
 ) => {
   for (const section of sections) {
     const option = section.options.find(predicate);
@@ -47,12 +47,12 @@ const findOption = <T,>(
   return null;
 };
 
-const hasOption = <T,>(
-  sections: readonly PickerSection<T>[],
-  predicate: (option: Option<T>) => boolean,
+const hasOption = (
+  sections: readonly PickerSection[],
+  predicate: (option: ArrowheadOption) => boolean,
 ) => sections.some((section) => section.options.some(predicate));
 
-const getNavigationRows = <T,>(sections: readonly PickerSection<T>[]) =>
+const getNavigationRows = (sections: readonly PickerSection[]) =>
   sections.flatMap((section) =>
     Array.from(
       { length: Math.ceil(section.options.length / PICKER_COLUMNS) },
@@ -64,19 +64,21 @@ const getNavigationRows = <T,>(sections: readonly PickerSection<T>[]) =>
     ),
   );
 
-function Picker<T>({
+function Picker({
   visibleSections,
   hiddenSections = [],
   value,
   label,
+  flip,
   onChange,
   onClose,
 }: {
   label: string;
-  value: T;
-  visibleSections: readonly PickerSection<T>[];
-  hiddenSections?: readonly PickerSection<T>[];
-  onChange: (value: T) => void;
+  value: Arrowhead | null;
+  flip: boolean;
+  visibleSections: readonly PickerSection[];
+  hiddenSections?: readonly PickerSection[];
+  onChange: (value: Arrowhead | null) => void;
   onClose: () => void;
 }) {
   const { container } = useExcalidrawContainer();
@@ -194,46 +196,16 @@ function Picker<T>({
     }
   }, [value, hiddenSections, setShowMoreOptions]);
 
-  const renderOptions = (options: readonly Option<T>[]) => {
-    return (
-      <div className="picker-content">
-        {options.map((option) => (
-          <button
-            type="button"
-            className={clsx("picker-option", {
-              active: value === option.value,
-            })}
-            onClick={() => {
-              onChange(option.value);
-            }}
-            title={
-              option.keyBinding
-                ? `${option.text} — ${option.keyBinding.toUpperCase()}`
-                : option.text
-            }
-            aria-label={option.text || "none"}
-            aria-keyshortcuts={option.keyBinding || undefined}
-            key={option.text}
-            ref={(ref) => {
-              if (value === option.value) {
-                // Use a timeout here to render focus properly
-                setTimeout(() => {
-                  ref?.focus();
-                }, 0);
-              }
-            }}
-          >
-            {option.icon}
-            {option.keyBinding && (
-              <span className="picker-keybinding">{option.keyBinding}</span>
-            )}
-          </button>
-        ))}
-      </div>
-    );
-  };
+  const renderOptions = (options: readonly ArrowheadOption[]) => (
+    <SolidArrowheadOptions
+      options={options}
+      value={value}
+      flip={flip}
+      onChange={onChange}
+    />
+  );
 
-  const renderSections = (sections: readonly PickerSection<T>[]) =>
+  const renderSections = (sections: readonly PickerSection[]) =>
     sections.map((section, index) =>
       section.name === DEFAULT_SECTION_NAME ? (
         <React.Fragment key={`${section.name}-${index}`}>
@@ -259,6 +231,11 @@ function Picker<T>({
       alignOffset={12}
       style={{ zIndex: "var(--zIndex-ui-styles-popup)" }}
       onKeyDown={handleKeyDown}
+      onEscapeKeyDown={(event) => {
+        // Radix dismisses from a document listener. Keep Escape from also
+        // clearing the canvas selection and creating a history entry.
+        event.stopPropagation();
+      }}
       collisionBoundary={container ?? undefined}
     >
       <div className="picker-sections">
@@ -283,18 +260,20 @@ function Picker<T>({
   );
 }
 
-export function IconPicker<T>({
+export function IconPicker({
   value,
   label,
+  flip,
   visibleSections,
   hiddenSections,
   onChange,
 }: {
   label: string;
-  value: T;
-  visibleSections: readonly PickerSection<T>[];
-  hiddenSections?: readonly PickerSection<T>[];
-  onChange: (value: T) => void;
+  value: Arrowhead | null;
+  flip: boolean;
+  visibleSections: readonly PickerSection[];
+  hiddenSections?: readonly PickerSection[];
+  onChange: (value: Arrowhead | null) => void;
 }) {
   const [isActive, setActive] = React.useState(false);
   const selectedOption = useMemo(
@@ -313,13 +292,16 @@ export function IconPicker<T>({
           onClick={() => setActive(!isActive)}
           className={isActive ? "active" : ""}
         >
-          {selectedOption?.icon}
+          {selectedOption && (
+            <SolidArrowheadPreview name={selectedOption.icon} flip={flip} />
+          )}
         </Popover.Trigger>
         {isActive && (
           <Picker
             visibleSections={visibleSections}
             hiddenSections={hiddenSections}
             value={value}
+            flip={flip}
             label={label}
             onChange={onChange}
             onClose={() => {

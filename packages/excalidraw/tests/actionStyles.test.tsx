@@ -36,6 +36,23 @@ describe("actionStyles", () => {
     await act(async () => {});
   });
 
+  it("switches between hachure and zigzag with Alt-click", () => {
+    const shape = API.createElement({
+      type: "rectangle",
+      backgroundColor: "#abc",
+    });
+    API.setElements([shape]);
+    API.setSelectedElements([shape]);
+    const fill = screen.getByTestId("fill-hachure");
+    fireEvent.click(fill);
+    expect(h.elements[0].fillStyle).toBe("hachure");
+    fireEvent.click(fill, { altKey: true });
+    expect(h.elements[0].fillStyle).toBe("zigzag");
+    expect(fill.classList.contains("active")).toBe(true);
+    fireEvent.click(fill, { altKey: true });
+    expect(h.elements[0].fillStyle).toBe("hachure");
+  });
+
   it("should copy & paste styles via keyboard", async () => {
     UI.clickTool("rectangle");
     mouse.down(10, 10);
@@ -59,7 +76,7 @@ describe("actionStyles", () => {
     // Roughness
     fireEvent.click(screen.getByTitle("Cartoonist"));
     // Opacity
-    fireEvent.change(screen.getByTestId("opacity"), {
+    fireEvent.input(screen.getByTestId("opacity"), {
       target: { value: "60" },
     });
 

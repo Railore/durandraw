@@ -87,6 +87,8 @@ The zoom buttons subscribe to viewport changes in Solid. In the full desktop lay
 
 Alignment, distribution, layer order, grouping, duplication, deletion, link, crop, line and polygon editing, drawing completion and minimap controls now use the same adapter. The local save dialog uses a Solid filename input that commits on blur and leaves Enter to the input method during composition. The image export dialog and save commands still own the export options; four unused panel definitions were removed.
 
+Solid renders the style controls for stroke width, stroke style, roughness, pressure, opacity, fill pattern, roundness, arrow type, font size and both text alignment axes. Horizontal and vertical alignment use separate radio groups so changing one axis preserves the other. The opacity slider dispatches the native `input` event during dragging. Color, font family and arrowhead pickers still use React.
+
 ### Measurements during the transition
 
 Each comparison alternated six runs per build against `39c04d3` on the same host. Compare each candidate with its own reference samples.

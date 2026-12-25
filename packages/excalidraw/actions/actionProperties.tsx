@@ -111,58 +111,33 @@ import type { ElementUpdate, Scene } from "@excalidraw/element";
 import { ActionPanel } from "../components/ActionPanel";
 
 import { trackEvent } from "../analytics";
-import { RadioSelection } from "../components/RadioSelection";
-import { IconButton } from "../components/IconButton";
 import { ColorPicker } from "../components/ColorPicker/ColorPicker";
 import { FontPicker } from "../components/FontPicker/FontPicker";
 import { IconPicker } from "../components/IconPicker";
-import { Range } from "../components/Range";
+import { PolygonButton } from "../components/SelectionPanels.solid";
+import {
+  stylePanel,
+  opacityPanel,
+  pressurePanel,
+  fillPanel,
+} from "../components/StylePanel.solid";
 import {
   ArrowheadArrowIcon,
   ArrowheadBarIcon,
   ArrowheadCircleIcon,
   ArrowheadTriangleIcon,
   ArrowheadNoneIcon,
-  StrokeStyleDashedIcon,
-  StrokeStyleDottedIcon,
-  TextAlignTopIcon,
-  TextAlignBottomIcon,
-  TextAlignMiddleIcon,
-  FillHachureIcon,
-  FillCrossHatchIcon,
-  FillSolidIcon,
-  SloppinessArchitectIcon,
-  SloppinessArtistIcon,
-  SloppinessCartoonistIcon,
-  StrokeWidthBaseIcon,
-  StrokeWidthBoldIcon,
-  StrokeWidthExtraBoldIcon,
-  FontSizeSmallIcon,
-  FontSizeMediumIcon,
-  FontSizeLargeIcon,
-  FontSizeExtraLargeIcon,
-  EdgeSharpIcon,
-  EdgeRoundIcon,
-  TextAlignLeftIcon,
-  TextAlignCenterIcon,
-  TextAlignRightIcon,
-  FillZigZagIcon,
   ArrowheadTriangleOutlineIcon,
   ArrowheadCircleOutlineIcon,
   ArrowheadDiamondIcon,
   ArrowheadDiamondOutlineIcon,
   fontSizeIcon,
-  sharpArrowIcon,
-  roundArrowIcon,
-  elbowArrowIcon,
   ArrowheadCardinalityExactlyOneIcon,
   ArrowheadCardinalityManyIcon,
   ArrowheadCardinalityOneIcon,
   ArrowheadCardinalityOneOrManyIcon,
   ArrowheadCardinalityZeroOrManyIcon,
   ArrowheadCardinalityZeroOrOneIcon,
-  strokeVariabilityConstantIcon,
-  strokeVariabilityVariableIcon,
 } from "../components/icons";
 
 import { getLanguage, t } from "../i18n";
@@ -177,8 +152,6 @@ import {
   withCaretPositionPreservation,
   restoreCaretPosition,
 } from "../hooks/useTextEditorFocus";
-
-import { getShortcutKey } from "../shortcut";
 
 import {
   getColorTargetAppStateUpdates,
@@ -639,7 +612,7 @@ export const actionChangeFillStyle = register<ExcalidrawElement["fillStyle"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app }) => {
+  PanelComponent: fillPanel(({ elements, appState, app }) => {
     const selectedElements = getSelectedElements(elements, appState);
     const selectedFillStyleElements = selectedElements.filter((element) =>
       hasFillStyle(element.type),
@@ -648,60 +621,20 @@ export const actionChangeFillStyle = register<ExcalidrawElement["fillStyle"]>({
       selectedFillStyleElements.length > 0 &&
       selectedFillStyleElements.every((el) => el.fillStyle === "zigzag");
 
-    return (
-      <fieldset>
-        <legend>{t("labels.fill")}</legend>
-        <div className="buttonList">
-          <RadioSelection
-            type="button"
-            options={[
-              {
-                value: "hachure",
-                text: `${
-                  allElementsZigZag ? t("labels.zigzag") : t("labels.hachure")
-                } (${getShortcutKey("Alt-Click")})`,
-                icon: allElementsZigZag ? FillZigZagIcon : FillHachureIcon,
-                active: allElementsZigZag ? true : undefined,
-                testId: `fill-hachure`,
-              },
-              {
-                value: "cross-hatch",
-                text: t("labels.crossHatch"),
-                icon: FillCrossHatchIcon,
-                testId: `fill-cross-hatch`,
-              },
-              {
-                value: "solid",
-                text: t("labels.solid"),
-                icon: FillSolidIcon,
-                testId: `fill-solid`,
-              },
-            ]}
-            value={getFormValue(
-              elements,
-              app,
-              (element) => element.fillStyle,
-              (element) => hasFillStyle(element.type),
-              (hasSelection) =>
-                hasSelection ? null : appState.currentItemFillStyle,
-            )}
-            onClick={(value, event) => {
-              const nextValue =
-                event.altKey &&
-                value === "hachure" &&
-                selectedFillStyleElements.every(
-                  (el) => el.fillStyle === "hachure",
-                )
-                  ? "zigzag"
-                  : value;
-
-              updateData(nextValue);
-            }}
-          />
-        </div>
-      </fieldset>
-    );
-  },
+    return {
+      allElementsZigZag,
+      allHachure: selectedFillStyleElements.every(
+        (el) => el.fillStyle === "hachure",
+      ),
+      value: getFormValue(
+        elements,
+        app,
+        (element) => element.fillStyle,
+        (element) => hasFillStyle(element.type),
+        (hasSelection) => (hasSelection ? null : appState.currentItemFillStyle),
+      ),
+    };
+  }),
 });
 
 const getStrokeWidthKeyForElement = (
@@ -738,45 +671,40 @@ export const actionChangeStrokeWidth = register<StrokeWidthKey>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => (
-    <fieldset>
-      <legend>{t("labels.strokeWidth")}</legend>
-      <div className="buttonList">
-        <RadioSelection<StrokeWidthKey>
-          group="stroke-width"
-          options={[
-            {
-              value: "thin",
-              text: t("labels.thin"),
-              icon: StrokeWidthBaseIcon,
-              testId: "strokeWidth-thin",
-            },
-            {
-              value: "medium",
-              text: t("labels.medium"),
-              icon: StrokeWidthBoldIcon,
-              testId: "strokeWidth-medium",
-            },
-            {
-              value: "bold",
-              text: t("labels.bold"),
-              icon: StrokeWidthExtraBoldIcon,
-              testId: "strokeWidth-bold",
-            },
-          ]}
-          value={getFormValue(
-            elements,
-            app,
-            getStrokeWidthKeyForElement,
-            (element) => element.hasOwnProperty("strokeWidth"),
-            (hasSelection) =>
-              hasSelection ? null : appState.currentItemStrokeWidthKey,
-          )}
-          onChange={(value) => updateData(value)}
-        />
-      </div>
-    </fieldset>
-  ),
+  PanelComponent: stylePanel({
+    legend: "labels.strokeWidth",
+    group: "stroke-width",
+    options: [
+      {
+        value: "thin",
+        label: "labels.thin",
+        icon: "StrokeWidthBaseIcon",
+        testId: "strokeWidth-thin",
+      },
+      {
+        value: "medium",
+        label: "labels.medium",
+        icon: "StrokeWidthBoldIcon",
+        testId: "strokeWidth-medium",
+      },
+      {
+        value: "bold",
+        label: "labels.bold",
+        icon: "StrokeWidthExtraBoldIcon",
+        testId: "strokeWidth-bold",
+      },
+    ],
+    value: ({ elements, app, appState }) => {
+      return getFormValue(
+        elements,
+        app,
+        getStrokeWidthKeyForElement,
+        (element) => element.hasOwnProperty("strokeWidth"),
+        (hasSelection) =>
+          hasSelection ? null : appState.currentItemStrokeWidthKey,
+      );
+    },
+  }),
 });
 
 export const actionChangeSloppiness = register<ExcalidrawElement["roughness"]>({
@@ -795,42 +723,36 @@ export const actionChangeSloppiness = register<ExcalidrawElement["roughness"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => (
-    <fieldset>
-      <legend>{t("labels.sloppiness")}</legend>
-      <div className="buttonList">
-        <RadioSelection
-          group="sloppiness"
-          options={[
-            {
-              value: 0,
-              text: t("labels.architect"),
-              icon: SloppinessArchitectIcon,
-            },
-            {
-              value: 1,
-              text: t("labels.artist"),
-              icon: SloppinessArtistIcon,
-            },
-            {
-              value: 2,
-              text: t("labels.cartoonist"),
-              icon: SloppinessCartoonistIcon,
-            },
-          ]}
-          value={getFormValue(
-            elements,
-            app,
-            (element) => element.roughness,
-            (element) => element.hasOwnProperty("roughness"),
-            (hasSelection) =>
-              hasSelection ? null : appState.currentItemRoughness,
-          )}
-          onChange={(value) => updateData(value)}
-        />
-      </div>
-    </fieldset>
-  ),
+  PanelComponent: stylePanel({
+    legend: "labels.sloppiness",
+    group: "sloppiness",
+    options: [
+      {
+        value: 0,
+        label: "labels.architect",
+        icon: "SloppinessArchitectIcon",
+      },
+      {
+        value: 1,
+        label: "labels.artist",
+        icon: "SloppinessArtistIcon",
+      },
+      {
+        value: 2,
+        label: "labels.cartoonist",
+        icon: "SloppinessCartoonistIcon",
+      },
+    ],
+    value: ({ elements, app, appState }) => {
+      return getFormValue(
+        elements,
+        app,
+        (element) => element.roughness,
+        (element) => element.hasOwnProperty("roughness"),
+        (hasSelection) => (hasSelection ? null : appState.currentItemRoughness),
+      );
+    },
+  }),
 });
 
 export const actionChangeFreedrawMode = register<StrokeVariability>({
@@ -856,8 +778,8 @@ export const actionChangeFreedrawMode = register<StrokeVariability>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => {
-    const strokeVariability =
+  PanelComponent: pressurePanel(
+    ({ elements, appState, app }) =>
       getFormValue(
         elements,
         app,
@@ -866,52 +788,8 @@ export const actionChangeFreedrawMode = register<StrokeVariability>({
         (element) => element.type === "freedraw",
         (hasSelection) =>
           hasSelection ? null : appState.currentItemStrokeVariability,
-      ) ?? appState.currentItemStrokeVariability;
-
-    // in the compact UI the pressure setting is rendered as a single button
-    // that cycles between the two variability modes on click
-    if (data?.cycle) {
-      const isVariable = strokeVariability === "variable";
-      return (
-        <IconButton
-          type="button"
-          icon={
-            isVariable
-              ? strokeVariabilityVariableIcon
-              : strokeVariabilityConstantIcon
-          }
-          title={t("labels.pressure")}
-          aria-label={t("labels.pressure")}
-          onClick={() => updateData(isVariable ? "constant" : "variable")}
-        />
-      );
-    }
-
-    return (
-      <fieldset>
-        <legend>{t("labels.pressure")}</legend>
-        <div className="buttonList">
-          <RadioSelection<StrokeVariability>
-            group="strokeOptions.variability"
-            options={[
-              {
-                value: "constant",
-                text: t("labels.pressure_constant"),
-                icon: strokeVariabilityConstantIcon,
-              },
-              {
-                value: "variable",
-                text: t("labels.pressure_variable"),
-                icon: strokeVariabilityVariableIcon,
-              },
-            ]}
-            value={strokeVariability}
-            onChange={(value) => updateData(value)}
-          />
-        </div>
-      </fieldset>
-    );
-  },
+      ) ?? appState.currentItemStrokeVariability,
+  ),
 });
 
 export const actionChangeStrokeStyle = register<
@@ -931,42 +809,37 @@ export const actionChangeStrokeStyle = register<
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => (
-    <fieldset>
-      <legend>{t("labels.strokeStyle")}</legend>
-      <div className="buttonList">
-        <RadioSelection
-          group="strokeStyle"
-          options={[
-            {
-              value: "solid",
-              text: t("labels.strokeStyle_solid"),
-              icon: StrokeWidthBaseIcon,
-            },
-            {
-              value: "dashed",
-              text: t("labels.strokeStyle_dashed"),
-              icon: StrokeStyleDashedIcon,
-            },
-            {
-              value: "dotted",
-              text: t("labels.strokeStyle_dotted"),
-              icon: StrokeStyleDottedIcon,
-            },
-          ]}
-          value={getFormValue(
-            elements,
-            app,
-            (element) => element.strokeStyle,
-            (element) => element.hasOwnProperty("strokeStyle"),
-            (hasSelection) =>
-              hasSelection ? null : appState.currentItemStrokeStyle,
-          )}
-          onChange={(value) => updateData(value)}
-        />
-      </div>
-    </fieldset>
-  ),
+  PanelComponent: stylePanel({
+    legend: "labels.strokeStyle",
+    group: "strokeStyle",
+    options: [
+      {
+        value: "solid",
+        label: "labels.strokeStyle_solid",
+        icon: "StrokeWidthBaseIcon",
+      },
+      {
+        value: "dashed",
+        label: "labels.strokeStyle_dashed",
+        icon: "StrokeStyleDashedIcon",
+      },
+      {
+        value: "dotted",
+        label: "labels.strokeStyle_dotted",
+        icon: "StrokeStyleDottedIcon",
+      },
+    ],
+    value: ({ elements, app, appState }) => {
+      return getFormValue(
+        elements,
+        app,
+        (element) => element.strokeStyle,
+        (element) => element.hasOwnProperty("strokeStyle"),
+        (hasSelection) =>
+          hasSelection ? null : appState.currentItemStrokeStyle,
+      );
+    },
+  }),
 });
 
 export const actionChangeOpacity = register<ExcalidrawElement["opacity"]>({
@@ -988,28 +861,15 @@ export const actionChangeOpacity = register<ExcalidrawElement["opacity"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, app, updateData }) => {
-    const opacity = getFormValue(
+  PanelComponent: opacityPanel(({ elements, app, appState }) =>
+    getFormValue(
       elements,
       app,
       (element) => element.opacity,
       true,
       (hasSelection) => (hasSelection ? null : appState.currentItemOpacity),
-    );
-
-    return (
-      <Range
-        label={t("labels.opacity")}
-        value={opacity ?? appState.currentItemOpacity}
-        hasCommonValue={opacity !== null}
-        onChange={updateData}
-        min={0}
-        max={100}
-        step={10}
-        testId="opacity"
-      />
-    );
-  },
+    ),
+  ),
 });
 
 export const actionChangeFontSize = register<ExcalidrawTextElement["fontSize"]>(
@@ -1029,82 +889,71 @@ export const actionChangeFontSize = register<ExcalidrawTextElement["fontSize"]>(
         value,
       );
     },
-    PanelComponent: ({ elements, appState, updateData, app, data }) => {
-      const { isCompact } = getStylesPanelInfo(app);
-
-      return (
-        <fieldset>
-          <legend>{t("labels.fontSize")}</legend>
-          <div className="buttonList">
-            <RadioSelection
-              group="font-size"
-              options={[
-                {
-                  value: FONT_SIZES.sm,
-                  text: t("labels.small"),
-                  icon: FontSizeSmallIcon,
-                  testId: "fontSize-small",
-                },
-                {
-                  value: FONT_SIZES.md,
-                  text: t("labels.medium"),
-                  icon: FontSizeMediumIcon,
-                  testId: "fontSize-medium",
-                },
-                {
-                  value: FONT_SIZES.lg,
-                  text: t("labels.large"),
-                  icon: FontSizeLargeIcon,
-                  testId: "fontSize-large",
-                },
-                {
-                  value: FONT_SIZES.xl,
-                  text: t("labels.veryLarge"),
-                  icon: FontSizeExtraLargeIcon,
-                  testId: "fontSize-veryLarge",
-                },
-              ]}
-              value={getFormValue(
-                elements,
-                app,
-                (element) => {
-                  const elementsMap = app.scene.getNonDeletedElementsMap();
-                  if (isTextElement(element)) {
-                    return getBaseFontSize(element, elementsMap);
-                  }
-                  const boundTextElement = getBoundTextElement(
-                    element,
-                    elementsMap,
-                  );
-                  if (boundTextElement) {
-                    return getBaseFontSize(boundTextElement, elementsMap);
-                  }
-                  return null;
-                },
-                (element) =>
-                  isTextElement(element) ||
-                  getBoundTextElement(
-                    element,
-                    app.scene.getNonDeletedElementsMap(),
-                  ) !== null,
-                (hasSelection) =>
-                  hasSelection
-                    ? null
-                    : appState.currentItemFontSize || DEFAULT_FONT_SIZE,
-              )}
-              onChange={(value) => {
-                withCaretPositionPreservation(
-                  () => updateData(value),
-                  isCompact,
-                  !!appState.editingTextElement,
-                  data?.onPreventClose,
-                );
-              }}
-            />
-          </div>
-        </fieldset>
-      );
-    },
+    PanelComponent: stylePanel({
+      legend: "labels.fontSize",
+      group: "font-size",
+      options: [
+        {
+          value: FONT_SIZES.sm,
+          label: "labels.small",
+          icon: "FontSizeSmallIcon",
+          testId: "fontSize-small",
+        },
+        {
+          value: FONT_SIZES.md,
+          label: "labels.medium",
+          icon: "FontSizeMediumIcon",
+          testId: "fontSize-medium",
+        },
+        {
+          value: FONT_SIZES.lg,
+          label: "labels.large",
+          icon: "FontSizeLargeIcon",
+          testId: "fontSize-large",
+        },
+        {
+          value: FONT_SIZES.xl,
+          label: "labels.veryLarge",
+          icon: "FontSizeExtraLargeIcon",
+          testId: "fontSize-veryLarge",
+        },
+      ],
+      value: ({ elements, app, appState }) => {
+        return getFormValue(
+          elements,
+          app,
+          (element) => {
+            const elementsMap = app.scene.getNonDeletedElementsMap();
+            if (isTextElement(element)) {
+              return getBaseFontSize(element, elementsMap);
+            }
+            const boundTextElement = getBoundTextElement(element, elementsMap);
+            if (boundTextElement) {
+              return getBaseFontSize(boundTextElement, elementsMap);
+            }
+            return null;
+          },
+          (element) =>
+            isTextElement(element) ||
+            getBoundTextElement(
+              element,
+              app.scene.getNonDeletedElementsMap(),
+            ) !== null,
+          (hasSelection) =>
+            hasSelection
+              ? null
+              : appState.currentItemFontSize || DEFAULT_FONT_SIZE,
+        );
+      },
+      onChange: ({ app, updateData, appState, data }, value) => {
+        withCaretPositionPreservation(
+          () => updateData(value),
+          getStylesPanelInfo(app).isCompact,
+          !!appState.editingTextElement,
+          data?.onPreventClose,
+        );
+      },
+    }),
   },
 );
 
@@ -1933,71 +1782,59 @@ export const actionChangeTextAlign = register<TextAlign>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => {
-    const elementsMap = app.scene.getNonDeletedElementsMap();
-    const { isCompact } = getStylesPanelInfo(app);
-
-    return (
-      <fieldset>
-        <legend>{t("labels.textAlign")}</legend>
-        <div className="buttonList">
-          <RadioSelection<TextAlign | false>
-            group="text-align"
-            options={[
-              {
-                value: "left",
-                text: t("labels.left"),
-                icon: TextAlignLeftIcon,
-                testId: "align-left",
-              },
-              {
-                value: "center",
-                text: t("labels.center"),
-                icon: TextAlignCenterIcon,
-                testId: "align-horizontal-center",
-              },
-              {
-                value: "right",
-                text: t("labels.right"),
-                icon: TextAlignRightIcon,
-                testId: "align-right",
-              },
-            ]}
-            value={getFormValue(
-              elements,
-              app,
-              (element) => {
-                if (isTextElement(element)) {
-                  return element.textAlign;
-                }
-                const boundTextElement = getBoundTextElement(
-                  element,
-                  elementsMap,
-                );
-                if (boundTextElement) {
-                  return boundTextElement.textAlign;
-                }
-                return null;
-              },
-              (element) =>
-                isTextElement(element) ||
-                getBoundTextElement(element, elementsMap) !== null,
-              (hasSelection) =>
-                hasSelection ? null : appState.currentItemTextAlign,
-            )}
-            onChange={(value) => {
-              withCaretPositionPreservation(
-                () => updateData(value),
-                isCompact,
-                !!appState.editingTextElement,
-                data?.onPreventClose,
-              );
-            }}
-          />
-        </div>
-      </fieldset>
-    );
-  },
+  PanelComponent: stylePanel({
+    legend: "labels.textAlign",
+    group: "text-align",
+    options: [
+      {
+        value: "left",
+        label: "labels.left",
+        icon: "TextAlignLeftIcon",
+        testId: "align-left",
+      },
+      {
+        value: "center",
+        label: "labels.center",
+        icon: "TextAlignCenterIcon",
+        testId: "align-horizontal-center",
+      },
+      {
+        value: "right",
+        label: "labels.right",
+        icon: "TextAlignRightIcon",
+        testId: "align-right",
+      },
+    ],
+    value: ({ elements, app, appState }) => {
+      const elementsMap = app.scene.getNonDeletedElementsMap();
+      return getFormValue(
+        elements,
+        app,
+        (element) => {
+          if (isTextElement(element)) {
+            return element.textAlign;
+          }
+          const boundTextElement = getBoundTextElement(element, elementsMap);
+          if (boundTextElement) {
+            return boundTextElement.textAlign;
+          }
+          return null;
+        },
+        (element) =>
+          isTextElement(element) ||
+          getBoundTextElement(element, elementsMap) !== null,
+        (hasSelection) => (hasSelection ? null : appState.currentItemTextAlign),
+      );
+    },
+    onChange: ({ app, updateData, appState, data }, value) => {
+      withCaretPositionPreservation(
+        () => updateData(value),
+        getStylesPanelInfo(app).isCompact,
+        !!appState.editingTextElement,
+        data?.onPreventClose,
+      );
+    },
+  }),
 });
 
 export const actionChangeVerticalAlign = register<VerticalAlign>({
@@ -2035,70 +1872,60 @@ export const actionChangeVerticalAlign = register<VerticalAlign>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => {
-    const { isCompact } = getStylesPanelInfo(app);
-    return (
-      <fieldset>
-        <div className="buttonList">
-          <RadioSelection<VerticalAlign | false>
-            group="text-align"
-            options={[
-              {
-                value: VERTICAL_ALIGN.TOP,
-                text: t("labels.alignTop"),
-                icon: <TextAlignTopIcon theme={appState.theme} />,
-                testId: "align-top",
-              },
-              {
-                value: VERTICAL_ALIGN.MIDDLE,
-                text: t("labels.centerVertically"),
-                icon: <TextAlignMiddleIcon theme={appState.theme} />,
-                testId: "align-middle",
-              },
-              {
-                value: VERTICAL_ALIGN.BOTTOM,
-                text: t("labels.alignBottom"),
-                icon: <TextAlignBottomIcon theme={appState.theme} />,
-                testId: "align-bottom",
-              },
-            ]}
-            value={getFormValue(
-              elements,
-              app,
-              (element) => {
-                if (isTextElement(element) && element.containerId) {
-                  return element.verticalAlign;
-                }
-                const boundTextElement = getBoundTextElement(
-                  element,
-                  app.scene.getNonDeletedElementsMap(),
-                );
-                if (boundTextElement) {
-                  return boundTextElement.verticalAlign;
-                }
-                return null;
-              },
-              (element) =>
-                isTextElement(element) ||
-                getBoundTextElement(
-                  element,
-                  app.scene.getNonDeletedElementsMap(),
-                ) !== null,
-              (hasSelection) => (hasSelection ? null : VERTICAL_ALIGN.MIDDLE),
-            )}
-            onChange={(value) => {
-              withCaretPositionPreservation(
-                () => updateData(value),
-                isCompact,
-                !!appState.editingTextElement,
-                data?.onPreventClose,
-              );
-            }}
-          />
-        </div>
-      </fieldset>
-    );
-  },
+  PanelComponent: stylePanel({
+    group: "vertical-align",
+    options: [
+      {
+        value: VERTICAL_ALIGN.TOP,
+        label: "labels.alignTop",
+        icon: "TextAlignTopIcon",
+        testId: "align-top",
+      },
+      {
+        value: VERTICAL_ALIGN.MIDDLE,
+        label: "labels.centerVertically",
+        icon: "TextAlignMiddleIcon",
+        testId: "align-middle",
+      },
+      {
+        value: VERTICAL_ALIGN.BOTTOM,
+        label: "labels.alignBottom",
+        icon: "TextAlignBottomIcon",
+        testId: "align-bottom",
+      },
+    ],
+    value: ({ elements, app, appState }) =>
+      getFormValue(
+        elements,
+        app,
+        (element) => {
+          if (isTextElement(element) && element.containerId) {
+            return element.verticalAlign;
+          }
+          const boundTextElement = getBoundTextElement(
+            element,
+            app.scene.getNonDeletedElementsMap(),
+          );
+          if (boundTextElement) {
+            return boundTextElement.verticalAlign;
+          }
+          return null;
+        },
+        (element) =>
+          isTextElement(element) ||
+          getBoundTextElement(element, app.scene.getNonDeletedElementsMap()) !==
+            null,
+        (hasSelection) => (hasSelection ? null : VERTICAL_ALIGN.MIDDLE),
+      ),
+    onChange: ({ app, updateData, appState, data }, value) => {
+      withCaretPositionPreservation(
+        () => updateData(value),
+        getStylesPanelInfo(app).isCompact,
+        !!appState.editingTextElement,
+        data?.onPreventClose,
+      );
+    },
+  }),
 });
 
 export const actionChangeRoundness = register<"sharp" | "round">({
@@ -2132,55 +1959,35 @@ export const actionChangeRoundness = register<"sharp" | "round">({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app }) => {
-    const targetElements = getTargetElements(
-      getNonDeletedElements(elements),
-      appState,
-    );
+  PanelComponent: stylePanel({
+    legend: "labels.edges",
+    group: "edges",
+    extra: PolygonButton,
+    options: [
+      { value: "sharp", label: "labels.sharp", icon: "EdgeSharpIcon" },
+      { value: "round", label: "labels.round", icon: "EdgeRoundIcon" },
+    ],
+    value: ({ elements, appState, app }) => {
+      const targetElements = getTargetElements(
+        getNonDeletedElements(elements),
+        appState,
+      );
 
-    const hasLegacyRoundness = targetElements.some(
-      (el) => el.roundness?.type === ROUNDNESS.LEGACY,
-    );
+      const hasLegacyRoundness = targetElements.some(
+        (el) => el.roundness?.type === ROUNDNESS.LEGACY,
+      );
 
-    return (
-      <fieldset>
-        <legend>{t("labels.edges")}</legend>
-        <div className="buttonList">
-          <RadioSelection
-            group="edges"
-            options={[
-              {
-                value: "sharp",
-                text: t("labels.sharp"),
-                icon: EdgeSharpIcon,
-              },
-              {
-                value: "round",
-                text: t("labels.round"),
-                icon: EdgeRoundIcon,
-              },
-            ]}
-            value={getFormValue(
-              elements,
-              app,
-              (element) =>
-                hasLegacyRoundness
-                  ? null
-                  : element.roundness
-                    ? "round"
-                    : "sharp",
-              (element) =>
-                !isArrowElement(element) && element.hasOwnProperty("roundness"),
-              (hasSelection) =>
-                hasSelection ? null : appState.currentItemRoundness,
-            )}
-            onChange={(value) => updateData(value)}
-          />
-          <ActionPanel name="togglePolygon" />
-        </div>
-      </fieldset>
-    );
-  },
+      return getFormValue(
+        elements,
+        app,
+        (element) =>
+          hasLegacyRoundness ? null : element.roundness ? "round" : "sharp",
+        (element) =>
+          !isArrowElement(element) && element.hasOwnProperty("roundness"),
+        (hasSelection) => (hasSelection ? null : appState.currentItemRoundness),
+      );
+    },
+  }),
 });
 
 const getArrowheadOptions = (flip: boolean) => {
@@ -2612,55 +2419,46 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app }) => {
-    return (
-      <fieldset>
-        <legend>{t("labels.arrowtypes")}</legend>
-        <div className="buttonList">
-          <RadioSelection
-            group="arrowtypes"
-            options={[
-              {
-                value: ARROW_TYPE.sharp,
-                text: t("labels.arrowtype_sharp"),
-                icon: sharpArrowIcon,
-                testId: "sharp-arrow",
-              },
-              {
-                value: ARROW_TYPE.round,
-                text: t("labels.arrowtype_round"),
-                icon: roundArrowIcon,
-                testId: "round-arrow",
-              },
-              {
-                value: ARROW_TYPE.elbow,
-                text: t("labels.arrowtype_elbowed"),
-                icon: elbowArrowIcon,
-                testId: "elbow-arrow",
-              },
-            ]}
-            value={getFormValue(
-              elements,
-              app,
-              (element) => {
-                if (isArrowElement(element)) {
-                  return element.elbowed
-                    ? ARROW_TYPE.elbow
-                    : element.roundness
-                      ? ARROW_TYPE.round
-                      : ARROW_TYPE.sharp;
-                }
+  PanelComponent: stylePanel({
+    legend: "labels.arrowtypes",
+    group: "arrowtypes",
+    options: [
+      {
+        value: ARROW_TYPE.sharp,
+        label: "labels.arrowtype_sharp",
+        icon: "sharpArrowIcon",
+        testId: "sharp-arrow",
+      },
+      {
+        value: ARROW_TYPE.round,
+        label: "labels.arrowtype_round",
+        icon: "roundArrowIcon",
+        testId: "round-arrow",
+      },
+      {
+        value: ARROW_TYPE.elbow,
+        label: "labels.arrowtype_elbowed",
+        icon: "elbowArrowIcon",
+        testId: "elbow-arrow",
+      },
+    ],
+    value: ({ elements, app, appState }) =>
+      getFormValue(
+        elements,
+        app,
+        (element) => {
+          if (isArrowElement(element)) {
+            return element.elbowed
+              ? ARROW_TYPE.elbow
+              : element.roundness
+                ? ARROW_TYPE.round
+                : ARROW_TYPE.sharp;
+          }
 
-                return null;
-              },
-              (element) => isArrowElement(element),
-              (hasSelection) =>
-                hasSelection ? null : appState.currentItemArrowType,
-            )}
-            onChange={(value) => updateData(value)}
-          />
-        </div>
-      </fieldset>
-    );
-  },
+          return null;
+        },
+        (element) => isArrowElement(element),
+        (hasSelection) => (hasSelection ? null : appState.currentItemArrowType),
+      ),
+  }),
 });

@@ -16,10 +16,7 @@ import type {
 } from "@excalidraw/element/types";
 
 import { DEFAULT_CATEGORIES } from "../components/CommandPalette/categories";
-import {
-  lineEditorPanel,
-  polygonPanel,
-} from "../components/SelectionPanels.solid";
+import { lineEditorPanel } from "../components/SelectionPanels.solid";
 import { lineEditorIcon, polygonIcon } from "../components/icons";
 
 import { register } from "./register";
@@ -145,5 +142,4 @@ export const actionTogglePolygon = register({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: polygonPanel,
 });

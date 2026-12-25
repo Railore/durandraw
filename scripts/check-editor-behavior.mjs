@@ -103,6 +103,18 @@ try {
   await count(3);
   const top = (await elements()).at(-1);
   assert.equal(top.type, "rectangle");
+  await page.locator('label[title="Bold"]').click();
+  await page.waitForFunction(
+    (width) => window.h.elements.at(-1).strokeWidth > width,
+    top.strokeWidth,
+  );
+  const opacity = page.getByTestId("opacity");
+  await opacity.press("ArrowLeft");
+  await page.waitForFunction(() => window.h.elements.at(-1).opacity === 90);
+  assert.equal(await opacity.inputValue(), "90");
+  await page.getByTestId("button-undo").click();
+  await page.waitForFunction(() => window.h.elements.at(-1).opacity === 100);
+  assert.equal(await opacity.inputValue(), "100");
   await page.getByTitle(/^Send to back/).click();
   await page.waitForFunction((id) => window.h.elements[0].id === id, top.id);
   await page.getByTitle(/^Bring to front/).click();

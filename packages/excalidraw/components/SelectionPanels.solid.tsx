@@ -19,6 +19,8 @@ import { SolidToolButton } from "./SolidToolButton.solid";
 import { hideTooltip } from "./Tooltip";
 import { SolidTooltip } from "./Tooltip.solid";
 
+import type { PanelComponentProps } from "../actions/types";
+
 export function selectionPanel(icon: "duplicate" | "delete") {
   return solidActionPanel((props) => {
     const translate = createTranslation();
@@ -126,7 +128,7 @@ export const lineEditorPanel = solidActionPanel((props) => {
   );
 });
 
-export const polygonPanel = solidActionPanel((props) => {
+export function PolygonButton(props: PanelComponentProps) {
   const translate = createTranslation();
   // Only expose the toggle for breaking existing polygons.
   const canBreak = () => {
@@ -149,11 +151,14 @@ export const polygonPanel = solidActionPanel((props) => {
         label={label()}
         title={label()}
         style={{ "margin-left": "auto" }}
-        onClick={() => props.updateData(null)}
+        onClick={() => {
+          const manager = props.app.actionManager;
+          manager.updatePanel(manager.actions.togglePolygon, null);
+        }}
       />
     </Show>
   );
-});
+}
 
 export const minimapPanel = solidActionPanel((props) => {
   const translate = createTranslation();

@@ -42,5 +42,5 @@ export const actionToggleCropEditor = register({
     }
     return false;
   },
-  PanelComponent: cropPanel,
+  PanelView: cropPanel,
 });

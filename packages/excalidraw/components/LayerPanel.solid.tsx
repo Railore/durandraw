@@ -8,7 +8,8 @@ import { subscribeToLanguage, t } from "../i18n";
 import { getShortcutKey } from "../shortcut";
 
 import { layerIconPaths } from "./layerIconPaths";
-import { solidActionPanel } from "./SolidActionPanel";
+
+import type { SolidActionPanelProps } from "../actions/types";
 
 type LayerAction =
   "sendBackward" | "bringForward" | "sendToBack" | "bringToFront";
@@ -22,7 +23,7 @@ export function layerPanel(name: LayerAction) {
   );
   const label = () => t(`labels.${name}`);
   const paths = outer ? layerIconPaths.outer : layerIconPaths.step;
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const [title, setTitle] = createSignal(label());
     onCleanup(subscribeToLanguage(() => setTitle(label())));
     return (
@@ -49,5 +50,5 @@ export function layerPanel(name: LayerAction) {
         </svg>
       </button>
     );
-  });
+  };
 }

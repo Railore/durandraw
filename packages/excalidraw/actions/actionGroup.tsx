@@ -196,7 +196,7 @@ export const actionGroup = register({
   predicate: (elements, appState, _, app) => enableActionGroup(appState, app),
   keyTest: (event) =>
     !event.shiftKey && event[KEYS.CTRL_OR_CMD] && event.key === KEYS.G,
-  PanelComponent: groupPanel("group", enableActionGroup),
+  PanelView: groupPanel("group", enableActionGroup),
 });
 
 export const actionUngroup = register({
@@ -294,7 +294,7 @@ export const actionUngroup = register({
     event.key === KEYS.G.toUpperCase(),
   predicate: (elements, appState) => getSelectedGroupIds(appState).length > 0,
 
-  PanelComponent: groupPanel(
+  PanelView: groupPanel(
     "ungroup",
     (state) => getSelectedGroupIds(state).length > 0,
   ),

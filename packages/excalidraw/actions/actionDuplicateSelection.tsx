@@ -145,5 +145,5 @@ export const actionDuplicateSelection = register({
     };
   },
   keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.key === KEYS.D,
-  PanelComponent: selectionPanel("duplicate"),
+  PanelView: selectionPanel("duplicate"),
 });

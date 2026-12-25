@@ -33,7 +33,10 @@ import { useTextEditorFocus } from "../hooks/useTextEditorFocus";
 
 import { actionToggleViewMode } from "../actions/actionToggleViewMode";
 
-import { ActionPanel } from "./ActionPanel";
+import { ActionPanel, useActionPanelContext } from "./ActionPanel";
+import { AlignField, LayersField } from "./ArrangementFields.solid";
+import { UndoRedoButtons } from "./HistoryPanel.solid";
+import { mountSolidView } from "./mountSolidView";
 
 import "./Actions.scss";
 
@@ -43,7 +46,6 @@ import {
 } from "./App.context";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import { mountZoomLevel } from "./ZoomPanel.solid";
-import { Tooltip } from "./Tooltip";
 import { PropertiesPopover } from "./PropertiesPopover";
 import {
   sharpArrowIcon,
@@ -75,58 +77,19 @@ const PROPERTIES_CLASSES = clsx([
   "properties-content",
 ]);
 
-/**
- * The "arrange" (z-order) fieldset, identical across every styles-panel layout.
- */
+const SolidLayersField = mountSolidView(LayersField);
+const SolidAlignField = mountSolidView(AlignField);
+
 const LayersFieldset = () => (
-  <fieldset>
-    <legend>{t("labels.layers")}</legend>
-    <div className="buttonList">
-      <ActionPanel name="sendToBack" />
-      <ActionPanel name="sendBackward" />
-      <ActionPanel name="bringForward" />
-      <ActionPanel name="bringToFront" />
-    </div>
-  </fieldset>
+  <SolidLayersField context={useActionPanelContext()} />
 );
 
-/**
- * The align + distribute fieldset, identical across every styles-panel layout.
- * Button order is mirrored for RTL so the leftmost button always aligns left.
- */
-const AlignFieldset = ({ showDistribute }: { showDistribute: boolean }) => {
-  const isRTL = document.documentElement.getAttribute("dir") === "rtl";
-
-  return (
-    <fieldset>
-      <legend>{t("labels.align")}</legend>
-      <div className="buttonList align-buttons">
-        <div className="align-buttons__row">
-          {isRTL ? (
-            <>
-              <ActionPanel name="alignRight" />
-              <ActionPanel name="alignHorizontallyCentered" />
-              <ActionPanel name="alignLeft" />
-            </>
-          ) : (
-            <>
-              <ActionPanel name="alignLeft" />
-              <ActionPanel name="alignHorizontallyCentered" />
-              <ActionPanel name="alignRight" />
-            </>
-          )}
-          {showDistribute && <ActionPanel name="distributeHorizontally" />}
-        </div>
-        <div className="align-buttons__row">
-          <ActionPanel name="alignTop" />
-          <ActionPanel name="alignVerticallyCentered" />
-          <ActionPanel name="alignBottom" />
-          {showDistribute && <ActionPanel name="distributeVertically" />}
-        </div>
-      </div>
-    </fieldset>
-  );
-};
+const AlignFieldset = ({ showDistribute }: { showDistribute: boolean }) => (
+  <SolidAlignField
+    context={useActionPanelContext()}
+    showDistribute={showDistribute}
+  />
+);
 
 /**
  * Full styles panel: the wide, always-expanded layout used on desktop when the
@@ -1011,19 +974,10 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
   );
 };
 
+const SolidUndoRedoButtons = mountSolidView(UndoRedoButtons);
+
 export const UndoRedoActions = ({ className }: { className?: string }) => (
-  <div className={`undo-redo-buttons ${className}`}>
-    <div className="undo-button-container">
-      <Tooltip label={t("buttons.undo")} delay>
-        <ActionPanel name="undo" />
-      </Tooltip>
-    </div>
-    <div className="redo-button-container">
-      <Tooltip label={t("buttons.redo")} delay>
-        <ActionPanel name="redo" />
-      </Tooltip>
-    </div>
-  </div>
+  <SolidUndoRedoButtons class={className} context={useActionPanelContext()} />
 );
 
 export const ExitZenModeButton = ({

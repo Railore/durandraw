@@ -35,5 +35,5 @@ export const actionToggleMinimap = register({
     app.editorInterface.formFactor !== "phone" &&
     appState.height >= MINIMAP_MIN_EDITOR_HEIGHT &&
     app.isNavigationEnabled(),
-  PanelComponent: minimapPanel,
+  PanelView: minimapPanel,
 });

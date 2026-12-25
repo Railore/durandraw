@@ -75,7 +75,7 @@ export const actionToggleLinearEditor = register({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: lineEditorPanel,
+  PanelView: lineEditorPanel,
 });
 
 export const actionTogglePolygon = register({

@@ -3,12 +3,13 @@
 import { focusNearestParent, KEYS } from "@excalidraw/common";
 
 import { createTranslation } from "./createTranslation";
-import { solidActionPanel } from "./SolidActionPanel";
 
 import "./TextInput.scss";
 import "./ProjectName.scss";
 
-export const projectNamePanel = solidActionPanel((props) => {
+import type { SolidActionPanelProps } from "../actions/types";
+
+export const projectNamePanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const id = `${props.app.id}-filename`;
   // Let the input hold the draft while the editor continues receiving updates.
@@ -43,4 +44,4 @@ export const projectNamePanel = solidActionPanel((props) => {
       />
     </div>
   );
-});
+};

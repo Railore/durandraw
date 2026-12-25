@@ -7,10 +7,10 @@ import { getClientColor, getNameInitial } from "../clients";
 
 import { collaboratorPaths } from "./actionIconPaths";
 import { createTranslation } from "./createTranslation";
-import { solidActionPanel } from "./SolidActionPanel";
 
 import "./Avatar.scss";
 
+import type { SolidActionPanelProps } from "../actions/types";
 import type { GoToCollaboratorComponentProps } from "./UserList";
 
 function StatusIcon(props: { name: keyof typeof collaboratorPaths }) {
@@ -31,7 +31,7 @@ function StatusIcon(props: { name: keyof typeof collaboratorPaths }) {
   );
 }
 
-export const collaboratorPanel = solidActionPanel((props) => {
+export const collaboratorPanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const data = () => props.data as GoToCollaboratorComponentProps;
   const user = () => data().collaborator;
@@ -140,4 +140,4 @@ export const collaboratorPanel = solidActionPanel((props) => {
       </Show>
     </div>
   );
-});
+};

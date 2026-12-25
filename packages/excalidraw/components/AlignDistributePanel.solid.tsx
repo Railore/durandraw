@@ -8,8 +8,9 @@ import { subscribeToLanguage, t } from "../i18n";
 import { isSomeElementSelected } from "../scene";
 import { getShortcutKey } from "../shortcut";
 
-import { solidActionPanel } from "./SolidActionPanel";
 import { SolidToolButton } from "./SolidToolButton.solid";
+
+import type { SolidActionPanelProps } from "../actions/types";
 
 import type { TranslationKeys } from "../i18n";
 import type { AppClassProperties, UIAppState } from "../types";
@@ -21,7 +22,7 @@ export function alignDistributePanel(
   isEnabled: (appState: UIAppState, app: AppClassProperties) => boolean,
   shortcut?: string,
 ) {
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const getLabels = () => {
       const label = t(labelKey);
       return {
@@ -45,5 +46,5 @@ export function alignDistributePanel(
         onClick={() => props.updateData(null)}
       />
     );
-  });
+  };
 }

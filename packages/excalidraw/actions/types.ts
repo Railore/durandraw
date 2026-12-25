@@ -13,6 +13,7 @@ import type {
   UIAppState,
 } from "../types";
 import type React from "react";
+import type { Component as SolidComponent } from "solid-js";
 
 export type ActionSource =
   "ui" | "keyboard" | "contextMenu" | "api" | "commandPalette";
@@ -157,6 +158,8 @@ export type PanelComponentProps = {
   app: AppClassProperties;
 };
 
+export type SolidActionPanelProps = PanelComponentProps & { mobile: boolean };
+
 export interface Action<TData = any> {
   name: ActionName;
   label:
@@ -174,6 +177,7 @@ export interface Action<TData = any> {
         elements: readonly ExcalidrawElement[],
       ) => React.ReactNode);
   PanelComponent?: React.FC<PanelComponentProps>;
+  PanelView?: SolidComponent<SolidActionPanelProps>;
   perform: ActionFn<TData>;
   keyPriority?: number;
   keyTest?: (

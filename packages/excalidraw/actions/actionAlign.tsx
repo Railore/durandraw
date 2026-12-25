@@ -88,7 +88,7 @@ export const actionAlignTop = register({
   },
   keyTest: (event) =>
     event[KEYS.CTRL_OR_CMD] && event.shiftKey && event.key === KEYS.ARROW_UP,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "alignTop",
     "labels.alignTop",
     alignActionsPredicate,
@@ -115,7 +115,7 @@ export const actionAlignBottom = register({
   },
   keyTest: (event) =>
     event[KEYS.CTRL_OR_CMD] && event.shiftKey && event.key === KEYS.ARROW_DOWN,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "alignBottom",
     "labels.alignBottom",
     alignActionsPredicate,
@@ -142,7 +142,7 @@ export const actionAlignLeft = register({
   },
   keyTest: (event) =>
     event[KEYS.CTRL_OR_CMD] && event.shiftKey && event.key === KEYS.ARROW_LEFT,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "alignLeft",
     "labels.alignLeft",
     alignActionsPredicate,
@@ -169,7 +169,7 @@ export const actionAlignRight = register({
   },
   keyTest: (event) =>
     event[KEYS.CTRL_OR_CMD] && event.shiftKey && event.key === KEYS.ARROW_RIGHT,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "alignRight",
     "labels.alignRight",
     alignActionsPredicate,
@@ -194,7 +194,7 @@ export const actionAlignVerticallyCentered = register({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "centerVertically",
     "labels.centerVertically",
     alignActionsPredicate,
@@ -218,7 +218,7 @@ export const actionAlignHorizontallyCentered = register({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "centerHorizontally",
     "labels.centerHorizontally",
     alignActionsPredicate,

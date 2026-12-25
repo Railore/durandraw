@@ -37,5 +37,5 @@ export const actionLink = register({
     const selectedElements = getSelectedElements(elements, appState);
     return selectedElements.length === 1;
   },
-  PanelComponent: linkPanel,
+  PanelView: linkPanel,
 });

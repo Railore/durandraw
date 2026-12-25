@@ -37,7 +37,7 @@ export const actionSendBackward = register({
     event[KEYS.CTRL_OR_CMD] &&
     !event.shiftKey &&
     event.code === CODES.BRACKET_LEFT,
-  PanelComponent: layerPanel("sendBackward"),
+  PanelView: layerPanel("sendBackward"),
 });
 
 export const actionBringForward = register({
@@ -58,7 +58,7 @@ export const actionBringForward = register({
     event[KEYS.CTRL_OR_CMD] &&
     !event.shiftKey &&
     event.code === CODES.BRACKET_RIGHT,
-  PanelComponent: layerPanel("bringForward"),
+  PanelView: layerPanel("bringForward"),
 });
 
 export const actionSendToBack = register({
@@ -82,7 +82,7 @@ export const actionSendToBack = register({
       : event[KEYS.CTRL_OR_CMD] &&
         event.shiftKey &&
         event.code === CODES.BRACKET_LEFT,
-  PanelComponent: layerPanel("sendToBack"),
+  PanelView: layerPanel("sendToBack"),
 });
 
 export const actionBringToFront = register({
@@ -107,5 +107,5 @@ export const actionBringToFront = register({
       : event[KEYS.CTRL_OR_CMD] &&
         event.shiftKey &&
         event.code === CODES.BRACKET_RIGHT,
-  PanelComponent: layerPanel("bringToFront"),
+  PanelView: layerPanel("bringToFront"),
 });

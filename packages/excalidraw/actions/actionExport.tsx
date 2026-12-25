@@ -40,7 +40,7 @@ export const actionChangeProjectName = register<AppState["name"]>({
       captureUpdate: CaptureUpdateAction.EVENTUALLY,
     };
   },
-  PanelComponent: projectNamePanel,
+  PanelView: projectNamePanel,
 });
 
 export const actionChangeExportFileType = register<AppState["exportFileType"]>({

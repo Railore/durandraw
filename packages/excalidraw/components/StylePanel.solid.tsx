@@ -5,13 +5,15 @@ import { createMemo, Show } from "solid-js";
 import { getShortcutKey } from "../shortcut";
 
 import { createTranslation } from "./createTranslation";
-import { solidActionPanel } from "./SolidActionPanel";
 import { SolidToolButton } from "./SolidToolButton.solid";
 import { styleIcons } from "./styleIcons.solid";
 
 import "./Range.scss";
 
-import type { PanelComponentProps } from "../actions/types";
+import type {
+  PanelComponentProps,
+  SolidActionPanelProps,
+} from "../actions/types";
 import type { TranslationKeys } from "../i18n";
 import type { Component } from "solid-js";
 
@@ -31,7 +33,7 @@ type StyleConfig<T extends string | number> = {
   onChange?: (props: PanelComponentProps, value: T) => void;
 };
 
-function styleView<T extends string | number>(config: StyleConfig<T>) {
+export function stylePanel<T extends string | number>(config: StyleConfig<T>) {
   return (props: PanelComponentProps) => {
     const translate = createTranslation();
     const selected = createMemo(() => config.value(props));
@@ -73,12 +75,8 @@ function styleView<T extends string | number>(config: StyleConfig<T>) {
   };
 }
 
-export function stylePanel<T extends string | number>(config: StyleConfig<T>) {
-  return solidActionPanel(styleView(config));
-}
-
 export function pressurePanel(value: (props: PanelComponentProps) => string) {
-  const Options = styleView({
+  const Options = stylePanel({
     legend: "labels.pressure",
     group: "strokeOptions.variability",
     options: [
@@ -95,7 +93,7 @@ export function pressurePanel(value: (props: PanelComponentProps) => string) {
     ],
     value,
   });
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const translate = createTranslation();
     const variable = () => value(props) === "variable";
     return (
@@ -115,7 +113,7 @@ export function pressurePanel(value: (props: PanelComponentProps) => string) {
         </SolidToolButton>
       </Show>
     );
-  });
+  };
 }
 
 export function fillPanel(
@@ -125,7 +123,7 @@ export function fillPanel(
     allHachure: boolean;
   },
 ) {
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const translate = createTranslation();
     const state = createMemo(() => read(props));
     const zigzag = () => state().allElementsZigZag;
@@ -171,13 +169,13 @@ export function fillPanel(
         </div>
       </fieldset>
     );
-  });
+  };
 }
 
 export function opacityPanel(
   value: (props: PanelComponentProps) => number | null,
 ) {
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const translate = createTranslation();
     const opacity = createMemo(() => value(props));
     const slider = () => opacity() ?? props.appState.currentItemOpacity;
@@ -209,5 +207,5 @@ export function opacityPanel(
         </div>
       </label>
     );
-  });
+  };
 }

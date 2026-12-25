@@ -73,7 +73,7 @@ export const createUndoAction: ActionCreator = (history) => ({
     ),
   keyTest: (event) =>
     event[KEYS.CTRL_OR_CMD] && matchKey(event, KEYS.Z) && !event.shiftKey,
-  PanelComponent: historyPanel(history, "undo"),
+  PanelView: historyPanel(history, "undo"),
 });
 
 export const createRedoAction: ActionCreator = (history) => ({
@@ -93,5 +93,5 @@ export const createRedoAction: ActionCreator = (history) => ({
   keyTest: (event) =>
     (event[KEYS.CTRL_OR_CMD] && event.shiftKey && matchKey(event, KEYS.Z)) ||
     (event[KEYS.CTRL_OR_CMD] && !event.shiftKey && matchKey(event, KEYS.Y)),
-  PanelComponent: historyPanel(history, "redo"),
+  PanelView: historyPanel(history, "redo"),
 });

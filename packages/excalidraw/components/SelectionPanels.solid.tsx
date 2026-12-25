@@ -14,15 +14,17 @@ import { getShortcutKey } from "../shortcut";
 
 import { createTranslation } from "./createTranslation";
 import { getContextMenuLabel } from "./hyperlink/Hyperlink";
-import { solidActionPanel } from "./SolidActionPanel";
 import { SolidToolButton } from "./SolidToolButton.solid";
 import { hideTooltip } from "./Tooltip";
 import { SolidTooltip } from "./Tooltip.solid";
 
-import type { PanelComponentProps } from "../actions/types";
+import type {
+  PanelComponentProps,
+  SolidActionPanelProps,
+} from "../actions/types";
 
 export function selectionPanel(icon: "duplicate" | "delete") {
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const translate = createTranslation();
     const label = () =>
       translate()(
@@ -51,10 +53,10 @@ export function selectionPanel(icon: "duplicate" | "delete") {
         onClick={() => props.updateData(null)}
       />
     );
-  });
+  };
 }
 
-export const cropPanel = solidActionPanel((props) => {
+export const cropPanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const label = () => translate()("helpDialog.cropStart");
   return (
@@ -65,9 +67,9 @@ export const cropPanel = solidActionPanel((props) => {
       onClick={() => props.updateData(null)}
     />
   );
-});
+};
 
-export const finalizePanel = solidActionPanel((props) => {
+export const finalizePanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const label = () => translate()("buttons.done");
   return (
@@ -81,9 +83,9 @@ export const finalizePanel = solidActionPanel((props) => {
       onClick={(event) => props.updateData(event)}
     />
   );
-});
+};
 
-export const linkPanel = solidActionPanel((props) => {
+export const linkPanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const selected = createMemo(() =>
     getSelectedElements(props.elements, props.appState),
@@ -102,9 +104,9 @@ export const linkPanel = solidActionPanel((props) => {
       onClick={() => props.updateData(null)}
     />
   );
-});
+};
 
-export const lineEditorPanel = solidActionPanel((props) => {
+export const lineEditorPanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const selected = () =>
     props.app.scene.getSelectedElements({
@@ -126,7 +128,7 @@ export const lineEditorPanel = solidActionPanel((props) => {
       />
     </Show>
   );
-});
+};
 
 export function PolygonButton(props: PanelComponentProps) {
   const translate = createTranslation();
@@ -160,7 +162,7 @@ export function PolygonButton(props: PanelComponentProps) {
   );
 }
 
-export const minimapPanel = solidActionPanel((props) => {
+export const minimapPanel = (props: SolidActionPanelProps) => {
   const translate = createTranslation();
   const label = () => translate()("labels.minimap");
   return (
@@ -180,4 +182,4 @@ export const minimapPanel = solidActionPanel((props) => {
       />
     </SolidTooltip>
   );
-});
+};

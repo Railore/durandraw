@@ -595,7 +595,7 @@ export const actionChangeFillStyle = register<ExcalidrawElement["fillStyle"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: fillPanel(({ elements, appState, app }) => {
+  PanelView: fillPanel(({ elements, appState, app }) => {
     const selectedElements = getSelectedElements(elements, appState);
     const selectedFillStyleElements = selectedElements.filter((element) =>
       hasFillStyle(element.type),
@@ -654,7 +654,7 @@ export const actionChangeStrokeWidth = register<StrokeWidthKey>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.strokeWidth",
     group: "stroke-width",
     options: [
@@ -706,7 +706,7 @@ export const actionChangeSloppiness = register<ExcalidrawElement["roughness"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.sloppiness",
     group: "sloppiness",
     options: [
@@ -761,7 +761,7 @@ export const actionChangeFreedrawMode = register<StrokeVariability>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: pressurePanel(
+  PanelView: pressurePanel(
     ({ elements, appState, app }) =>
       getFormValue(
         elements,
@@ -792,7 +792,7 @@ export const actionChangeStrokeStyle = register<
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.strokeStyle",
     group: "strokeStyle",
     options: [
@@ -844,7 +844,7 @@ export const actionChangeOpacity = register<ExcalidrawElement["opacity"]>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: opacityPanel(({ elements, app, appState }) =>
+  PanelView: opacityPanel(({ elements, app, appState }) =>
     getFormValue(
       elements,
       app,
@@ -872,7 +872,7 @@ export const actionChangeFontSize = register<ExcalidrawTextElement["fontSize"]>(
         value,
       );
     },
-    PanelComponent: stylePanel({
+    PanelView: stylePanel({
       legend: "labels.fontSize",
       group: "font-size",
       options: [
@@ -1765,7 +1765,7 @@ export const actionChangeTextAlign = register<TextAlign>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.textAlign",
     group: "text-align",
     options: [
@@ -1855,7 +1855,7 @@ export const actionChangeVerticalAlign = register<VerticalAlign>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     group: "vertical-align",
     options: [
       {
@@ -1942,7 +1942,7 @@ export const actionChangeRoundness = register<"sharp" | "round">({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.edges",
     group: "edges",
     extra: PolygonButton,
@@ -2397,7 +2397,7 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: stylePanel({
+  PanelView: stylePanel({
     legend: "labels.arrowtypes",
     group: "arrowtypes",
     options: [

@@ -1,6 +1,23 @@
-import { useExcalidrawActionManager } from "./App.context";
+import { useExcalidrawActionManager, useStylesPanelMode } from "./App.context";
+import { getPanelAction } from "./actionPanelProps";
+import { mountSolidView } from "./mountSolidView";
+import { ActionPanelView } from "./ActionPanel.solid";
 
 import type { ActionName, PanelComponentProps } from "../actions/types";
+
+const SolidActionPanel = mountSolidView(ActionPanelView);
+
+export function useActionPanelContext() {
+  const manager = useExcalidrawActionManager();
+  const mobile = useStylesPanelMode() === "mobile";
+  return {
+    elements: manager.getElementsIncludingDeleted(),
+    appState: manager.getAppState(),
+    appProps: manager.app.props,
+    app: manager.app,
+    mobile,
+  };
+}
 
 export const ActionPanel = ({
   name,
@@ -9,26 +26,22 @@ export const ActionPanel = ({
   name: ActionName;
   data?: PanelComponentProps["data"];
 }) => {
-  const manager = useExcalidrawActionManager();
-  const action = manager.actions[name];
-  const Panel = action?.PanelComponent;
-  const { canvasActions } = manager.app.props.UIOptions;
-  if (
-    !Panel ||
-    (name in canvasActions &&
-      !canvasActions[name as keyof typeof canvasActions])
-  ) {
+  const context = useActionPanelContext();
+  const manager = context.app.actionManager;
+  const action = getPanelAction(manager, name);
+  if (!action) {
     return null;
   }
 
-  return (
+  if (action.PanelView) {
+    return <SolidActionPanel name={name} context={{ ...context, data }} />;
+  }
+  const Panel = action.PanelComponent;
+  return Panel ? (
     <Panel
-      elements={manager.getElementsIncludingDeleted()}
-      appState={manager.getAppState()}
-      updateData={(value) => manager.updatePanel(action, value)}
-      appProps={manager.app.props}
-      app={manager.app}
+      {...context}
       data={data}
+      updateData={(value) => manager.updatePanel(action, value)}
     />
-  );
+  ) : null;
 };

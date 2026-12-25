@@ -12,9 +12,10 @@ import { MAX_ZOOM, MIN_ZOOM } from "@excalidraw/common";
 import { subscribeToLanguage, t } from "../i18n";
 import { getShortcutKey } from "../shortcut";
 
-import { solidActionPanel } from "./SolidActionPanel";
 import { SolidToolButton } from "./SolidToolButton.solid";
 import { SolidTooltip } from "./Tooltip.solid";
+
+import type { SolidActionPanelProps } from "../actions/types";
 
 import type { AppClassProperties } from "../types";
 
@@ -52,7 +53,7 @@ export function zoomPanel(name: keyof typeof controls) {
   const control = controls[name];
   const shortcut = control.shortcut && getShortcutKey(control.shortcut);
   const label = () => t(`buttons.${name}`);
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const zoom = createZoom(props.app);
     const [title, setTitle] = createSignal(label());
     onCleanup(subscribeToLanguage(() => setTitle(label())));
@@ -79,5 +80,5 @@ export function zoomPanel(name: keyof typeof controls) {
         </SolidToolButton>
       </SolidTooltip>
     );
-  });
+  };
 }

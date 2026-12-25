@@ -48,5 +48,5 @@ export const actionGoToCollaborator = register<Collaborator>({
       captureUpdate: CaptureUpdateAction.EVENTUALLY,
     };
   },
-  PanelComponent: collaboratorPanel,
+  PanelView: collaboratorPanel,
 });

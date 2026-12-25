@@ -81,7 +81,7 @@ export const distributeHorizontally = register({
   },
   keyTest: (event) =>
     !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.H,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "distributeHorizontally",
     "labels.distributeHorizontally",
     enableActionGroup,
@@ -107,7 +107,7 @@ export const distributeVertically = register({
   },
   keyTest: (event) =>
     !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.V,
-  PanelComponent: alignDistributePanel(
+  PanelView: alignDistributePanel(
     "distributeVertically",
     "labels.distributeVertically",
     enableActionGroup,

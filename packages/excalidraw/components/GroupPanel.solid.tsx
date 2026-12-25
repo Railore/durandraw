@@ -8,8 +8,9 @@ import { getShortcutKey } from "../shortcut";
 
 import { createTranslation } from "./createTranslation";
 import { groupHandles, groupPaths } from "./groupIconData";
-import { solidActionPanel } from "./SolidActionPanel";
 import { SolidToolButton } from "./SolidToolButton.solid";
+
+import type { SolidActionPanelProps } from "../actions/types";
 
 import type { AppClassProperties, UIAppState } from "../types";
 
@@ -20,7 +21,7 @@ export function groupPanel(
   const shortcut = getShortcutKey(
     name === "group" ? "CtrlOrCmd+G" : "CtrlOrCmd+Shift+G",
   );
-  return solidActionPanel((props) => {
+  return (props: SolidActionPanelProps) => {
     const translate = createTranslation();
     const label = () => translate()(`labels.${name}`);
     return (
@@ -56,5 +57,5 @@ export function groupPanel(
         </div>
       </SolidToolButton>
     );
-  });
+  };
 }

@@ -269,10 +269,14 @@ try {
     violet,
   );
 
+  // The drag controller suppresses clicks for 100 ms after a drop.
+  await page.waitForTimeout(110);
   await page.keyboard.press("Escape");
   await page.keyboard.press("t");
   await page.getByTestId("font-family-show-fonts").click();
+  await page.waitForFunction(() => window.h.state.openPopup === "fontFamily");
   const font = page.locator('.dropdown-menu.fonts button[title="Nunito"]');
+  await font.waitFor();
   const family = await font.getAttribute("value");
   assert.ok(family);
   await font.click();

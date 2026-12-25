@@ -85,6 +85,17 @@ Undo and redo subscribe directly to the active editor's history emitter in Solid
 
 The zoom buttons subscribe to viewport changes in Solid. In the full desktop layout, Radix still manages menu focus and keyboard navigation. Solid updates the trigger's percentage and accessible name directly, while the React menu observes only whether zoom has reached a limit.
 
+### Measurements during the transition
+
+Each comparison alternated six runs per build against `39c04d3` on the same host. Compare each candidate with its own reference samples.
+
+| Candidate | Mean frame work, reference → candidate | p95 frame work, reference → candidate | Median long frames |
+| --- | --- | --- | --- |
+| `7eef98b` (workspace and canvas controllers) | 7.7 → 8.0 ms | 16.3 → 17.2 ms | 0 → 0 |
+| `6604ca6` (history and zoom controls) | 7.6 → 7.6 ms | 16.7 → 15.7 ms | 0 → 0 |
+
+The first comparison flagged a 5.5% p95 regression. The second comparison did not show a statistically significant difference in p95 (p = 0.132). These measurements do not isolate the effect of any single change. The first mixed build also transferred about 20 KiB more JavaScript at startup. Repeat the full comparison when the remaining React UI is removed.
+
 ## Migration boundaries
 
 Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.

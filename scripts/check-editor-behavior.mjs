@@ -96,10 +96,44 @@ try {
   const text = (await elements()).find((element) => element.type === "text");
   assert.ok(text);
   assert.equal(text.text, "Regression text");
+
+  // Verify the panel actions on a mixed selection, including layer order.
+  await page.keyboard.press("Escape");
+  await drawRectangle({ x: 810, y: 460 }, { x: 920, y: 550 });
+  await count(3);
+  const top = (await elements()).at(-1);
+  assert.equal(top.type, "rectangle");
+  await page.getByTitle(/^Send to back/).click();
+  await page.waitForFunction((id) => window.h.elements[0].id === id, top.id);
+  await page.getByTitle(/^Bring to front/).click();
+  await page.waitForFunction(
+    (id) => window.h.elements.at(-1).id === id,
+    top.id,
+  );
+  await page.keyboard.press("Control+a");
+  await page.getByRole("button", { name: "Align left", exact: true }).click();
+  await page.waitForFunction(() => {
+    const shapes = window.h.elements.filter((el) => !el.isDeleted);
+    return shapes.every((el) => el.x === shapes[0].x);
+  });
+  await page.keyboard.press("Control+z");
+  await page.waitForFunction((x) => window.h.elements.at(-1).x === x, top.x);
+  await page.keyboard.press("Control+a");
+  await page
+    .getByRole("button", { name: "Distribute horizontally", exact: true })
+    .click();
+  await page.waitForFunction(() => {
+    const [left, middle, right] = window.h.elements
+      .filter((el) => !el.isDeleted)
+      .sort((a, b) => a.x - b.x);
+    const firstGap = middle.x - left.x - left.width;
+    const secondGap = right.x - middle.x - middle.width;
+    return firstGap > 0 && Math.abs(firstGap - secondGap) < 0.01;
+  });
   assert.deepEqual(errors, []);
 
   process.stdout.write(
-    "Drawing, dragging, undo/redo, selection, deletion, and text editing passed\n",
+    "Drawing, history, text editing, layer order, alignment and distribution passed\n",
   );
 } finally {
   await browser.close();

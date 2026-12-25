@@ -1,5 +1,7 @@
 /** @jsxImportSource solid-js */
 
+import clsx from "clsx";
+
 import { actionIconPaths } from "./actionIconPaths";
 
 import type { JSX } from "solid-js";
@@ -13,14 +15,27 @@ export function SolidToolButton(props: {
   testId?: string;
   disabled?: boolean;
   shortcut?: string;
+  hidden?: boolean;
+  visible?: boolean;
+  title?: string;
   children?: JSX.Element;
   onClick: (event: MouseEvent) => void;
 }) {
   return (
     <button
       type="button"
-      class={`ToolIcon_type_button ToolIcon_size_${props.size || "medium"} ToolIcon_type_button--show ToolIcon ${props.class || ""}`}
+      class={clsx(
+        "ToolIcon_type_button",
+        `ToolIcon_size_${props.size || "medium"}`,
+        props.class,
+        props.visible !== false && !props.hidden
+          ? "ToolIcon_type_button--show"
+          : "ToolIcon_type_button--hide",
+        { ToolIcon: !props.hidden },
+      )}
       style={props.style}
+      hidden={props.hidden}
+      title={props.title}
       aria-label={props.label}
       aria-keyshortcuts={props.shortcut}
       data-testid={props.testId}

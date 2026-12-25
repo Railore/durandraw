@@ -13,6 +13,8 @@ import { THEME } from "@excalidraw/common";
 
 import type { Theme } from "@excalidraw/element/types";
 
+import { layerIconPaths } from "./layerIconPaths";
+
 import { actionIconPaths } from "./actionIconPaths";
 
 export const iconFillColor = (theme: Theme) => "var(--icon-fill-color)";
@@ -746,20 +748,17 @@ export const resetZoom = createIcon(
 
 const arrowBarToTopJSX = (
   <g strokeWidth={1.5}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M12 10l0 10" />
-    <path d="M12 10l4 4" />
-    <path d="M12 10l-4 4" />
-    <path d="M4 4l16 0" />
+    {layerIconPaths.outer.map((d) => (
+      <path key={d} d={d} />
+    ))}
   </g>
 );
 
 const arrownNarrowUpJSX = (
   <g strokeWidth={1.5}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M12 5l0 14" />
-    <path d="M16 9l-4 -4" />
-    <path d="M8 9l4 -4" />
+    {layerIconPaths.step.map((d) => (
+      <path key={d} d={d} />
+    ))}
   </g>
 );
 
@@ -787,138 +786,37 @@ export const SendToBackIcon = createIcon(arrowBarToTopJSX, {
 // first one the user sees. Horizontal align icons should not be flipped since
 // that would make them lie about their function.
 //
-export const AlignTopIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M3.333 3.333h13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M13.542 6.458h-.417c-.92 0-1.667.747-1.667 1.667v7.083c0 .92.746 1.667 1.667 1.667h.417c.92 0 1.666-.746 1.666-1.667V8.125c0-.92-.746-1.667-1.666-1.667ZM6.875 6.458h-.417c-.92 0-1.666.747-1.666 1.667v3.75c0 .92.746 1.667 1.666 1.667h.417c.92 0 1.667-.746 1.667-1.667v-3.75c0-.92-.747-1.667-1.667-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+const createAlignDistributeIcon = (d: string) =>
+  createIcon(<path d={d} strokeWidth="1.25" />, modifiedTablerIconProps);
+
+export const AlignTopIcon = createAlignDistributeIcon(actionIconPaths.alignTop);
+
+export const AlignBottomIcon = createAlignDistributeIcon(
+  actionIconPaths.alignBottom,
 );
 
-export const AlignBottomIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M3.333 16.667h13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M6.875 3.125h-.417c-.92 0-1.666.746-1.666 1.667v7.083c0 .92.746 1.667 1.666 1.667h.417c.92 0 1.667-.746 1.667-1.667V4.792c0-.92-.747-1.667-1.667-1.667ZM13.542 5.817h-.417c-.92 0-1.667.747-1.667 1.667v4.391c0 .92.746 1.667 1.667 1.667h.417c.92 0 1.666-.746 1.666-1.667V7.484c0-.92-.746-1.667-1.666-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+export const AlignLeftIcon = createAlignDistributeIcon(
+  actionIconPaths.alignLeft,
 );
 
-export const AlignLeftIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M3.333 3.333v13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M15.208 4.792H8.125c-.92 0-1.667.746-1.667 1.666v.417c0 .92.747 1.667 1.667 1.667h7.083c.92 0 1.667-.747 1.667-1.667v-.417c0-.92-.746-1.666-1.667-1.666ZM12.516 11.458H8.125c-.92 0-1.667.746-1.667 1.667v.417c0 .92.747 1.666 1.667 1.666h4.391c.92 0 1.667-.746 1.667-1.666v-.417c0-.92-.746-1.667-1.667-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+export const AlignRightIcon = createAlignDistributeIcon(
+  actionIconPaths.alignRight,
 );
 
-export const AlignRightIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M16.667 3.333v13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M11.875 4.792H4.792c-.92 0-1.667.746-1.667 1.666v.417c0 .92.746 1.667 1.667 1.667h7.083c.92 0 1.667-.747 1.667-1.667v-.417c0-.92-.746-1.666-1.667-1.666ZM11.683 11.458H7.292c-.92 0-1.667.746-1.667 1.667v.417c0 .92.746 1.666 1.667 1.666h4.39c.921 0 1.667-.746 1.667-1.666v-.417c0-.92-.746-1.667-1.666-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+export const DistributeHorizontallyIcon = createAlignDistributeIcon(
+  actionIconPaths.distributeHorizontally,
 );
 
-export const DistributeHorizontallyIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M16.667 3.333v13.334M3.333 3.333v13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M14.375 10.208v-.416c0-.92-.746-1.667-1.667-1.667H7.292c-.92 0-1.667.746-1.667 1.667v.416c0 .92.746 1.667 1.667 1.667h5.416c.92 0 1.667-.746 1.667-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+export const DistributeVerticallyIcon = createAlignDistributeIcon(
+  actionIconPaths.distributeVertically,
 );
 
-export const DistributeVerticallyIcon = createIcon(
-  <>
-    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
-      <path
-        d="M3.333 3.333h13.334M3.333 16.667h13.334"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M10.208 5.625h-.416c-.92 0-1.667.746-1.667 1.667v5.416c0 .92.746 1.667 1.667 1.667h.416c.92 0 1.667-.746 1.667-1.667V7.292c0-.92-.746-1.667-1.667-1.667Z" />
-    </g>
-    <defs>
-      <clipPath id="a">
-        <path fill="#fff" d="M0 0h20v20H0z" />
-      </clipPath>
-    </defs>
-  </>,
-  modifiedTablerIconProps,
+export const CenterVerticallyIcon = createAlignDistributeIcon(
+  actionIconPaths.centerVertically,
 );
 
-export const CenterVerticallyIcon = createIcon(
-  <g stroke="currentColor" strokeWidth="1.25">
-    <path d="M1.667 10h2.916" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8.333 10h3.334" strokeLinejoin="round" />
-    <path d="M15.417 10h2.916" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M6.875 4.792h-.417c-.92 0-1.666.746-1.666 1.666v7.084c0 .92.746 1.666 1.666 1.666h.417c.92 0 1.667-.746 1.667-1.666V6.458c0-.92-.747-1.666-1.667-1.666ZM13.542 6.458h-.417c-.92 0-1.667.747-1.667 1.667v3.75c0 .92.746 1.667 1.667 1.667h.417c.92 0 1.666-.746 1.666-1.667v-3.75c0-.92-.746-1.667-1.666-1.667Z" />
-  </g>,
-  modifiedTablerIconProps,
-);
-
-export const CenterHorizontallyIcon = createIcon(
-  <g stroke="currentColor" strokeWidth="1.25">
-    <path d="M10 18.333v-2.916" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M10 11.667V8.333" strokeLinejoin="round" />
-    <path d="M10 4.583V1.667" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M4.792 13.125v.417c0 .92.746 1.666 1.666 1.666h7.084c.92 0 1.666-.746 1.666-1.666v-.417c0-.92-.746-1.667-1.666-1.667H6.458c-.92 0-1.666.746-1.666 1.667ZM6.458 6.458v.417c0 .92.747 1.667 1.667 1.667h3.75c.92 0 1.667-.747 1.667-1.667v-.417c0-.92-.746-1.666-1.667-1.666h-3.75c-.92 0-1.667.746-1.667 1.666Z" />
-  </g>,
-  modifiedTablerIconProps,
+export const CenterHorizontallyIcon = createAlignDistributeIcon(
+  actionIconPaths.centerHorizontally,
 );
 
 export const usersIcon = createIcon(

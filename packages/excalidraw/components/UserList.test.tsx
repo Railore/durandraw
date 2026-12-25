@@ -14,6 +14,38 @@ import type { Collaborator, SocketId } from "../types";
 const socketId = (id: string) => id as SocketId;
 
 describe("UserList", () => {
+  it("updates avatar fallback, call status and follow target for the same socket", async () => {
+    const onUserFollow = vi.fn();
+    const { container } = await render(
+      <Excalidraw onUserFollow={onUserFollow} />,
+    );
+    const id = socketId("remote");
+    const update = (user: Collaborator) =>
+      act(() => {
+        window.h.app.updateScene({
+          collaborators: new Map([
+            [id, { ...user, socketId: id, isInCall: true }],
+          ]),
+        });
+      });
+    update({ username: "Ada", isMuted: true, avatarUrl: "/missing.png" });
+    const image = container.querySelector(".Avatar-img")!;
+    expect(image.getAttribute("referrerpolicy")).toBe("no-referrer");
+    fireEvent.error(image);
+    expect(container.querySelector(".Avatar")?.textContent).toBe("A");
+    expect(container.querySelector(".Avatar.is-muted")).not.toBeNull();
+    update({ username: "Grace", isSpeaking: true, avatarUrl: "/grace.png" });
+    expect(container.querySelector(".Avatar-img")?.getAttribute("src")).toBe(
+      "/grace.png",
+    );
+    expect(container.querySelector(".Avatar.is-muted")).toBeNull();
+    fireEvent.click(container.querySelector(".Avatar.is-speaking")!);
+    expect(onUserFollow).toHaveBeenCalledWith({
+      action: "FOLLOW",
+      userToFollow: { socketId: id, username: "Grace" },
+    });
+  });
+
   it("retains the local dropdown when the same account has multiple clients", async () => {
     const { container } = await render(
       <Excalidraw

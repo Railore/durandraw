@@ -1242,21 +1242,6 @@ export const alertTriangleIcon = createIcon(
   tablerIconProps,
 );
 
-export const eyeDropperIconSvgPaths = [
-  "M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4z",
-  "M11 7l6 6",
-] as const;
-
-export const eyeDropperIcon = createIcon(
-  <g strokeWidth={1.25}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-    {eyeDropperIconSvgPaths.map((path) => (
-      <path key={path} d={path} />
-    ))}
-  </g>,
-  tablerIconProps,
-);
-
 export const frameToolIcon = createIcon(
   <g strokeWidth={1.5}>
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>

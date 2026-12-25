@@ -207,10 +207,71 @@ try {
   );
   await page.keyboard.press("Enter");
   await startDialog.waitFor({ state: "hidden" });
+
+  await page.locator('[data-openpopup="elementStroke"]').click();
+  await page.getByTestId("color-blue").click();
+  const swatchStroke = await page.evaluate(
+    () => window.h.elements.at(-1).strokeColor,
+  );
+  assert.notEqual(swatchStroke, arrow.strokeColor);
+  const swatch = page.getByTestId("color-violet");
+  const strokePicks = page
+    .locator(".color-picker-container")
+    .filter({ has: page.locator('[data-openpopup="elementStroke"]') })
+    .locator(".top-picks-dnd");
+  const pick = (index) =>
+    strokePicks.locator(`[data-top-pick-index="${index}"]`);
+  const dragColor = async (from, to) => {
+    const source = await from.boundingBox();
+    const target = await to.boundingBox();
+    assert.ok(source && target);
+    await page.mouse.move(
+      source.x + source.width / 2,
+      source.y + source.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      target.x + target.width / 2,
+      target.y + target.height / 2,
+      { steps: 8 },
+    );
+    await page.locator(".top-picks-dnd.is-dnd-active").waitFor();
+    await page.mouse.up();
+  };
+  const violet = await swatch.evaluate((button) =>
+    button.style.getPropertyValue("--swatch-color"),
+  );
+  await dragColor(swatch, pick(0));
+  await page.waitForFunction(
+    (color) => window.h.state.colorTopPicks.elementStroke?.[0] === color,
+    violet,
+  );
+  const strokeBeforeInput = await page.evaluate(
+    () => window.h.elements.at(-1).strokeColor,
+  );
+  const colorInput = page.locator(".color-picker-input");
+  await colorInput.fill("notacolor");
+  assert.equal(await colorInput.getAttribute("aria-invalid"), "true");
+  assert.equal(
+    await page.evaluate(() => window.h.elements.at(-1).strokeColor),
+    strokeBeforeInput,
+  );
+  await colorInput.fill("12a34b");
+  await page.waitForFunction(
+    () => window.h.elements.at(-1).strokeColor === "#12a34b",
+  );
+  assert.equal(await colorInput.getAttribute("aria-invalid"), "false");
+  await page.locator('[data-openpopup="elementStroke"]').click();
+  await colorInput.waitFor({ state: "hidden" });
+  await dragColor(pick(0), pick(2));
+  await page.waitForFunction(
+    (color) => window.h.state.colorTopPicks.elementStroke?.[2] === color,
+    violet,
+  );
   assert.deepEqual(errors, []);
 
   process.stdout.write(
-    "Drawing, history, text editing, arrangement, styles and arrowhead shortcuts passed\n",
+    "Drawing, history, text editing, arrangement, styles, arrowheads and colors passed\n",
   );
 } finally {
   await browser.close();

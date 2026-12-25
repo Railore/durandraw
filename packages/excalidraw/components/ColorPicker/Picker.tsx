@@ -16,10 +16,8 @@ import { useAtom } from "../../editor-jotai";
 import { t } from "../../i18n";
 import { TopPicksTip } from "../TopPicksDnD/TopPicksTip";
 
-import { CustomColorList } from "./CustomColorList";
-import PickerColorList from "./PickerColorList";
+import { CustomColorList, PickerColorList, ShadeList } from "./ColorSwatches";
 import PickerHeading from "./PickerHeading";
-import { ShadeList } from "./ShadeList";
 import {
   activeColorPickerSectionAtom,
   getColorNameAndShadeFromColor,
@@ -73,8 +71,8 @@ export const Picker = React.forwardRef(
       ? type === "elementStroke"
         ? t("labels.stroke")
         : type === "elementBackground"
-        ? t("labels.background")
-        : null
+          ? t("labels.background")
+          : null
       : null;
 
     const [customColors] = React.useState(() => {
@@ -103,10 +101,10 @@ export const Picker = React.forwardRef(
           isCustomButNotInList
             ? null
             : isCustom
-            ? "custom"
-            : colorObj?.shade != null
-            ? "shades"
-            : "baseColors",
+              ? "custom"
+              : colorObj?.shade != null
+                ? "shades"
+                : "baseColors",
         );
       }
     }, [

@@ -158,7 +158,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter invalid hex code with length 1
-    fireEvent.change(colorInput, { target: { value: "1" } });
+    fireEvent.input(colorInput, { target: { value: "1" } });
 
     // Check error message appears
     await waitFor(() => {
@@ -176,7 +176,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter invalid hex code with length 9
-    fireEvent.change(colorInput, { target: { value: "123456789" } });
+    fireEvent.input(colorInput, { target: { value: "123456789" } });
 
     // Check error message appears
     await waitFor(() => {
@@ -194,7 +194,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter invalid input that isn't hex-shaped
-    fireEvent.change(colorInput, { target: { value: "zzzzzz" } });
+    fireEvent.input(colorInput, { target: { value: "zzzzzz" } });
 
     // Check error message appears
     await waitFor(() => {
@@ -209,7 +209,7 @@ describe("ColorInput error handling", () => {
   it("does not show an error for a complete named color", async () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
-    fireEvent.change(colorInput, { target: { value: "transparent" } });
+    fireEvent.input(colorInput, { target: { value: "transparent" } });
 
     await waitFor(() => {
       expect(colorInput.value).toBe("transparent");
@@ -223,7 +223,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter invalid hex code to trigger error
-    fireEvent.change(colorInput, { target: { value: "notacolor" } });
+    fireEvent.input(colorInput, { target: { value: "notacolor" } });
 
     // Check error message appears
     await waitFor(() => {
@@ -248,13 +248,13 @@ describe("ColorInput error handling", () => {
   it("keeps the typed value when editing a valid color", async () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
-    fireEvent.change(colorInput, { target: { value: "ff0000" } });
+    fireEvent.input(colorInput, { target: { value: "ff0000" } });
     await waitFor(() => {
       expect(colorInput.value).toBe("ff0000");
     });
 
     // deleting a char makes it invalid, but must not be reverted
-    fireEvent.change(colorInput, { target: { value: "ff000" } });
+    fireEvent.input(colorInput, { target: { value: "ff000" } });
     await waitFor(() => {
       expect(colorInput.value).toBe("ff000");
       expect(
@@ -264,7 +264,7 @@ describe("ColorInput error handling", () => {
 
     // retyping it resolves to the color we're already at, so the `color` prop
     // doesn't change — the input must still show what was typed
-    fireEvent.change(colorInput, { target: { value: "ff0000" } });
+    fireEvent.input(colorInput, { target: { value: "ff0000" } });
     await waitFor(() => {
       expect(colorInput.value).toBe("ff0000");
       expect(
@@ -276,13 +276,13 @@ describe("ColorInput error handling", () => {
   it("can delete a valid color down to an empty input", async () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
-    fireEvent.change(colorInput, { target: { value: "1e9df0" } });
+    fireEvent.input(colorInput, { target: { value: "1e9df0" } });
     await waitFor(() => {
       expect(colorInput.value).toBe("1e9df0");
     });
 
     for (const value of ["1e9df", "1e9d", "1e9", "1e", "1", ""]) {
-      fireEvent.change(colorInput, { target: { value } });
+      fireEvent.input(colorInput, { target: { value } });
       await waitFor(() => {
         expect(colorInput.value).toBe(value);
       });
@@ -295,7 +295,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter invalid hex code to trigger error
-    fireEvent.change(colorInput, { target: { value: "notacolor" } });
+    fireEvent.input(colorInput, { target: { value: "notacolor" } });
 
     // Check aria-invalid attribute is set to true
     await waitFor(() => {
@@ -307,7 +307,7 @@ describe("ColorInput error handling", () => {
     const colorInput = await openCanvasBackgroundColorPicker();
 
     // Enter valid hex code
-    fireEvent.change(colorInput, { target: { value: "ff0000" } });
+    fireEvent.input(colorInput, { target: { value: "ff0000" } });
 
     // Check aria-invalid attribute is set to false
     await waitFor(() => {

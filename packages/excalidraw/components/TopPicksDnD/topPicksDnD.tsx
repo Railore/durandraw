@@ -95,10 +95,15 @@ type DragSession<T> = {
   isOverDropZone: boolean;
 };
 
+type PickDragEvent = Pick<
+  PointerEvent,
+  "button" | "currentTarget" | "pointerId" | "clientX" | "clientY"
+>;
+
 export type TopPicksDnD<T> = {
   dragState: TopPicksDragState<T>;
-  startSourceDrag: (event: React.PointerEvent, value: T | null) => void;
-  startPickDrag: (event: React.PointerEvent, index: number, value: T) => void;
+  startSourceDrag: (event: PickDragEvent, value: T | null) => void;
+  startPickDrag: (event: PickDragEvent, index: number, value: T) => void;
   setStripEl: (el: HTMLDivElement | null) => void;
   /**
    * An extra drop target beside the strip. May mount only once a drag is in
@@ -630,7 +635,7 @@ export const useTopPicksDnD = <T,>({
     };
 
     const begin = (
-      event: React.PointerEvent,
+      event: PickDragEvent,
       value: T | null,
       origin: DragOrigin,
     ) => {

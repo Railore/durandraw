@@ -1,27 +1,25 @@
 import clsx from "clsx";
 
 import {
-  applyDarkModeFilter,
-  COLOR_OUTLINE_CONTRAST_THRESHOLD,
   DEFAULT_CANVAS_BACKGROUND_PICKS,
   DEFAULT_ELEMENT_BACKGROUND_PICKS,
   DEFAULT_ELEMENT_STROKE_PICKS,
-  isColorDark,
-  THEME,
 } from "@excalidraw/common";
 
 import type { Theme } from "@excalidraw/element/types";
 
 import { t } from "../../i18n";
 import { TopPicksContextMenu } from "../TopPicksDnD/TopPicksContextMenu";
-import {
-  getTopPickReorderOffset,
-  TopPicksDnDOutline,
-} from "../TopPicksDnD/topPicksDnD";
+import { TopPicksDnDOutline } from "../TopPicksDnD/topPicksDnD";
+import { mountSolidView } from "../mountSolidView";
+
+import { TopPickButtons } from "./TopPicks.solid";
 
 import { useColorPickerDnD } from "./colorTopPicksDnD";
 
 import type { ColorPickerType } from "./colorPickerUtils";
+
+const SolidTopPickButtons = mountSolidView(TopPickButtons);
 
 interface TopPicksProps {
   theme: Theme;
@@ -84,48 +82,13 @@ export const TopPicks = ({
         ref={dnd?.setStripEl}
       >
         {dragState && <TopPicksDnDOutline />}
-        {colors.map((color: string, index: number) => {
-          const reorderOffset = getTopPickReorderOffset(dragState, index);
-          const displayColor = applyDarkModeFilter(color, theme === THEME.DARK);
-          return (
-            <button
-              className={clsx("color-picker__button top-picks-dnd__pick", {
-                active: color === activeColor,
-                "is-transparent": color === "transparent" || !color,
-                "has-outline": !isColorDark(
-                  color,
-                  COLOR_OUTLINE_CONTRAST_THRESHOLD,
-                ),
-                "is-dnd-source":
-                  dragState?.origin.kind === "pick" &&
-                  dragState.origin.index === index,
-                "is-dnd-target":
-                  dragState?.origin.kind === "source" &&
-                  dragState.overIndex === index,
-                "is-dnd-duplicate": dragState?.duplicateIndex === index,
-              })}
-              style={{
-                "--swatch-color": displayColor,
-                transform: reorderOffset
-                  ? `translateX(${reorderOffset}px)`
-                  : undefined,
-              }}
-              key={color}
-              type="button"
-              title={color}
-              onClick={() => onChange(color)}
-              onPointerDown={
-                dnd
-                  ? (event) => dnd.startPickDrag(event, index, color)
-                  : undefined
-              }
-              data-testid={`color-top-pick-${color}`}
-              data-top-pick-index={index}
-            >
-              <div className="color-picker__button-outline" />
-            </button>
-          );
-        })}
+        <SolidTopPickButtons
+          theme={theme}
+          colors={colors}
+          activeColor={activeColor}
+          dnd={dnd}
+          onChange={onChange}
+        />
       </div>
     </TopPicksContextMenu>
   );

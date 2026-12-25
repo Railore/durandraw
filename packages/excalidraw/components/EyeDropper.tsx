@@ -25,7 +25,7 @@ import {
   useExcalidrawContainer,
   useExcalidrawElements,
 } from "./App.context";
-import { eyeDropperIconSvgPaths } from "./icons";
+import { eyeDropperIconSvgPaths } from "./actionIconPaths";
 import { positionElementBesideCursor } from "./positionElementBesideCursor";
 
 import "./EyeDropper.scss";

@@ -91,6 +91,8 @@ Solid renders the style controls for stroke width, stroke style, roughness, pres
 
 Solid renders each collaborator's avatar, name, call status and follow indicator. The React list still measures available space and manages the searchable Radix popover. The follow command remains responsible for emitting follow and unfollow requests.
 
+Solid renders the color swatches, pinned colors and custom color input. Palette navigation, the eyedropper and Radix popup and context-menu management still use the existing React integration. Custom color edits, swatch selection and pinning are covered in Chromium.
+
 ### Measurements during the transition
 
 Each comparison alternated six runs per build against `39c04d3` on the same host. Compare each candidate with its own reference samples.

@@ -1,20 +1,18 @@
-import clsx from "clsx";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
-import { KEYS, normalizeInputColor } from "@excalidraw/common";
-
-import { getShortcutKey } from "../..//shortcut";
 import { useAtom } from "../../editor-jotai";
-import { t } from "../../i18n";
 import { useEditorInterface } from "../App.context";
 import { activeEyeDropperAtom } from "../EyeDropper";
-import { eyeDropperIcon } from "../icons";
+import { mountSolidView } from "../mountSolidView";
 
+import { ColorInputView } from "./ColorInput.solid";
 import { activeColorPickerSectionAtom } from "./colorPickerUtils";
 
 import type { ColorPickerType } from "./colorPickerUtils";
 
-export const ColorInput = ({
+const SolidColorInput = mountSolidView(ColorInputView);
+
+export function ColorInput({
   color,
   onChange,
   label,
@@ -26,130 +24,31 @@ export const ColorInput = ({
   label: string;
   colorPickerType: ColorPickerType;
   placeholder?: string;
-}) => {
-  const editorInterface = useEditorInterface();
-  const [innerValue, setInnerValue] = useState(color);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [activeSection, setActiveColorPickerSection] = useAtom(
+}) {
+  const { formFactor } = useEditorInterface();
+  const [activeSection, setActiveSection] = useAtom(
     activeColorPickerSectionAtom,
   );
-
-  useEffect(() => {
-    setInnerValue(color);
-  }, [color]);
-
-  const changeColor = useCallback(
-    (inputValue: string) => {
-      const value = inputValue.toLowerCase().trim();
-      const color = normalizeInputColor(value);
-
-      if (color) {
-        onChange(color);
-        setErrorMessage(null);
-      } else if (value.length === 0) {
-        setErrorMessage(null);
-      } else if (/^#?[0-9a-f]+$/.test(value)) {
-        setErrorMessage(t("colorPicker.invalidHexLength"));
-      } else {
-        setErrorMessage(t("colorPicker.invalidColor"));
-      }
-      setInnerValue(value);
-    },
-    [onChange],
-  );
-
-  const inputRef = useRef<HTMLInputElement>(null);
-  const eyeDropperTriggerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [activeSection]);
-
-  const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
-
-  useEffect(() => {
-    return () => {
-      setEyeDropperState(null);
-    };
-  }, [setEyeDropperState]);
+  const [eyeDropper, setEyeDropper] = useAtom(activeEyeDropperAtom);
+  useEffect(() => () => setEyeDropper(null), [setEyeDropper]);
 
   return (
-    <div className="color-picker__input-label-container">
-      <div
-        className={clsx("color-picker__input-label", {
-          "has-error": errorMessage,
-        })}
-      >
-        <div className="color-picker__input-hash">#</div>
-        <input
-          ref={activeSection === "hex" ? inputRef : undefined}
-          style={{ border: 0, padding: 0 }}
-          spellCheck={false}
-          className="color-picker-input"
-          aria-label={label}
-          aria-invalid={!!errorMessage}
-          onChange={(event) => {
-            changeColor(event.target.value);
-          }}
-          value={(innerValue || "").replace(/^#/, "")}
-          onBlur={() => {
-            setInnerValue(color);
-            setErrorMessage(null);
-          }}
-          tabIndex={-1}
-          onFocus={() => setActiveColorPickerSection("hex")}
-          onKeyDown={(event) => {
-            if (event.key === KEYS.TAB) {
-              return;
-            } else if (event.key === KEYS.ESCAPE) {
-              eyeDropperTriggerRef.current?.focus();
-            }
-            event.stopPropagation();
-          }}
-          placeholder={placeholder}
-        />
-        {/* TODO reenable on mobile with a better UX */}
-        {editorInterface.formFactor !== "phone" && (
-          <>
-            <div
-              style={{
-                width: "1px",
-                height: "1.25rem",
-                backgroundColor: "var(--default-border-color)",
-              }}
-            />
-            <div
-              ref={eyeDropperTriggerRef}
-              className={clsx("excalidraw-eye-dropper-trigger", {
-                selected: eyeDropperState,
-              })}
-              onClick={() =>
-                setEyeDropperState((s) =>
-                  s
-                    ? null
-                    : {
-                        keepOpenOnAlt: false,
-                        onSelect: (color) => onChange(color),
-                        colorPickerType,
-                      },
-                )
-              }
-              title={`${t(
-                "labels.eyeDropper",
-              )} — ${KEYS.I.toLocaleUpperCase()} or ${getShortcutKey("Alt")} `}
-            >
-              {eyeDropperIcon}
-            </div>
-          </>
-        )}
-      </div>
-      {errorMessage && (
-        <div className="color-picker__error-message" role="alert">
-          {errorMessage}
-        </div>
-      )}
-    </div>
+    <SolidColorInput
+      color={color}
+      onChange={onChange}
+      label={label}
+      placeholder={placeholder}
+      focusHex={activeSection === "hex"}
+      onFocusHex={() => setActiveSection("hex")}
+      showEyeDropper={formFactor !== "phone"}
+      eyeDropperActive={!!eyeDropper}
+      toggleEyeDropper={() =>
+        setEyeDropper((active) =>
+          active
+            ? null
+            : { keepOpenOnAlt: false, onSelect: onChange, colorPickerType },
+        )
+      }
+    />
   );
-};
+}

@@ -150,7 +150,17 @@ export const PinIcon = createIcon(
 );
 
 export const polygonIcon = createIcon(
-  <path d={actionIconPaths.polygon} strokeWidth="1.25" />,
+  <g strokeWidth={1.25}>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d={actionIconPaths.polygon[0]} />
+    <path d={actionIconPaths.polygon[1]} />
+    <path d={actionIconPaths.polygon[2]} />
+    <path d={actionIconPaths.polygon[3]} />
+    <path d={actionIconPaths.polygon[4]} />
+    <path d={actionIconPaths.polygon[5]} />
+    <path d={actionIconPaths.polygon[6]} />
+    <path d={actionIconPaths.polygon[7]} />
+  </g>,
   tablerIconProps,
 );
 
@@ -474,7 +484,10 @@ export const EmbedIcon = createIcon(
 );
 
 export const DuplicateIcon = createIcon(
-  <path d={actionIconPaths.duplicate} strokeWidth="1.25" />,
+  <g strokeWidth="1.25">
+    <path d={actionIconPaths.duplicate[0]} />
+    <path clipRule="evenodd" d={actionIconPaths.duplicate[1]} />
+  </g>,
   modifiedTablerIconProps,
 );
 
@@ -574,17 +587,15 @@ export const checkIcon = createIcon(
 );
 
 export const LinkIcon = createIcon(
-  <path d={actionIconPaths.link} strokeWidth="1.25" />,
+  <g strokeWidth="1.25">
+    <path d={actionIconPaths.link[0]} />
+    <path d={actionIconPaths.link[1]} />
+  </g>,
   modifiedTablerIconProps,
 );
 
 export const save = createIcon(
   "M433.941 129.941l-83.882-83.882A48 48 0 0 0 316.118 32H48C21.49 32 0 53.49 0 80v352c0 26.51 21.49 48 48 48h352c26.51 0 48-21.49 48-48V163.882a48 48 0 0 0-14.059-33.941zM224 416c-35.346 0-64-28.654-64-64 0-35.346 28.654-64 64-64s64 28.654 64 64c0 35.346-28.654 64-64 64zm96-304.52V212c0 6.627-5.373 12-12 12H76c-6.627 0-12-5.373-12-12V108c0-6.627 5.373-12 12-12h228.52c3.183 0 6.235 1.264 8.485 3.515l3.48 3.48A11.996 11.996 0 0 1 320 111.48z",
-  { width: 448, height: 512 },
-);
-
-export const saveAs = createIcon(
-  "M252 54L203 8a28 27 0 00-20-8H28C12 0 0 12 0 27v195c0 15 12 26 28 26h204c15 0 28-11 28-26V73a28 27 0 00-8-19zM130 213c-21 0-37-16-37-36 0-19 16-35 37-35 20 0 37 16 37 35 0 20-17 36-37 36zm56-169v56c0 4-4 6-7 6H44c-4 0-7-2-7-6V42c0-4 3-7 7-7h133l4 2 3 2a7 7 0 012 5z M296 201l87 95-188 205-78 9c-10 1-19-8-18-20l9-84zm141-14l-41-44a31 31 0 00-46 0l-38 41 87 95 38-42c13-14 13-36 0-50z",
   { width: 448, height: 512 },
 );
 
@@ -725,6 +736,7 @@ export const resetZoom = createIcon(
 
 const arrowBarToTopJSX = (
   <g strokeWidth={1.5}>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
     {layerIconPaths.outer.map((d) => (
       <path key={d} d={d} />
     ))}
@@ -733,6 +745,7 @@ const arrowBarToTopJSX = (
 
 const arrownNarrowUpJSX = (
   <g strokeWidth={1.5}>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
     {layerIconPaths.step.map((d) => (
       <path key={d} d={d} />
     ))}
@@ -763,37 +776,154 @@ export const SendToBackIcon = createIcon(arrowBarToTopJSX, {
 // first one the user sees. Horizontal align icons should not be flipped since
 // that would make them lie about their function.
 //
-const createAlignDistributeIcon = (d: string) =>
-  createIcon(<path d={d} strokeWidth="1.25" />, modifiedTablerIconProps);
-
-export const AlignTopIcon = createAlignDistributeIcon(actionIconPaths.alignTop);
-
-export const AlignBottomIcon = createAlignDistributeIcon(
-  actionIconPaths.alignBottom,
+export const AlignTopIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.alignTop[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.alignTop[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const AlignLeftIcon = createAlignDistributeIcon(
-  actionIconPaths.alignLeft,
+export const AlignBottomIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.alignBottom[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.alignBottom[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const AlignRightIcon = createAlignDistributeIcon(
-  actionIconPaths.alignRight,
+export const AlignLeftIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.alignLeft[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.alignLeft[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const DistributeHorizontallyIcon = createAlignDistributeIcon(
-  actionIconPaths.distributeHorizontally,
+export const AlignRightIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.alignRight[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.alignRight[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const DistributeVerticallyIcon = createAlignDistributeIcon(
-  actionIconPaths.distributeVertically,
+export const DistributeHorizontallyIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.distributeHorizontally[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.distributeHorizontally[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const CenterVerticallyIcon = createAlignDistributeIcon(
-  actionIconPaths.centerVertically,
+export const DistributeVerticallyIcon = createIcon(
+  <>
+    <g clipPath="url(#a)" stroke="currentColor" strokeWidth="1.25">
+      <path
+        d={actionIconPaths.distributeVertically[0]}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d={actionIconPaths.distributeVertically[1]} />
+    </g>
+    <defs>
+      <clipPath id="a">
+        <path fill="#fff" d="M0 0h20v20H0z" />
+      </clipPath>
+    </defs>
+  </>,
+  modifiedTablerIconProps,
 );
 
-export const CenterHorizontallyIcon = createAlignDistributeIcon(
-  actionIconPaths.centerHorizontally,
+export const CenterVerticallyIcon = createIcon(
+  <g stroke="currentColor" strokeWidth="1.25">
+    <path
+      d={actionIconPaths.centerVertically[0]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d={actionIconPaths.centerVertically[1]} strokeLinejoin="round" />
+    <path
+      d={actionIconPaths.centerVertically[2]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d={actionIconPaths.centerVertically[3]} />
+  </g>,
+  modifiedTablerIconProps,
+);
+
+export const CenterHorizontallyIcon = createIcon(
+  <g stroke="currentColor" strokeWidth="1.25">
+    <path
+      d={actionIconPaths.centerHorizontally[0]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d={actionIconPaths.centerHorizontally[1]} strokeLinejoin="round" />
+    <path
+      d={actionIconPaths.centerHorizontally[2]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d={actionIconPaths.centerHorizontally[3]} />
+  </g>,
+  modifiedTablerIconProps,
 );
 
 export const usersIcon = createIcon(
@@ -2137,7 +2267,12 @@ export const magnetIcon = createIcon(
 );
 
 export const minimapIcon = createIcon(
-  <path d={actionIconPaths.minimap} strokeWidth="1.5" />,
+  <g strokeWidth={1.25}>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d={actionIconPaths.minimap[0]} />
+    <path d={actionIconPaths.minimap[1]} />
+    <path d={actionIconPaths.minimap[2]} />
+  </g>,
   tablerIconProps,
 );
 
@@ -2195,7 +2330,12 @@ export const gridIcon = createIcon(
 );
 
 export const lineEditorIcon = createIcon(
-  <path d={actionIconPaths.lineEditor} strokeWidth="1.5" />,
+  <g strokeWidth={1.5}>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d={actionIconPaths.lineEditor[0]} />
+    <path d={actionIconPaths.lineEditor[1]} />
+    <path d={actionIconPaths.lineEditor[2]} />
+  </g>,
   tablerIconProps,
 );
 
@@ -2253,7 +2393,11 @@ export const upIcon = createIcon(
 );
 
 export const cropIcon = createIcon(
-  <path d={actionIconPaths.crop} strokeWidth="1.25" />,
+  <g strokeWidth="1.25">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d={actionIconPaths.crop[0]} />
+    <path d={actionIconPaths.crop[1]} />
+  </g>,
   tablerIconProps,
 );
 

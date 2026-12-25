@@ -85,6 +85,8 @@ Undo and redo subscribe directly to the active editor's history emitter in Solid
 
 The zoom buttons subscribe to viewport changes in Solid. In the full desktop layout, Radix still manages menu focus and keyboard navigation. Solid updates the trigger's percentage and accessible name directly, while the React menu observes only whether zoom has reached a limit.
 
+Alignment, distribution, layer order, grouping, duplication, deletion, link, crop, line and polygon editing, drawing completion and minimap controls now use the same adapter. The local save dialog uses a Solid filename input that commits on blur and leaves Enter to the input method during composition. The image export dialog and save commands still own the export options; four unused panel definitions were removed.
+
 ### Measurements during the transition
 
 Each comparison alternated six runs per build against `39c04d3` on the same host. Compare each candidate with its own reference samples.

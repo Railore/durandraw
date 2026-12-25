@@ -8,6 +8,11 @@ import type { JSX } from "solid-js";
 
 type IconName = keyof typeof actionIconPaths;
 
+const pathsForIcon = (name: IconName) => {
+  const paths = actionIconPaths[name];
+  return typeof paths === "string" ? [paths] : paths;
+};
+
 const iconSize = (name: IconName) => {
   switch (name) {
     case "done":
@@ -77,15 +82,11 @@ export function SolidToolButton(props: {
             stroke={props.icon === "done" ? "none" : "currentColor"}
             stroke-linecap="round"
             stroke-linejoin="round"
+            stroke-width={props.icon === "lineEditor" ? 1.5 : 1.25}
           >
-            <path
-              d={actionIconPaths[props.icon]}
-              stroke-width={
-                props.icon === "lineEditor" || props.icon === "minimap"
-                  ? 1.5
-                  : 1.25
-              }
-            />
+            {pathsForIcon(props.icon).map((d) => (
+              <path d={d} />
+            ))}
           </svg>
         </div>
       )}

@@ -410,6 +410,25 @@ describe("<Excalidraw/>", () => {
 
   // after the <MainMenu/> snapshot: every render shifts the `useId` values in it
   describe("Test UIOptions save actions", () => {
+    it("commits the local file name on Enter after IME composition", async () => {
+      await render(
+        <Excalidraw
+          UIOptions={{ canvasActions: { export: { saveFileToDisk: true } } }}
+        />,
+      );
+      API.setAppState({ openDialog: { name: "jsonExport" } });
+      const input =
+        document.querySelector<HTMLInputElement>(".ProjectName input")!;
+      expect(input.labels?.[0]?.textContent).toContain(t("labels.fileTitle"));
+      input.focus();
+      fireEvent.input(input, { target: { value: "Drawing 一" } });
+      fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+      expect(document.activeElement).toBe(input);
+      expect(h.state.name).not.toBe("Drawing 一");
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(h.state.name).toBe("Drawing 一");
+    });
+
     it.each([true, false])(
       "should offer saving to a file in the save dialog only when `export.saveFileToDisk` is true (%s)",
       async (saveFileToDisk) => {

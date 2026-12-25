@@ -19,6 +19,7 @@ interface VisibleFontRegistrationOptions {
 }
 
 const noopRef = () => {};
+const noopRegister = () => noopRef;
 
 /**
  * Resolve custom fonts lazily, as their rows scroll into view, so each renders
@@ -56,11 +57,12 @@ export const useVisibleFontRegistration = ({
       observerRef.current?.disconnect();
       observerRef.current = null;
 
-      if (!node || typeof IntersectionObserver === "undefined") {
+      const Observer = node?.ownerDocument.defaultView?.IntersectionObserver;
+      if (!node || !Observer) {
         return;
       }
 
-      const observer = new IntersectionObserver(
+      const observer = new Observer(
         (entries) => {
           const visibleFamilies: CustomFontFamily[] = [];
           for (const entry of entries) {
@@ -105,17 +107,13 @@ export const useVisibleFontRegistration = ({
     [fonts, shouldObserve],
   );
 
-  const setFontItemRef = useCallback(
-    (family: FontFamily, node: HTMLButtonElement | null) => {
+  const registerFontItem = useCallback(
+    (family: FontFamily, node: HTMLButtonElement) => {
       const previousNode = fontItemRefs.current.get(family);
       if (previousNode) {
         observerRef.current?.unobserve(previousNode);
         familiesByElement.current.delete(previousNode);
         fontItemRefs.current.delete(family);
-      }
-
-      if (!node) {
-        return;
       }
 
       fontItemRefs.current.set(family, node);
@@ -125,6 +123,14 @@ export const useVisibleFontRegistration = ({
       if (shouldObserve(family)) {
         observerRef.current?.observe(node);
       }
+      return () => {
+        // A row can move between groups before the old group releases it.
+        if (fontItemRefs.current.get(family) === node) {
+          observerRef.current?.unobserve(node);
+          familiesByElement.current.delete(node);
+          fontItemRefs.current.delete(family);
+        }
+      };
     },
     [shouldObserve],
   );
@@ -148,8 +154,8 @@ export const useVisibleFontRegistration = ({
   );
 
   if (!enabled) {
-    return { setScrollContainerRef: noopRef, setFontItemRef: noopRef };
+    return { setScrollContainerRef: noopRef, registerFontItem: noopRegister };
   }
 
-  return { setScrollContainerRef, setFontItemRef };
+  return { setScrollContainerRef, registerFontItem };
 };

@@ -12,7 +12,6 @@ import React, {
 import {
   FONT_FAMILY,
   FONT_TOP_PICKS_SLOTS,
-  getFontFamilyString,
   isCustomFontFamily,
   parseProviderFontFamily,
 } from "@excalidraw/common";
@@ -23,28 +22,31 @@ import { Fonts } from "../../fonts";
 import { t } from "../../i18n";
 import { useApp, useAppProps } from "../App.context";
 import { ButtonSeparator } from "../ButtonSeparator";
+import { mountSolidView } from "../mountSolidView";
 import {
   FontFamilyCodeIcon,
   FontFamilyNormalIcon,
   FreedrawIcon,
 } from "../icons";
 import { TopPicksContextMenu } from "../TopPicksDnD/TopPicksContextMenu";
-import {
-  getTopPickReorderOffset,
-  TopPicksDnDOutline,
-} from "../TopPicksDnD/topPicksDnD";
+import { TopPicksDnDOutline } from "../TopPicksDnD/topPicksDnD";
 
 import { FontPickerList, type FontSelectionOptions } from "./FontPickerList";
 import { FontPickerTrigger } from "./FontPickerTrigger";
+import { FontTopPickButtons } from "./FontTopPickButtons.solid";
+
 import { getFontPreviewText, loadFontPreviewText } from "./fontProviderInfo";
 import {
   FontPickerDnDContext,
   useFontPickerDnD,
   useFontTopPicksDnD,
 } from "./fontTopPicksDnD";
+import { reactFontGlyphs } from "./reactFontGlyphs";
 import { getFontFamilyIcon, getFontFamilyLabel } from "./useFontCatalog";
 
 import "./FontPicker.scss";
+
+const SolidFontTopPickButtons = mountSolidView(FontTopPickButtons);
 
 // length must equal FONT_TOP_PICKS_SLOTS (enforced by fontTopPicks.test.ts)
 export const DEFAULT_FONTS = [
@@ -217,52 +219,24 @@ const FontTopPicks = ({
           ref={dnd?.setStripEl}
         >
           {dragState && <TopPicksDnDOutline />}
-          {picks.map((fontFamily, index) => {
-            const font = getTopPickFont(fontFamily);
-            const reorderOffset = getTopPickReorderOffset(dragState, index);
-            return (
-              <button
-                key={fontFamily}
-                type="button"
-                title={font.text}
-                data-testid={font.testId}
-                className={clsx("top-picks-dnd__pick", {
-                  active: fontFamily === selectedFontFamily,
-                  "is-dnd-source":
-                    dragState?.origin.kind === "pick" &&
-                    dragState.origin.index === index,
-                  "is-dnd-target":
-                    dragState?.origin.kind === "source" &&
-                    dragState.overIndex === index,
-                  "is-dnd-duplicate": dragState?.duplicateIndex === index,
-                })}
-                style={
-                  reorderOffset
-                    ? { transform: `translateX(${reorderOffset}px)` }
-                    : undefined
-                }
-                disabled={isUnsupported(fontFamily)}
-                onClick={() => selectPick(fontFamily)}
-                onPointerDown={
-                  dnd
-                    ? (event) => dnd.startPickDrag(event, index, fontFamily)
-                    : undefined
-                }
-                data-top-pick-index={index}
-              >
-                {needsGlyphSample(fontFamily, picks) ? (
-                  <span
-                    className="FontPicker__top-pick-sample"
-                    style={{ fontFamily: getFontFamilyString({ fontFamily }) }}
-                  >
-                    {getFontPreviewText(fontFamily)}
-                  </span>
-                ) : (
-                  font.icon
-                )}
-              </button>
-            );
-          })}
+          <SolidFontTopPickButtons
+            picks={picks.map((family) => {
+              const { icon, text, testId } = getTopPickFont(family);
+              return {
+                value: family,
+                icon: reactFontGlyphs.get(icon) ?? "normal",
+                text,
+                testId,
+                sample: needsGlyphSample(family, picks)
+                  ? getFontPreviewText(family)
+                  : null,
+                disabled: isUnsupported(family),
+              };
+            })}
+            selected={selectedFontFamily}
+            dnd={dnd}
+            onSelect={selectPick}
+          />
         </div>
       </div>
     </TopPicksContextMenu>

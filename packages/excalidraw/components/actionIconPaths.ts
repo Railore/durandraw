@@ -99,7 +99,32 @@ export const collaboratorPaths = {
 } as const;
 export const simpleArrowheadPath = "M7,11 H33 M23,5 L33,11 L23,17";
 
+export const retryIconPaths = [
+  "M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4",
+  "M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4",
+] as const;
+
 export const eyeDropperIconSvgPaths = [
   "M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4z",
   "M11 7l6 6",
 ] as const;
+
+export const fontGlyphPaths = {
+  handDrawn: [
+    "m7.643 15.69 7.774-7.773a2.357 2.357 0 1 0-3.334-3.334L4.31 12.357a3.333 3.333 0 0 0-.977 2.357v1.953h1.953c.884 0 1.732-.352 2.357-.977Z",
+    "m11.25 5.417 3.333 3.333",
+  ],
+  code: ["M7 8l-4 4l4 4", "M17 8l4 4l-4 4", "M14 4l-4 16"],
+  normal: [
+    "M5.833 16.667v-10a3.333 3.333 0 0 1 3.334-3.334h1.666a3.333 3.333 0 0 1 3.334 3.334v10M5.833 10.833h8.334",
+  ],
+  heading: [
+    "M7 12h10",
+    "M7 5v14",
+    "M17 5v14",
+    "M15 19h4",
+    "M15 5h4",
+    "M5 19h4",
+    "M5 5h4",
+  ],
+} as const;

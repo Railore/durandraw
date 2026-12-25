@@ -20,6 +20,7 @@ import {
   actionIconPaths,
   arrowPaths,
   collaboratorPaths,
+  fontGlyphPaths,
   simpleArrowheadPath,
 } from "./actionIconPaths";
 
@@ -398,11 +399,8 @@ export const PenModeIcon = createIcon(
 // modified tabler-icons: pencil
 export const FreedrawIcon = createIcon(
   <g strokeWidth="1.25">
-    <path
-      clipRule="evenodd"
-      d="m7.643 15.69 7.774-7.773a2.357 2.357 0 1 0-3.334-3.334L4.31 12.357a3.333 3.333 0 0 0-.977 2.357v1.953h1.953c.884 0 1.732-.352 2.357-.977Z"
-    />
-    <path d="m11.25 5.417 3.333 3.333" />
+    <path clipRule="evenodd" d={fontGlyphPaths.handDrawn[0]} />
+    <path d={fontGlyphPaths.handDrawn[1]} />
   </g>,
 
   modifiedTablerIconProps,
@@ -1072,13 +1070,13 @@ export const FontFamilyHeadingIcon = createIcon(
       strokeLinejoin="round"
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M7 12h10" />
-      <path d="M7 5v14" />
-      <path d="M17 5v14" />
-      <path d="M15 19h4" />
-      <path d="M15 5h4" />
-      <path d="M5 19h4" />
-      <path d="M5 5h4" />
+      <path d={fontGlyphPaths.heading[0]} />
+      <path d={fontGlyphPaths.heading[1]} />
+      <path d={fontGlyphPaths.heading[2]} />
+      <path d={fontGlyphPaths.heading[3]} />
+      <path d={fontGlyphPaths.heading[4]} />
+      <path d={fontGlyphPaths.heading[5]} />
+      <path d={fontGlyphPaths.heading[6]} />
     </g>
   </>,
   tablerIconProps,
@@ -1092,7 +1090,7 @@ export const FontFamilyNormalIcon = createIcon(
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M5.833 16.667v-10a3.333 3.333 0 0 1 3.334-3.334h1.666a3.333 3.333 0 0 1 3.334 3.334v10M5.833 10.833h8.334" />
+      <path d={fontGlyphPaths.normal[0]} />
     </g>
   </>,
   modifiedTablerIconProps,
@@ -1101,9 +1099,9 @@ export const FontFamilyNormalIcon = createIcon(
 export const codeIcon = createIcon(
   <g strokeWidth="1.5">
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M7 8l-4 4l4 4" />
-    <path d="M17 8l4 4l-4 4" />
-    <path d="M14 4l-4 16" />
+    <path d={fontGlyphPaths.code[0]} />
+    <path d={fontGlyphPaths.code[1]} />
+    <path d={fontGlyphPaths.code[2]} />
   </g>,
   tablerIconProps,
 );
@@ -1272,15 +1270,6 @@ export const mermaidLogoIcon = createIcon(
 );
 
 // tabler-icons: refresh
-export const RetryIcon = createIcon(
-  <g strokeWidth="1.5">
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
-    <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
-  </g>,
-  tablerIconProps,
-);
-
 export const stackPushIcon = createIcon(
   <g>
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />

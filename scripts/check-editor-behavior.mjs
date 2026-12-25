@@ -268,10 +268,22 @@ try {
     (color) => window.h.state.colorTopPicks.elementStroke?.[2] === color,
     violet,
   );
+
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("t");
+  await page.getByTestId("font-family-show-fonts").click();
+  const font = page.locator('.dropdown-menu.fonts button[title="Nunito"]');
+  const family = await font.getAttribute("value");
+  assert.ok(family);
+  await font.click();
+  await page.waitForFunction(
+    (value) => String(window.h.state.currentItemFontFamily) === value,
+    family,
+  );
   assert.deepEqual(errors, []);
 
   process.stdout.write(
-    "Drawing, history, text editing, arrangement, styles, arrowheads and colors passed\n",
+    "Drawing, history, text editing, arrangement, styles, arrowheads, colors and fonts passed\n",
   );
 } finally {
   await browser.close();

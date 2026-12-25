@@ -18,10 +18,6 @@ import {
 
 import type { CustomFontFamily, FontFamily } from "@excalidraw/common";
 
-import type { ValueOf } from "@excalidraw/common/utility-types";
-
-import { t } from "../../i18n";
-import { DropDownMenuItemBadgeType } from "../dropdownMenu/DropdownMenuItem";
 import {
   FontFamilyCodeIcon,
   FontFamilyHeadingIcon,
@@ -66,7 +62,7 @@ const SEARCH_SUGGESTIONS_LIMIT = 5;
  */
 const takeFairShare = <T,>(lists: readonly (readonly T[])[], total: number) => {
   const slots = lists.map(() => 0);
-  for (let remaining = total, dealt = true; remaining > 0 && dealt; ) {
+  for (let remaining = total, dealt = true; remaining > 0 && dealt;) {
     dealt = false;
     for (let i = 0; i < lists.length && remaining > 0; i++) {
       if (slots[i] < lists[i].length) {
@@ -85,10 +81,6 @@ export interface FontDescriptor {
   text: string;
   status?: "failed" | "loading" | "unsupported";
   deprecated?: true;
-  badge?: {
-    type: ValueOf<typeof DropDownMenuItemBadgeType>;
-    placeholder: string;
-  };
 }
 
 // one element per family and text: a row re-renders when its icon changes
@@ -377,10 +369,6 @@ export const useFontCatalog = ({
 
       if (metadata.deprecated) {
         fontDescriptor.deprecated = metadata.deprecated;
-        fontDescriptor.badge = {
-          type: DropDownMenuItemBadgeType.RED,
-          placeholder: t("fontList.badge.old"),
-        };
       }
 
       descriptors.set(familyId, fontDescriptor);
@@ -440,7 +428,7 @@ export const useFontCatalog = ({
       (font) => font.deprecated && !leading.includes(font),
     );
     const more = moreFonts.flatMap(({ value }) =>
-      moreOnlyFamilies.has(value) ? byValue.get(value) ?? [] : [],
+      moreOnlyFamilies.has(value) ? (byValue.get(value) ?? []) : [],
     );
     const placed = new Set([...leading, ...deprecated, ...more]);
 

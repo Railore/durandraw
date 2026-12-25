@@ -33,7 +33,7 @@ import { DragDropIcon } from "../icons";
 
 import { useFontPickerDnD } from "./fontTopPicksDnD";
 import { fontPickerKeyHandler } from "./keyboardNavHandlers";
-import { FontPickerListItem } from "./FontPickerListItem";
+import { FontPickerRows } from "./FontPickerRows";
 import { useFontCatalog, type FontDescriptor } from "./useFontCatalog";
 import {
   useFontResolution,
@@ -281,7 +281,7 @@ export const FontPickerList = React.memo(
 
     const {
       setScrollContainerRef: setRegistrationScrollContainerRef,
-      setFontItemRef,
+      registerFontItem,
     } = useVisibleFontRegistration({
       fonts,
       registeredFonts,
@@ -451,17 +451,14 @@ export const FontPickerList = React.memo(
       }
       groups.push(
         <DropdownMenuGroup title={title} key={key}>
-          {groupFonts.map((font) => (
-            <FontPickerListItem
-              key={font.value}
-              font={font}
-              isHovered={font.value === hoveredFont?.value}
-              isSelected={font.value === selectedFontFamily}
-              onSelect={selectRowFontFamily}
-              onHover={hoverRowFontFamily}
-              setItemRef={setFontItemRef}
-            />
-          ))}
+          <FontPickerRows
+            fonts={groupFonts}
+            hovered={hoveredFont?.value}
+            selected={selectedFontFamily}
+            onSelect={selectRowFontFamily}
+            onHover={hoverRowFontFamily}
+            registerRow={registerFontItem}
+          />
           {footer}
         </DropdownMenuGroup>,
       );

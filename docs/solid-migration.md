@@ -93,6 +93,8 @@ Solid renders each collaborator's avatar, name, call status and follow indicator
 
 Solid renders the color swatches, pinned colors and custom color input. Palette navigation, the eyedropper and Radix popup and context-menu management still use the existing React integration. Custom color edits, swatch selection and pinning are covered in Chromium.
 
+Solid renders the font rows and pinned fonts. The font catalog, async resolution and popup still use the existing React integration. Provider-supplied React icons are mounted through portals in their Solid rows, preserving the providers' React context.
+
 ### Measurements during the transition
 
 Each comparison alternated six runs per build against `39c04d3` on the same host. Compare each candidate with its own reference samples.

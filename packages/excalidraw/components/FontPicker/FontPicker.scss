@@ -32,6 +32,23 @@
     opacity: 0.5;
   }
 
+  .FontPicker__font-badge {
+    display: inline-flex;
+    margin-inline-start: auto;
+    padding: 2px 4px;
+    border-radius: 6px;
+    font:
+      9px Cascadia,
+      monospace;
+    border: 1.5px solid white;
+    color: darkred;
+    background: pink;
+  }
+
+  &.theme--dark .FontPicker__font-badge {
+    border: none;
+  }
+
   // The list can get long ("Browse more fonts"). Every font which registers or
   // arrives would lay all of it out again - this lets the browser skip the
   // rows out of view.

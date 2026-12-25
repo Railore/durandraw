@@ -36,6 +36,16 @@ export function createDrawingWorkspace(owner: Window) {
   const [storageError, setStorageError] = createSignal(false);
   const [activeName, setActiveName] = createSignal(workspace().active.name);
 
+  const getRenamableEditor = (doc: DrawingDocument) => {
+    const api = doc.api;
+    return !collaborating() &&
+      workspace().active === doc &&
+      api &&
+      !api.getAppState().isLoading
+      ? api
+      : null;
+  };
+
   const change = (
     next: DrawingDocument,
     list: DrawingDocument[],
@@ -98,6 +108,12 @@ export function createDrawingWorkspace(owner: Window) {
       },
       get storageError() {
         return storageError();
+      },
+      canRename(doc: DrawingDocument) {
+        return !!getRenamableEditor(doc);
+      },
+      rename(doc: DrawingDocument, name: string) {
+        getRenamableEditor(doc)?.updateScene({ appState: { name } });
       },
       select(doc: DrawingDocument) {
         change(doc, workspace().documents);

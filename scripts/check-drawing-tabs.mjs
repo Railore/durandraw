@@ -47,6 +47,19 @@ try {
   const tabs = page.locator(".drawing-tab button:first-child");
   await tabs.first().click();
   await ready();
+  await tabs.last().dblclick();
+  const nameInput = page.getByRole("textbox", { name: "Rename drawing tab" });
+  await nameInput.fill("  Second drawing  ");
+  await nameInput.press("Enter");
+  await page
+    .getByRole("button", { name: "Second drawing", exact: true })
+    .waitFor();
+  await tabs.last().press("F2");
+  await nameInput.fill("Discarded name");
+  await nameInput.press("Escape");
+  assert.equal(await tabs.last().textContent(), "Second drawing");
+  await tabs.first().click();
+  await ready();
   await page.keyboard.press("Control+z");
   await count("excalidraw", 0);
   await count(`excalidraw:${id}`, 1);
@@ -64,12 +77,15 @@ try {
   await page.reload();
   await ready();
   assert.equal(await tabs.last().getAttribute("aria-current"), "true");
+  assert.equal(await tabs.last().textContent(), "Second drawing");
   await count(`excalidraw:${id}`, 1);
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator(".drawing-tab button:nth-child(2)").last().click();
   await main.waitFor();
   assert.equal(await tabs.count(), 1);
-  process.stdout.write("Independent scenes, undo, reload and close passed\n");
+  process.stdout.write(
+    "Independent scenes, tab rename, undo, reload and close passed\n",
+  );
 
   await page.evaluate(() => localStorage.setItem("excalidraw-theme", "dark"));
   await page.reload();

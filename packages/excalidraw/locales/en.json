@@ -2,6 +2,7 @@
   "drawingTabs": {
     "drawings": "Drawings",
     "add": "New drawing tab",
+    "rename": "Rename drawing tab",
     "discard": "Close this tab and discard its browser draft? Save the drawing to a file first to keep your changes."
   },
   "labels": {

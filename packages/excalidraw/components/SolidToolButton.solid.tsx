@@ -6,9 +6,26 @@ import { actionIconPaths } from "./actionIconPaths";
 
 import type { JSX } from "solid-js";
 
+type IconName = keyof typeof actionIconPaths;
+
+const iconSize = (name: IconName) => {
+  switch (name) {
+    case "done":
+      return 512;
+    case "lineEditor":
+    case "crop":
+    case "polygon":
+    case "minimap":
+      return 24;
+    default:
+      return 20;
+  }
+};
+
 export function SolidToolButton(props: {
   label: string;
-  icon?: keyof typeof actionIconPaths;
+  icon?: IconName;
+  pressed?: boolean;
   size?: string;
   class?: string;
   style?: JSX.CSSProperties;
@@ -25,18 +42,22 @@ export function SolidToolButton(props: {
     <button
       type="button"
       class={clsx(
-        "ToolIcon_type_button",
+        props.pressed == null ? "ToolIcon_type_button" : "ToolIcon_type_toggle",
         `ToolIcon_size_${props.size || "medium"}`,
         props.class,
-        props.visible !== false && !props.hidden
-          ? "ToolIcon_type_button--show"
-          : "ToolIcon_type_button--hide",
+        props.pressed != null
+          ? props.pressed && "ToolIcon--checked"
+          : props.visible !== false && !props.hidden
+            ? "ToolIcon_type_button--show"
+            : "ToolIcon_type_button--hide",
         { ToolIcon: !props.hidden },
       )}
       style={props.style}
       hidden={props.hidden}
       title={props.title}
       aria-label={props.label}
+      aria-pressed={props.pressed}
+      aria-disabled={props.pressed != null ? !!props.disabled : undefined}
       aria-keyshortcuts={props.shortcut}
       data-testid={props.testId}
       disabled={props.disabled}
@@ -51,13 +72,20 @@ export function SolidToolButton(props: {
           <svg
             aria-hidden="true"
             role="img"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
+            viewBox={`0 0 ${iconSize(props.icon)} ${iconSize(props.icon)}`}
+            fill={props.icon === "done" ? "currentColor" : "none"}
+            stroke={props.icon === "done" ? "none" : "currentColor"}
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <path d={actionIconPaths[props.icon]} stroke-width="1.25" />
+            <path
+              d={actionIconPaths[props.icon]}
+              stroke-width={
+                props.icon === "lineEditor" || props.icon === "minimap"
+                  ? 1.5
+                  : 1.25
+              }
+            />
           </svg>
         </div>
       )}

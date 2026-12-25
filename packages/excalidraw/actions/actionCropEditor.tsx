@@ -4,9 +4,8 @@ import { CaptureUpdateAction } from "@excalidraw/history";
 
 import type { ExcalidrawImageElement } from "@excalidraw/element/types";
 
-import { IconButton } from "../components/IconButton";
+import { cropPanel } from "../components/SelectionPanels.solid";
 import { cropIcon } from "../components/icons";
-import { t } from "../i18n";
 
 import { register } from "./register";
 
@@ -43,17 +42,5 @@ export const actionToggleCropEditor = register({
     }
     return false;
   },
-  PanelComponent: ({ appState, updateData, app }) => {
-    const label = t("helpDialog.cropStart");
-
-    return (
-      <IconButton
-        type="button"
-        icon={cropIcon}
-        title={label}
-        aria-label={label}
-        onClick={() => updateData(null)}
-      />
-    );
-  },
+  PanelComponent: cropPanel,
 });

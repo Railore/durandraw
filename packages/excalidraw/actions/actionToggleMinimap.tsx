@@ -1,10 +1,8 @@
 import { CaptureUpdateAction } from "@excalidraw/history";
 
-import { IconButton } from "../components/IconButton";
+import { minimapPanel } from "../components/SelectionPanels.solid";
 import { MINIMAP_MIN_EDITOR_HEIGHT } from "../components/Minimap/Minimap";
-import { Tooltip, hideTooltip } from "../components/Tooltip";
 import { minimapIcon } from "../components/icons";
-import { t } from "../i18n";
 
 import { register } from "./register";
 
@@ -37,25 +35,5 @@ export const actionToggleMinimap = register({
     app.editorInterface.formFactor !== "phone" &&
     appState.height >= MINIMAP_MIN_EDITOR_HEIGHT &&
     app.isNavigationEnabled(),
-  PanelComponent: ({ appState, updateData }) => {
-    return (
-      <Tooltip label={t("labels.minimap")} delay>
-        <IconButton
-          type="toggle"
-          className="minimap-toggle-button"
-          icon={minimapIcon}
-          aria-label={t("labels.minimap")}
-          checked={appState.minimapEnabled}
-          onSelect={() => {
-            // the tooltip would cover the minimap being opened
-            if (!appState.minimapEnabled) {
-              hideTooltip();
-            }
-            updateData(null);
-          }}
-          data-testid="button-minimap"
-        />
-      </Tooltip>
-    );
-  },
+  PanelComponent: minimapPanel,
 });

@@ -5,7 +5,7 @@ import { render } from "solid-js/web";
 
 import { KEYS, MIME_TYPES } from "@excalidraw/common";
 
-import { subscribeToLanguage, t } from "../i18n";
+import { createTranslation } from "./createTranslation";
 
 import "./FileDropOverlay.scss";
 
@@ -26,8 +26,7 @@ export function mountFileDropOverlay(
   return render(() => {
     const [dragState, setDragState] = createSignal<FileDropState | null>(null);
     // The translator reads the active locale but retains its function identity.
-    const [translate, setTranslate] = createSignal(t, { equals: false });
-    onCleanup(subscribeToLanguage(() => setTranslate(() => t)));
+    const translate = createTranslation();
 
     let dragDepth = 0;
     const reset = () => {

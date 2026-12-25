@@ -15,6 +15,7 @@ import type { Theme } from "@excalidraw/element/types";
 
 import { layerIconPaths } from "./layerIconPaths";
 
+import { groupHandles, groupPaths } from "./groupIconData";
 import { actionIconPaths } from "./actionIconPaths";
 
 export const iconFillColor = (theme: Theme) => "var(--icon-fill-color)";
@@ -149,17 +150,7 @@ export const PinIcon = createIcon(
 );
 
 export const polygonIcon = createIcon(
-  <g strokeWidth={1.25}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M12 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-    <path d="M19 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-    <path d="M5 11m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-    <path d="M15 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-    <path d="M6.5 9.5l3.5 -3" />
-    <path d="M14 5.5l3 1.5" />
-    <path d="M18.5 10l-2.5 7" />
-    <path d="M13.5 17.5l-7 -5" />
-  </g>,
+  <path d={actionIconPaths.polygon} strokeWidth="1.25" />,
   tablerIconProps,
 );
 
@@ -470,10 +461,7 @@ export const ZoomResetIcon = createIcon(
 );
 
 export const TrashIcon = createIcon(
-  <path
-    strokeWidth="1.25"
-    d="M3.333 5.833h13.334M8.333 9.167v5M11.667 9.167v5M4.167 5.833l.833 10c0 .92.746 1.667 1.667 1.667h6.666c.92 0 1.667-.746 1.667-1.667l.833-10M7.5 5.833v-2.5c0-.46.373-.833.833-.833h3.334c.46 0 .833.373.833.833v2.5"
-  />,
+  <path d={actionIconPaths.delete} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
@@ -486,13 +474,7 @@ export const EmbedIcon = createIcon(
 );
 
 export const DuplicateIcon = createIcon(
-  <g strokeWidth="1.25">
-    <path d="M14.375 6.458H8.958a2.5 2.5 0 0 0-2.5 2.5v5.417a2.5 2.5 0 0 0 2.5 2.5h5.417a2.5 2.5 0 0 0 2.5-2.5V8.958a2.5 2.5 0 0 0-2.5-2.5Z" />
-    <path
-      clipRule="evenodd"
-      d="M11.667 3.125c.517 0 .986.21 1.325.55.34.338.55.807.55 1.325v1.458H8.333c-.485 0-.927.185-1.26.487-.343.312-.57.75-.609 1.24l-.005 5.357H5a1.87 1.87 0 0 1-1.326-.55 1.87 1.87 0 0 1-.549-1.325V5c0-.518.21-.987.55-1.326.338-.34.807-.549 1.325-.549h6.667Z"
-    />
-  </g>,
+  <path d={actionIconPaths.duplicate} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
@@ -592,10 +574,7 @@ export const checkIcon = createIcon(
 );
 
 export const LinkIcon = createIcon(
-  <g strokeWidth="1.25">
-    <path d="M8.333 11.667a2.917 2.917 0 0 0 4.167 0l3.333-3.334a2.946 2.946 0 1 0-4.166-4.166l-.417.416" />
-    <path d="M11.667 8.333a2.917 2.917 0 0 0-4.167 0l-3.333 3.334a2.946 2.946 0 0 0 4.166 4.166l.417-.416" />
-  </g>,
+  <path d={actionIconPaths.link} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
@@ -679,9 +658,7 @@ export const zoomOut = createIcon(
   { width: 448, height: 512 },
 );
 
-export const done = createIcon(
-  "M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z",
-);
+export const done = createIcon(actionIconPaths.done);
 
 export const menu = createIcon(
   "M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z",
@@ -877,67 +854,33 @@ export const file = createIcon(
 
 // TODO barnabasmolnar/editor-redesign
 // couldn't find a new icon for this
-export const GroupIcon = React.memo(({ theme }: { theme: Theme }) =>
-  createIcon(
-    <>
-      <path d="M25 26H111V111H25" fill={iconFillColor(theme)} />
-      <path
-        d="M25 111C25 80.2068 25 49.4135 25 26M25 26C48.6174 26 72.2348 26 111 26H25ZM25 26C53.3671 26 81.7343 26 111 26H25ZM111 26C111 52.303 111 78.606 111 111V26ZM111 26C111 51.2947 111 76.5893 111 111V26ZM111 111C87.0792 111 63.1585 111 25 111H111ZM111 111C87.4646 111 63.9293 111 25 111H111ZM25 111C25 81.1514 25 51.3028 25 26V111Z"
-        stroke={iconFillColor(theme)}
-        strokeWidth="2"
-      />
-      <path d="M100 100H160V160H100" fill={iconFillColor(theme)} />
-      <path
-        d="M100 160C100 144.106 100 128.211 100 100M100 100C117.706 100 135.412 100 160 100H100ZM100 100C114.214 100 128.428 100 160 100H100ZM160 100C160 120.184 160 140.369 160 160V100ZM160 100C160 113.219 160 126.437 160 160V100ZM160 160C145.534 160 131.068 160 100 160H160ZM160 160C143.467 160 126.934 160 100 160H160ZM100 160C100 143.661 100 127.321 100 100V160Z"
-        stroke={iconFillColor(theme)}
-        strokeWidth="2"
-      />
-      <g
-        fill={handlerColor(theme)}
-        stroke={iconFillColor(theme)}
-        strokeWidth="6"
-      >
-        <rect x="2.5" y="2.5" width="30" height="30" />
-        <rect x="2.5" y="149.5" width="30" height="30" />
-        <rect x="147.5" y="149.5" width="30" height="30" />
-        <rect x="147.5" y="2.5" width="30" height="30" />
-      </g>
-    </>,
-    { width: 182, height: 182, mirror: true },
-  ),
-);
+const createGroupIcon = (name: keyof typeof groupHandles) =>
+  React.memo(({ theme }: { theme: Theme }) =>
+    createIcon(
+      <>
+        {groupPaths.map((d, index) =>
+          index % 2 === 0 ? (
+            <path key={d} d={d} fill={iconFillColor(theme)} />
+          ) : (
+            <path key={d} d={d} stroke={iconFillColor(theme)} strokeWidth="2" />
+          ),
+        )}
+        <g
+          fill={handlerColor(theme)}
+          stroke={iconFillColor(theme)}
+          strokeWidth="6"
+        >
+          {groupHandles[name].map(([x, y]) => (
+            <rect key={`${x}-${y}`} x={x} y={y} width="30" height="30" />
+          ))}
+        </g>
+      </>,
+      { width: 182, height: 182, mirror: true },
+    ),
+  );
 
-export const UngroupIcon = React.memo(({ theme }: { theme: Theme }) =>
-  createIcon(
-    <>
-      <path d="M25 26H111V111H25" fill={iconFillColor(theme)} />
-      <path
-        d="M25 111C25 80.2068 25 49.4135 25 26M25 26C48.6174 26 72.2348 26 111 26H25ZM25 26C53.3671 26 81.7343 26 111 26H25ZM111 26C111 52.303 111 78.606 111 111V26ZM111 26C111 51.2947 111 76.5893 111 111V26ZM111 111C87.0792 111 63.1585 111 25 111H111ZM111 111C87.4646 111 63.9293 111 25 111H111ZM25 111C25 81.1514 25 51.3028 25 26V111Z"
-        stroke={iconFillColor(theme)}
-        strokeWidth="2"
-      />
-      <path d="M100 100H160V160H100" fill={iconFillColor(theme)} />
-      <path
-        d="M100 160C100 144.106 100 128.211 100 100M100 100C117.706 100 135.412 100 160 100H100ZM100 100C114.214 100 128.428 100 160 100H100ZM160 100C160 120.184 160 140.369 160 160V100ZM160 100C160 113.219 160 126.437 160 160V100ZM160 160C145.534 160 131.068 160 100 160H160ZM160 160C143.467 160 126.934 160 100 160H160ZM100 160C100 143.661 100 127.321 100 100V160Z"
-        stroke={iconFillColor(theme)}
-        strokeWidth="2"
-      />
-      <g
-        fill={handlerColor(theme)}
-        stroke={iconFillColor(theme)}
-        strokeWidth="6"
-      >
-        <rect x="2.5" y="2.5" width="30" height="30" />
-        <rect x="78.5" y="149.5" width="30" height="30" />
-        <rect x="147.5" y="149.5" width="30" height="30" />
-        <rect x="147.5" y="78.5" width="30" height="30" />
-        <rect x="105.5" y="2.5" width="30" height="30" />
-        <rect x="2.5" y="102.5" width="30" height="30" />
-      </g>
-    </>,
-    { width: 182, height: 182, mirror: true },
-  ),
-);
+export const GroupIcon = createGroupIcon("group");
+export const UngroupIcon = createGroupIcon("ungroup");
 
 export const FillZigZagIcon = createIcon(
   <g strokeWidth={1.25}>
@@ -2194,12 +2137,7 @@ export const magnetIcon = createIcon(
 );
 
 export const minimapIcon = createIcon(
-  <g strokeWidth={1.25}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" />
-    <path d="M9 4v13" />
-    <path d="M15 7v13" />
-  </g>,
+  <path d={actionIconPaths.minimap} strokeWidth="1.5" />,
   tablerIconProps,
 );
 
@@ -2257,12 +2195,7 @@ export const gridIcon = createIcon(
 );
 
 export const lineEditorIcon = createIcon(
-  <g strokeWidth={1.5}>
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M17 3m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
-    <path d="M3 17m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
-    <path d="M17 5c-6.627 0 -12 5.373 -12 12" />
-  </g>,
+  <path d={actionIconPaths.lineEditor} strokeWidth="1.5" />,
   tablerIconProps,
 );
 
@@ -2320,11 +2253,7 @@ export const upIcon = createIcon(
 );
 
 export const cropIcon = createIcon(
-  <g strokeWidth="1.25">
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M8 5v10a1 1 0 0 0 1 1h10" />
-    <path d="M5 8h10a1 1 0 0 1 1 1v10" />
-  </g>,
+  <path d={actionIconPaths.crop} strokeWidth="1.25" />,
   tablerIconProps,
 );
 

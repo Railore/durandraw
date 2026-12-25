@@ -130,6 +130,20 @@ try {
     const secondGap = right.x - middle.x - middle.width;
     return firstGap > 0 && Math.abs(firstGap - secondGap) < 0.01;
   });
+  const clickAction = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await clickAction("Group selection");
+  await page.waitForFunction(() =>
+    window.h.elements.every((el) => el.groupIds.length === 1),
+  );
+  await clickAction("Ungroup selection");
+  await page.waitForFunction(() =>
+    window.h.elements.every((el) => !el.groupIds.length),
+  );
+  await clickAction("Duplicate");
+  await count(6);
+  await clickAction("Delete");
+  await count(3);
   assert.deepEqual(errors, []);
 
   process.stdout.write(

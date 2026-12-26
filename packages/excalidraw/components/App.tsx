@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import throttle from "lodash.throttle";
-import React from "react";
 import { rough } from "@excalidraw/sloppy";
 import { nanoid } from "nanoid";
 
@@ -319,7 +318,6 @@ import { ElementCanvasButtons } from "../components/ElementCanvasButtons";
 import { LaserTrails } from "../laserTrails";
 import { RemoteCursors } from "../remoteCursors";
 import { frameTime, RemoteTransforms } from "../remoteTransforms";
-import { withBatchedUpdates, withBatchedUpdatesThrottled } from "../reactUtils";
 import { isOverScrollBars } from "../scene/scrollbars";
 import { CollabLassoTrails, LassoTrail } from "../lasso";
 import { EraserTrail } from "../eraser";
@@ -400,6 +398,8 @@ import {
   ExcalidrawAppStateContext,
   ExcalidrawAPIContext,
 } from "./App.context";
+
+import type React from "react";
 
 import type { ExcalidrawLibraryIds } from "../data/types";
 
@@ -493,7 +493,8 @@ class App extends EditorRenderController {
     editorInterfaceContextInitialValue,
   );
 
-  private excalidrawContainerRef = React.createRef<HTMLDivElement>();
+  private readonly excalidrawContainerRef: { current: HTMLDivElement | null } =
+    { current: null };
   private zenModeTransitionTimer = 0;
 
   public get ownerDocument(): Document {
@@ -2768,7 +2769,7 @@ class App extends EditorRenderController {
     });
   };
 
-  public syncActionResult = withBatchedUpdates((actionResult: ActionResult) => {
+  public syncActionResult = this.batchEvent((actionResult: ActionResult) => {
     if (this.unmounted || actionResult === false) {
       return;
     }
@@ -2863,7 +2864,7 @@ class App extends EditorRenderController {
 
   // Lifecycle
 
-  private onBlur = withBatchedUpdates(() => {
+  private onBlur = this.batchEvent(() => {
     this.pan.setSpaceHeld(false);
     this.modifiers.reset();
     this.setState({
@@ -3199,7 +3200,7 @@ class App extends EditorRenderController {
    * Resets scene & history.
    * ! Do not use to clear scene user action !
    */
-  private resetScene = withBatchedUpdates(
+  private resetScene = this.batchEvent(
     (opts?: { resetLoadingState: boolean }) => {
       this.elementRenderOverrides = new Map();
       this.elementRenderOffsets = new Map();
@@ -3635,7 +3636,7 @@ class App extends EditorRenderController {
     this.ownerDocument.documentElement.style.overscrollBehaviorX = "";
   }
 
-  private onResize = withBatchedUpdates(() => {
+  private onResize = this.batchEvent(() => {
     this.scene
       .getElementsIncludingDeleted()
       .forEach((element) => ShapeCache.delete(element));
@@ -4545,7 +4546,7 @@ class App extends EditorRenderController {
    * adds supplied files to existing files in the appState.
    * NOTE if file already exists in editor state, the file data is not updated
    * */
-  public addFiles: ExcalidrawImperativeAPI["addFiles"] = withBatchedUpdates(
+  public addFiles: ExcalidrawImperativeAPI["addFiles"] = this.batchEvent(
     (files) => {
       const { addedFiles } = this.addMissingFiles(files);
 
@@ -4598,7 +4599,7 @@ class App extends EditorRenderController {
   /**
    * Update the scene with new elements, appState or collaborators.
    */
-  public updateScene = withBatchedUpdates(
+  public updateScene = this.batchEvent(
     <K extends keyof AppState>(sceneData: {
       elements?: SceneData["elements"];
       appState?: Pick<AppState, K> | null;
@@ -4815,15 +4816,13 @@ class App extends EditorRenderController {
     return !!nextName;
   };
 
-  private updateCurrentCursorPosition = withBatchedUpdates(
-    (event: MouseEvent) => {
-      this.viewport.lastPosition.x = event.clientX;
-      this.viewport.lastPosition.y = event.clientY;
-    },
-  );
+  private updateCurrentCursorPosition = this.batchEvent((event: MouseEvent) => {
+    this.viewport.lastPosition.x = event.clientX;
+    this.viewport.lastPosition.y = event.clientY;
+  });
 
   // Input handling
-  private onKeyDown = withBatchedUpdates(
+  private onKeyDown = this.batchEvent(
     (event: React.KeyboardEvent | KeyboardEvent) => {
       if (!this.isInteractionEnabled()) {
         return;
@@ -5335,7 +5334,7 @@ class App extends EditorRenderController {
     },
   );
 
-  private onKeyUp = withBatchedUpdates((event: KeyboardEvent) => {
+  private onKeyUp = this.batchEvent((event: KeyboardEvent) => {
     this.modifiers.sync(event);
     if (!this.isInteractionEnabled()) {
       return;
@@ -5626,7 +5625,7 @@ class App extends EditorRenderController {
   };
 
   // fires only on Safari
-  private onGestureStart = withBatchedUpdates((event: GestureEvent) => {
+  private onGestureStart = this.batchEvent((event: GestureEvent) => {
     if (!this.isNavigationEnabled()) {
       return;
     }
@@ -5644,7 +5643,7 @@ class App extends EditorRenderController {
   });
 
   // fires only on Safari
-  private onGestureChange = withBatchedUpdates((event: GestureEvent) => {
+  private onGestureChange = this.batchEvent((event: GestureEvent) => {
     if (!this.isNavigationEnabled()) {
       return;
     }
@@ -5685,7 +5684,7 @@ class App extends EditorRenderController {
   });
 
   // fires only on Safari
-  private onGestureEnd = withBatchedUpdates((event: GestureEvent) => {
+  private onGestureEnd = this.batchEvent((event: GestureEvent) => {
     if (!this.isNavigationEnabled()) {
       return;
     }
@@ -7976,7 +7975,7 @@ class App extends EditorRenderController {
     isDraggingScrollBar = true;
     pointerDownState.lastCoords.x = event.clientX;
     pointerDownState.lastCoords.y = event.clientY;
-    const onPointerMove = withBatchedUpdatesThrottled((event: PointerEvent) => {
+    const onPointerMove = this.batchFrameEvent((event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof this.ownerWindow.HTMLElement)) {
         return;
@@ -7984,7 +7983,7 @@ class App extends EditorRenderController {
 
       this.handlePointerMoveOverScrollbars(event, pointerDownState);
     }, this.ownerWindow);
-    const onPointerUp = withBatchedUpdates(() => {
+    const onPointerUp = this.batchEvent(() => {
       this.host.setPointerUp(null);
       isDraggingScrollBar = false;
       this.cursor.applyForTool();
@@ -8716,7 +8715,7 @@ class App extends EditorRenderController {
   private onKeyDownFromPointerDownHandler(
     pointerDownState: PointerDownState,
   ): (event: KeyboardEvent) => void {
-    return withBatchedUpdates((event: KeyboardEvent) => {
+    return this.batchEvent((event: KeyboardEvent) => {
       if (this.selectionTool.maybeHandleResize(pointerDownState, event)) {
         return;
       }
@@ -8727,7 +8726,7 @@ class App extends EditorRenderController {
   private onKeyUpFromPointerDownHandler(
     pointerDownState: PointerDownState,
   ): (event: KeyboardEvent) => void {
-    return withBatchedUpdates((event: KeyboardEvent) => {
+    return this.batchEvent((event: KeyboardEvent) => {
       // Prevents focus from escaping excalidraw tab
       if (event.key === KEYS.ALT) {
         event.preventDefault();
@@ -8742,7 +8741,7 @@ class App extends EditorRenderController {
   private onPointerMoveFromPointerDownHandler(
     pointerDownState: PointerDownState,
   ) {
-    return withBatchedUpdatesThrottled((event: PointerEvent) => {
+    return this.batchFrameEvent((event: PointerEvent) => {
       if (this.state.openDialog?.name === "elementLinkSelector") {
         return;
       }
@@ -9215,7 +9214,7 @@ class App extends EditorRenderController {
   private onPointerUpFromPointerDownHandler(
     pointerDownState: PointerDownState,
   ): (event: PointerEvent) => void {
-    return withBatchedUpdates((childEvent: PointerEvent) => {
+    return this.batchEvent((childEvent: PointerEvent) => {
       const elementsMap = this.scene.getNonDeletedElementsMap();
 
       this.removePointer(childEvent);
@@ -11059,7 +11058,7 @@ declare global {
       scene: Scene;
       elements: readonly ExcalidrawElement[];
       state: AppState;
-      setState: React.Component<any, AppState>["setState"];
+      setState: App["setState"];
       watchState: (prev: any, next: any) => void | undefined;
       app: InstanceType<typeof App>;
       history: History;

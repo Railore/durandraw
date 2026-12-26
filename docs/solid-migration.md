@@ -79,7 +79,7 @@ The static and interactive canvas controllers own rendering inputs, animation sc
 
 The file-drop overlay runs as a Solid view. It listens to the editor container and its owner document, and releases those subscriptions when the view is disposed. The existing React parent controls whether to mount it in the current editor mode. File decoding, scene replacement, Shift-to-append and the resulting undo transactions stay in the editor.
 
-The toolbar hint renders in Solid and subscribes directly to the editor's modifier events and locale changes. The editor's synchronous update requests now go through the render host, preserving when input handlers see updated state and layout.
+The toolbar hint renders in Solid and subscribes directly to the editor's modifier events and locale changes. The editor routes synchronous updates and input batches through the render host, preserving when handlers see updated state and layout. Frame throttling uses the editor's owner window and can still flush the last move before zoom or release.
 
 ## Phase 6: action panels
 
@@ -107,8 +107,9 @@ Each comparison alternated six runs per build against `39c04d3` on the same host
 | --- | --- | --- | --- |
 | `7eef98b` (workspace and canvas controllers) | 7.7 → 8.0 ms | 16.3 → 17.2 ms | 0 → 0 |
 | `6604ca6` (history and zoom controls) | 7.6 → 7.6 ms | 16.7 → 15.7 ms | 0 → 0 |
+| `79f5eb7` (static canvas and preview in Solid) | 7.3 → 7.3 ms | 15.9 → 15.3 ms | 0 → 0 |
 
-The first comparison flagged a 5.5% p95 regression. The second comparison did not show a statistically significant difference in p95 (p = 0.132). These measurements do not isolate the effect of any single change. The first mixed build also transferred about 20 KiB more JavaScript at startup. Repeat the full comparison when the remaining React UI is removed.
+The first comparison flagged a 5.5% p95 regression. The second comparison did not show a statistically significant difference in p95 (p = 0.132). The `79f5eb7` comparison found a 3.5% lower pan/zoom p95 (p = 0.009). Median drag redraw-start p95 was 11.2 → 11.3 ms (p = 0.394). Empty startup was 2,199 → 2,245 ms (p = 0.009) and large-scene startup was 2,524 → 2,541 ms (p = 0.394). The mixed build transferred 35.8 KiB more JavaScript at startup and retained 185.4 KiB more JS heap for the large scene. These measurements do not isolate the effect of any single change. Repeat the full comparison when the remaining React UI is removed.
 
 ## Migration boundaries
 

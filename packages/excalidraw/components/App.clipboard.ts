@@ -43,7 +43,6 @@ import {
   isMaybeMermaidDefinition,
   MERMAID_TO_EXCALIDRAW_CONFIG,
 } from "../mermaid";
-import { withBatchedUpdates } from "../reactUtils";
 import { scrollBoundsIntoView } from "../viewport";
 
 import type React from "react";
@@ -78,14 +77,22 @@ export class AppClipboard {
    */
   private pasteToast: AppState["toast"] = null;
 
+  readonly onCut: (event: ClipboardEvent) => void;
+  readonly onCopy: (event: ClipboardEvent) => void;
+  readonly pasteFromClipboard: (event: ClipboardEvent) => void;
+
   constructor(
     private app: App,
     private dependencies: AppClipboardDependencies,
-  ) {}
+  ) {
+    this.onCut = app.batchEvent(this.handleCut);
+    this.onCopy = app.batchEvent(this.handleCopy);
+    this.pasteFromClipboard = app.batchEvent(this.handlePaste);
+  }
 
   // Copy/paste
 
-  public onCut = withBatchedUpdates((event: ClipboardEvent) => {
+  private handleCut = (event: ClipboardEvent) => {
     if (!this.app.isInteractionEnabled()) {
       return;
     }
@@ -98,9 +105,9 @@ export class AppClipboard {
     this.app.actionManager.executeAction(actionCut, "keyboard", event);
     event.preventDefault();
     event.stopPropagation();
-  });
+  };
 
-  public onCopy = withBatchedUpdates((event: ClipboardEvent) => {
+  private handleCopy = (event: ClipboardEvent) => {
     if (!this.app.isInteractionEnabled()) {
       return;
     }
@@ -113,7 +120,7 @@ export class AppClipboard {
     this.app.actionManager.executeAction(actionCopy, "keyboard", event);
     event.preventDefault();
     event.stopPropagation();
-  });
+  };
 
   // TODO: Cover with tests
   private async insertClipboardContent(
@@ -321,71 +328,69 @@ export class AppClipboard {
     IS_PLAIN_PASTE = false;
   };
 
-  public pasteFromClipboard = withBatchedUpdates(
-    async (event: ClipboardEvent) => {
-      if (!this.app.isInteractionEnabled()) {
-        return;
-      }
+  private handlePaste = async (event: ClipboardEvent) => {
+    if (!this.app.isInteractionEnabled()) {
+      return;
+    }
 
-      const isPlainPaste = !!IS_PLAIN_PASTE;
+    const isPlainPaste = !!IS_PLAIN_PASTE;
 
-      // #686
-      const target = this.app.ownerDocument.activeElement;
-      const isExcalidrawActive = this.dependencies
-        .getContainer()
-        ?.contains(target);
-      if (event && !isExcalidrawActive) {
-        return;
-      }
+    // #686
+    const target = this.app.ownerDocument.activeElement;
+    const isExcalidrawActive = this.dependencies
+      .getContainer()
+      ?.contains(target);
+    if (event && !isExcalidrawActive) {
+      return;
+    }
 
-      const elementUnderCursor = this.app.ownerDocument.elementFromPoint(
-        this.app.viewport.lastPosition.x,
-        this.app.viewport.lastPosition.y,
-      );
-      if (
-        event &&
-        (!(
-          elementUnderCursor instanceof this.app.ownerWindow.HTMLCanvasElement
-        ) ||
-          isWritableElement(target))
-      ) {
-        return;
-      }
+    const elementUnderCursor = this.app.ownerDocument.elementFromPoint(
+      this.app.viewport.lastPosition.x,
+      this.app.viewport.lastPosition.y,
+    );
+    if (
+      event &&
+      (!(
+        elementUnderCursor instanceof this.app.ownerWindow.HTMLCanvasElement
+      ) ||
+        isWritableElement(target))
+    ) {
+      return;
+    }
 
-      // must be called in the same frame (thus before any awaits) as the paste
-      // event else some browsers (FF...) will clear the clipboardData
-      // (something something security)
-      const dataTransferList = await parseDataTransferEvent(event);
+    // must be called in the same frame (thus before any awaits) as the paste
+    // event else some browsers (FF...) will clear the clipboardData
+    // (something something security)
+    const dataTransferList = await parseDataTransferEvent(event);
 
-      const filesList = dataTransferList.getFiles();
+    const filesList = dataTransferList.getFiles();
 
-      const data = await parseClipboard(dataTransferList, isPlainPaste);
+    const data = await parseClipboard(dataTransferList, isPlainPaste);
 
-      // the offer for the text pasted before is for the last paste only
-      if (this.pasteToast && this.app.state.toast === this.pasteToast) {
-        this.app.setToast(null);
-      }
-      this.pasteToast = null;
+    // the offer for the text pasted before is for the last paste only
+    if (this.pasteToast && this.app.state.toast === this.pasteToast) {
+      this.app.setToast(null);
+    }
+    this.pasteToast = null;
 
-      if (this.app.props.onPaste) {
-        try {
-          if ((await this.app.props.onPaste(data, event)) === false) {
-            return;
-          }
-        } catch (error: any) {
-          console.error(error);
+    if (this.app.props.onPaste) {
+      try {
+        if ((await this.app.props.onPaste(data, event)) === false) {
+          return;
         }
+      } catch (error: any) {
+        console.error(error);
       }
+    }
 
-      await this.insertClipboardContent(data, filesList, isPlainPaste);
+    await this.insertClipboardContent(data, filesList, isPlainPaste);
 
-      this.app.setActiveTool(
-        { type: this.app.state.preferredSelectionTool.type },
-        { keepSelection: true },
-      );
-      event?.preventDefault();
-    },
-  );
+    this.app.setActiveTool(
+      { type: this.app.state.preferredSelectionTool.type },
+      { keepSelection: true },
+    );
+    event?.preventDefault();
+  };
 
   // TODO rewrite this to paste both text & images at the same time if
   // pasted data contains both

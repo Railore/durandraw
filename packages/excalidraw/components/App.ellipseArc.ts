@@ -35,7 +35,6 @@ import {
   getEllipseArcSideCursor,
   isEllipseArcThin,
 } from "../ellipseArcSide";
-import { withBatchedUpdates, withBatchedUpdatesThrottled } from "../reactUtils";
 
 import type { EllipseArcSide } from "../ellipseArcSide";
 import type { ArcUnit } from "../ellipseArcUnit";
@@ -278,7 +277,7 @@ export class AppEllipseArc {
     let lastPointer: Readonly<{ clientX: number; clientY: number }> =
       pointerDownEvent;
 
-    const onPointerMove = withBatchedUpdatesThrottled((event: PointerEvent) => {
+    const onPointerMove = app.batchFrameEvent((event: PointerEvent) => {
       lastPointer = event;
       const latestElement = app.scene
         .getNonDeletedElementsMap()
@@ -353,7 +352,7 @@ export class AppEllipseArc {
       );
     }, app.ownerWindow);
 
-    const onPointerUp = withBatchedUpdates((event?: PointerEvent) => {
+    const onPointerUp = app.batchEvent((event?: PointerEvent) => {
       app.host.setPointerUp(null);
       app.ownerWindow.removeEventListener(EVENT.POINTER_MOVE, onPointerMove);
       app.ownerWindow.removeEventListener(EVENT.POINTER_UP, onPointerUp);

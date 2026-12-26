@@ -1,5 +1,5 @@
 import React from "react";
-import { flushSync } from "react-dom";
+import { flushSync, unstable_batchedUpdates } from "react-dom";
 
 import App from "./App";
 
@@ -16,6 +16,7 @@ export class ReactEditorHost extends React.Component<AppProps, AppState> {
       getState: () => this.state,
       setState: (update, callback) => this.setState(update, callback),
       requestRender: () => this.forceUpdate(),
+      batchUpdates: unstable_batchedUpdates,
       flushUpdates: flushSync,
     });
     this.state = this.editor.state;

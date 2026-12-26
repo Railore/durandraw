@@ -1,7 +1,6 @@
 import { CLASSES, KEYS, MIN_ZOOM, ZOOM_STEP } from "@excalidraw/common";
 
 import { resolveInputDevice } from "../appState";
-import { withBatchedUpdates } from "../reactUtils";
 import { getNormalizedZoom } from "../scene";
 import { getViewportForZoomWithScrollConstraints } from "../viewport";
 
@@ -19,7 +18,11 @@ const WHEEL_BUTTON_MASK = 4;
  * ctrl/cmd+shift+wheel pans vertically.
  */
 export class AppWheel {
-  constructor(private app: App) {}
+  readonly handle: (event: WheelEvent) => void;
+
+  constructor(private app: App) {
+    this.handle = app.batchEvent(this.handleWheel);
+  }
 
   /** the editor surfaces whose wheel input the editor consumes; everywhere
    * else (menus, sidebars, …) the DOM keeps scrolling. The frame-name labels
@@ -35,7 +38,7 @@ export class AppWheel {
     );
   };
 
-  handle = withBatchedUpdates((event: WheelEvent) => {
+  private handleWheel = (event: WheelEvent) => {
     // NOTE no preventDefault so the page can scroll over the editor
     if (!this.app.isNavigationEnabled()) {
       return;
@@ -106,7 +109,7 @@ export class AppWheel {
       scrollX: scrollX - deltaX / zoom.value,
       scrollY: scrollY - deltaY / zoom.value,
     }));
-  });
+  };
 
   /**
    * Prevents the browser's own zoom over the non-interactive editor while

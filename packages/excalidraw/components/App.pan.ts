@@ -1,7 +1,6 @@
 import { CURSOR_TYPE, EVENT, POINTER_BUTTON } from "@excalidraw/common";
 
 import { isHandToolActive } from "../appState";
-import { withBatchedUpdates, withBatchedUpdatesThrottled } from "../reactUtils";
 
 import type React from "react";
 
@@ -103,20 +102,18 @@ export class AppPan {
     // a new press supersedes whatever the previous session left pending
     this.suppressNextContextMenu = false;
     const isSecondary = event.button === POINTER_BUTTON.SECONDARY;
-    if (
-      !(
-        this.dependencies.getPointerCount() <= 1 &&
-        (((event.button === POINTER_BUTTON.WHEEL ||
-          isSecondary ||
-          (event.button === POINTER_BUTTON.MAIN && this.spaceHeld) ||
-          isHandToolActive(app.state)) &&
-          // reachable while non-interactive when the active tool is allowed
-          // via `interaction.enabled.tools` — panning must remain gated on
-          // `navigation` then
-          (app.isInteractionEnabled() || app.isNavigationEnabled())) ||
-          (app.state.viewModeEnabled && !app.isActiveToolPointerCapturing()))
-      )
-    ) {
+    if (!(
+      this.dependencies.getPointerCount() <= 1 &&
+      (((event.button === POINTER_BUTTON.WHEEL ||
+        isSecondary ||
+        (event.button === POINTER_BUTTON.MAIN && this.spaceHeld) ||
+        isHandToolActive(app.state)) &&
+        // reachable while non-interactive when the active tool is allowed
+        // via `interaction.enabled.tools` — panning must remain gated on
+        // `navigation` then
+        (app.isInteractionEnabled() || app.isNavigationEnabled())) ||
+        (app.state.viewModeEnabled && !app.isActiveToolPointerCapturing()))
+    )) {
       return false;
     }
     this.active = true;
@@ -145,7 +142,7 @@ export class AppPan {
     }
     const { clientX: startX, clientY: startY } = event;
     let { clientX: lastX, clientY: lastY } = event;
-    const onPointerMove = withBatchedUpdatesThrottled((event: PointerEvent) => {
+    const onPointerMove = app.batchFrameEvent((event: PointerEvent) => {
       if (this.secondary && !this.secondary.engaged) {
         // a right-click until the pointer travels far enough for a drag
         if (
@@ -219,64 +216,62 @@ export class AppPan {
       }));
     }, app.ownerWindow);
     this.pendingMoveFlush = onPointerMove.flush;
-    const teardown = withBatchedUpdates(
-      (upEvent?: PointerEvent | FocusEvent) => {
-        const { secondary } = this;
-        this.teardown = null;
-        this.pendingMoveFlush = null;
-        this.active = false;
-        this.secondary = null;
-        if (secondary?.engaged && !secondary.nativeMenuSeen) {
-          // a drag: the platform's `contextmenu` still to come is no click
-          this.suppressNextContextMenu = true;
-        }
-        if (!this.spaceHeld) {
-          app.cursor.reset();
-        }
-        app.setState(
-          {
-            cursorButton: "up",
-          },
-          // Wait for the trailing pan move to commit before converting the
-          // pointer to scene coordinates or starting the snap-back.
-          () => {
-            // Missing-pointerup cleanup can run during a new press. Don't
-            // overwrite the newer button state with this pan's release.
-            if (app.state.cursorButton === "up") {
-              const pointer =
-                upEvent && "clientX" in upEvent
-                  ? upEvent
-                  : { clientX: lastX, clientY: lastY };
-              app.savePointer(pointer.clientX, pointer.clientY, "up");
-            }
-            app.viewport.releaseOverscroll();
-          },
-        );
-        app.ownerWindow.removeEventListener(EVENT.POINTER_MOVE, onPointerMove);
-        app.ownerWindow.removeEventListener(EVENT.POINTER_UP, teardown);
-        app.ownerWindow.removeEventListener(EVENT.BLUR, teardown);
-        onPointerMove.flush();
+    const teardown = app.batchEvent((upEvent?: PointerEvent | FocusEvent) => {
+      const { secondary } = this;
+      this.teardown = null;
+      this.pendingMoveFlush = null;
+      this.active = false;
+      this.secondary = null;
+      if (secondary?.engaged && !secondary.nativeMenuSeen) {
+        // a drag: the platform's `contextmenu` still to come is no click
+        this.suppressNextContextMenu = true;
+      }
+      if (!this.spaceHeld) {
+        app.cursor.reset();
+      }
+      app.setState(
+        {
+          cursorButton: "up",
+        },
+        // Wait for the trailing pan move to commit before converting the
+        // pointer to scene coordinates or starting the snap-back.
+        () => {
+          // Missing-pointerup cleanup can run during a new press. Don't
+          // overwrite the newer button state with this pan's release.
+          if (app.state.cursorButton === "up") {
+            const pointer =
+              upEvent && "clientX" in upEvent
+                ? upEvent
+                : { clientX: lastX, clientY: lastY };
+            app.savePointer(pointer.clientX, pointer.clientY, "up");
+          }
+          app.viewport.releaseOverscroll();
+        },
+      );
+      app.ownerWindow.removeEventListener(EVENT.POINTER_MOVE, onPointerMove);
+      app.ownerWindow.removeEventListener(EVENT.POINTER_UP, teardown);
+      app.ownerWindow.removeEventListener(EVENT.BLUR, teardown);
+      onPointerMove.flush();
 
-        // released without a drag: a right-click. Where the platform's
-        // `contextmenu` came with the press it was swallowed, so the menu
-        // opens here, at the release point; where it is still to come it
-        // opens the menu itself, as it always has
-        if (
-          secondary &&
-          !secondary.engaged &&
-          secondary.nativeMenuSeen &&
-          upEvent &&
-          "clientX" in upEvent
-        ) {
-          app.contextMenu.open({
-            clientX: upEvent.clientX,
-            clientY: upEvent.clientY,
-            button: upEvent.button,
-            pointerType: upEvent.pointerType,
-          });
-        }
-      },
-    );
+      // released without a drag: a right-click. Where the platform's
+      // `contextmenu` came with the press it was swallowed, so the menu
+      // opens here, at the release point; where it is still to come it
+      // opens the menu itself, as it always has
+      if (
+        secondary &&
+        !secondary.engaged &&
+        secondary.nativeMenuSeen &&
+        upEvent &&
+        "clientX" in upEvent
+      ) {
+        app.contextMenu.open({
+          clientX: upEvent.clientX,
+          clientY: upEvent.clientY,
+          button: upEvent.button,
+          pointerType: upEvent.pointerType,
+        });
+      }
+    });
     this.teardown = teardown;
     app.ownerWindow.addEventListener(EVENT.BLUR, teardown);
     app.ownerWindow.addEventListener(EVENT.POINTER_MOVE, onPointerMove, {

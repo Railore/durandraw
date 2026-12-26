@@ -1,3 +1,5 @@
+import { throttleRAF } from "@excalidraw/common";
+
 import type { AppProps, AppState } from "../types";
 
 type UpdateState = <Key extends keyof AppState>(
@@ -17,6 +19,7 @@ export type EditorRenderHost = {
   getState: () => AppState | null | undefined;
   setState: UpdateState;
   requestRender: () => void;
+  batchUpdates: (update: () => void) => void;
   flushUpdates: (update: () => void) => void;
 };
 
@@ -43,6 +46,20 @@ export class EditorRenderController {
 
   public requestRender() {
     this.renderHost.requestRender();
+  }
+
+  /** Wrap an input or API callback in the mounted host's update batch. */
+  public batchEvent<Args extends unknown[]>(handle: (...args: Args) => void) {
+    return (...args: Args) => {
+      this.renderHost.batchUpdates(() => handle(...args));
+    };
+  }
+
+  public batchFrameEvent<Args extends unknown[]>(
+    handle: (...args: Args) => void,
+    ownerWindow: Window,
+  ) {
+    return throttleRAF(this.batchEvent(handle), ownerWindow);
   }
 
   /** Apply edits before the current input handler next reads state or layout. */

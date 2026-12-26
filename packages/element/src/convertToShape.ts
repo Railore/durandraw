@@ -770,7 +770,7 @@ const isDrawShapePreviewEqual = (
 };
 
 // Append to the trail and recompute the shape preview. This runs inside
-// withBatchedUpdatesThrottled (throttleRAF), so it fires at most once per
+// throttleRAF, so it fires at most once per
 // animation frame regardless of raw pointermove rate.
 /** What live shape recognition needs from the editor. */
 export type ShapeRecognitionHost = {

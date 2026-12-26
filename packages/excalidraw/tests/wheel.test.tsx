@@ -18,52 +18,43 @@ import { GlobalTestState } from "./test-utils";
 
 const { h } = window;
 
-// `withBatchedUpdatesThrottled` — which the drag-pan applies pointer movement
-// through, once per animation frame — is synchronous under the test setup;
-// this lets a test hold the throttled calls back until it releases the frame
-const throttle = vi.hoisted(() => {
-  const pending = new Set<() => void>();
-  return {
-    holding: false,
-    pending,
-    releaseFrame: () => {
-      const frames = [...pending];
-      pending.clear();
-      frames.forEach((frame) => frame());
-    },
-  };
-});
+// The default test throttle is synchronous; allow pan tests to hold a frame.
+const throttle = {
+  holding: false,
+  pending: new Set<() => void>(),
+  releaseFrame() {
+    const frames = [...this.pending];
+    this.pending.clear();
+    frames.forEach((frame) => frame());
+  },
+};
 
-vi.mock("../reactUtils", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../reactUtils")>();
-  const withBatchedUpdatesThrottled = (fn: (event?: unknown) => void) => {
-    const batched = actual.withBatchedUpdates(fn);
-    let run: (() => void) | null = null;
-    const frame = () => {
-      const pendingRun = run;
-      run = null;
-      pendingRun?.();
-    };
-    const ret = (event?: unknown) => {
-      if (!throttle.holding) {
-        batched(event);
-        return;
-      }
-      run = () => batched(event);
-      throttle.pending.add(frame);
-    };
-    ret.flush = () => {
-      throttle.pending.delete(frame);
-      frame();
-    };
-    ret.cancel = () => {
-      throttle.pending.delete(frame);
-      run = null;
-    };
-    return ret;
+const holdableFrame = <Args extends unknown[]>(fn: (...args: Args) => void) => {
+  const batched = h.app.batchEvent(fn);
+  let run: (() => void) | null = null;
+  const frame = () => {
+    const pendingRun = run;
+    run = null;
+    pendingRun?.();
   };
-  return { ...actual, withBatchedUpdatesThrottled };
-});
+  const ret = (...args: Args) => {
+    if (!throttle.holding) {
+      batched(...args);
+      return;
+    }
+    run = () => batched(...args);
+    throttle.pending.add(frame);
+  };
+  ret.flush = () => {
+    throttle.pending.delete(frame);
+    frame();
+  };
+  ret.cancel = () => {
+    throttle.pending.delete(frame);
+    run = null;
+  };
+  return ret;
+};
 
 // the wheel listener is attached natively on the excalidraw container (not
 // via React), so we dispatch a bubbling wheel event from the canvas
@@ -92,6 +83,7 @@ const wheelButtonPointer = {
 describe("wheel navigation", () => {
   beforeEach(async () => {
     await render(<Excalidraw />);
+    vi.spyOn(h.app, "batchFrameEvent").mockImplementation(holdableFrame);
   });
 
   it("pans on plain wheel, horizontally with shift, and zooms on ctrl/cmd+wheel", () => {

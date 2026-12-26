@@ -27,8 +27,7 @@ import type {
   PointerType,
 } from "@excalidraw/element/types";
 
-import { editorJotaiStore } from "../editor-jotai";
-import { ARC_UNITS, arcUnitAtom, arcUnitToRadians } from "../ellipseArcUnit";
+import { ARC_UNITS, readArcUnit, arcUnitToRadians } from "../ellipseArcUnit";
 import {
   getEllipseArcAngleAt,
   getEllipseArcSideAt,
@@ -100,7 +99,7 @@ export class AppEllipseArc {
    * (where it's set)
    */
   public get unit(): ArcUnit {
-    return editorJotaiStore.get(arcUnitAtom);
+    return readArcUnit();
   }
 
   /**

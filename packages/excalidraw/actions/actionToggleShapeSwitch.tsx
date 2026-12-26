@@ -2,9 +2,8 @@ import { CaptureUpdateAction } from "@excalidraw/history";
 
 import {
   getConversionTypeFromElements,
-  convertElementTypePopupAtom,
+  setConvertElementTypePopup,
 } from "../components/ConvertElementTypePopup";
-import { editorJotaiStore } from "../editor-jotai";
 
 import { register } from "./register";
 
@@ -19,7 +18,7 @@ export const actionToggleShapeSwitch = register({
   },
   keywords: ["change", "switch", "swap"],
   perform(elements, appState, _, app) {
-    editorJotaiStore.set(convertElementTypePopupAtom, {
+    setConvertElementTypePopup({
       type: "panel",
     });
 

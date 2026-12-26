@@ -1,11 +1,10 @@
 import { flushSync } from "react-dom";
 
-import { useSetAtom } from "../editor-jotai";
 import { t } from "../i18n";
 
 import { Dialog } from "./Dialog";
 import DialogActionButton from "./DialogActionButton";
-import { isLibraryMenuOpenAtom } from "./libraryMenuAtoms";
+import { setIsLibraryMenuOpen } from "./libraryMenuState";
 import {
   useExcalidrawContainer,
   useExcalidrawSetAppState,
@@ -32,7 +31,6 @@ const ConfirmDialog = (props: Props) => {
     ...rest
   } = props;
   const setAppState = useExcalidrawSetAppState();
-  const setIsLibraryMenuOpen = useSetAtom(isLibraryMenuOpenAtom);
   const { container } = useExcalidrawContainer();
 
   return (

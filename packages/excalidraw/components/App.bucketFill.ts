@@ -24,10 +24,9 @@ import type {
 } from "@excalidraw/element/types";
 
 import { actionChangeBucketFillBackgroundColor } from "../actions";
-import { editorJotaiStore } from "../editor-jotai";
 import { t } from "../i18n";
 
-import { activeEyeDropperAtom, type EyeDropperProperties } from "./EyeDropper";
+import { readActiveEyeDropper, type EyeDropperProperties } from "./EyeDropper";
 
 import type App from "./App";
 
@@ -95,7 +94,7 @@ export class AppBucketFill {
   };
 
   openTemporaryEyeDropper = () => {
-    if (editorJotaiStore.get(activeEyeDropperAtom)) {
+    if (readActiveEyeDropper()) {
       return;
     }
 
@@ -117,10 +116,7 @@ export class AppBucketFill {
   closeTemporaryEyeDropper = () => {
     const eyeDropper = this.temporaryEyeDropper;
     this.temporaryEyeDropper = null;
-    if (
-      eyeDropper &&
-      editorJotaiStore.get(activeEyeDropperAtom) === eyeDropper
-    ) {
+    if (eyeDropper && readActiveEyeDropper() === eyeDropper) {
       this.app.host.setActiveEyeDropper(null);
     }
   };
@@ -228,10 +224,10 @@ export class AppBucketFill {
       ? isFrameLikeElement(owner)
         ? owner.id
         : owner.frameId
-      : this.app.getTopLayerFrameAtSceneCoords(scenePointer)?.id ?? null;
+      : (this.app.getTopLayerFrameAtSceneCoords(scenePointer)?.id ?? null);
     const groupIds = owner
       ? owner.groupIds
-      : result.boundaryElementIds
+      : (result.boundaryElementIds
           .map((id) => elementsMap.get(id)?.groupIds)
           .filter((groupIds): groupIds is string[] => !!groupIds)
           .reduce(
@@ -240,7 +236,7 @@ export class AppBucketFill {
                 ? groupIds
                 : common.filter((groupId) => groupIds.includes(groupId)),
             null as string[] | null,
-          ) ?? [];
+          ) ?? []);
 
     const fill = newLinearElement({
       type: "line",
@@ -274,8 +270,8 @@ export class AppBucketFill {
       anchorIndex < 0
         ? null
         : result.insertion.placement === "above"
-        ? anchorIndex + 1
-        : anchorIndex,
+          ? anchorIndex + 1
+          : anchorIndex,
     );
 
     // Keep the bucket fill tool active and do NOT select the new fill, so the

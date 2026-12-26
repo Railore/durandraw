@@ -26,7 +26,7 @@ import {
 import { trackEvent } from "../analytics";
 import { TunnelsContext, useInitializeTunnels } from "../context/tunnels";
 import { UIAppStateContext } from "../context/ui-appState";
-import { useAtom, useAtomValue } from "../editor-jotai";
+import { useSolidValue } from "../hooks/useSolidValue";
 import { useToolbarFolding } from "../hooks/useToolbarFolding";
 
 import { t } from "../i18n";
@@ -52,7 +52,7 @@ import Stack from "./Stack";
 import { UserList, getUserListMinWidth } from "./UserList";
 import { PenModeButton } from "./PenModeButton";
 import { Minimap } from "./Minimap/Minimap";
-import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
+import { readSidebarDocked } from "./Sidebar/Sidebar";
 import MainMenu from "./main-menu/MainMenu";
 import { ActiveConfirmDialog } from "./ActiveConfirmDialog";
 import {
@@ -67,7 +67,11 @@ import { TTDDialog } from "./TTDDialog/TTDDialog";
 import { Stats } from "./Stats";
 import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
-import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
+import {
+  EyeDropper,
+  readActiveEyeDropper,
+  setActiveEyeDropper as setEyeDropperState,
+} from "./EyeDropper";
 import { HelpButton } from "./HelpButton";
 import { FloatingStatusStack } from "./regions/FloatingStatusStack";
 import { RegionCluster } from "./regions/RegionItems";
@@ -223,9 +227,7 @@ const LayerUI = ({
         collabMarginLeft: 8,
       };
 
-  const TunnelsJotaiProvider = tunnels.tunnelsJotai.Provider;
-
-  const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
+  const eyeDropperState = useSolidValue(readActiveEyeDropper);
 
   const renderJSONExportDialog = () => {
     if (!UIOptions.canvasActions.export) {
@@ -773,7 +775,7 @@ const LayerUI = ({
     );
   };
 
-  const isSidebarDocked = useAtomValue(isSidebarDockedAtom);
+  const isSidebarDocked = useSolidValue(readSidebarDocked);
   const isSidebarDockedAndFits = !!(
     appState.openSidebar &&
     isSidebarDocked &&
@@ -987,15 +989,13 @@ const LayerUI = ({
 
   return (
     <UIAppStateContext.Provider value={appState}>
-      <TunnelsJotaiProvider>
-        <TunnelsContext.Provider value={tunnels}>
-          <PngExportProvider
-            dialogOpen={appState.openDialog?.name === "imageExport"}
-          >
-            {layerUIJSX}
-          </PngExportProvider>
-        </TunnelsContext.Provider>
-      </TunnelsJotaiProvider>
+      <TunnelsContext.Provider value={tunnels}>
+        <PngExportProvider
+          dialogOpen={appState.openDialog?.name === "imageExport"}
+        >
+          {layerUIJSX}
+        </PngExportProvider>
+      </TunnelsContext.Provider>
     </UIAppStateContext.Provider>
   );
 };

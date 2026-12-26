@@ -297,7 +297,6 @@ import {
   Hyperlink,
 } from "../components/hyperlink/Hyperlink";
 
-import { editorJotaiStore, type WritableAtom } from "../editor-jotai";
 import { ImageSceneDataError } from "../errors";
 import {
   getSnapLinesAtPointer,
@@ -332,11 +331,12 @@ import { updateActiveTool, isSelectionLikeTool } from "../appState";
 
 import ConvertElementTypePopup, {
   getConversionTypeFromElements,
-  convertElementTypePopupAtom,
+  readConvertElementTypePopup,
+  setConvertElementTypePopup,
   convertElementTypes,
 } from "./ConvertElementTypePopup";
 
-import { activeConfirmDialogAtom } from "./ActiveConfirmDialog";
+import { setActiveConfirmDialog } from "./ActiveConfirmDialog";
 import { AppArrowText } from "./App.arrowText";
 import { AppClipboard } from "./App.clipboard";
 import { AppText } from "./App.text";
@@ -362,14 +362,14 @@ import {
 import { AppSelectionTool } from "./App.selectionTool";
 import { AppWrap } from "./App.wrap";
 import BraveMeasureTextError from "./BraveMeasureTextError";
-import { activeEyeDropperAtom } from "./EyeDropper";
+import { setActiveEyeDropper } from "./EyeDropper";
 import { FileDropOverlay } from "./FileDropOverlay";
 import { ViewportStatusBorder } from "./ViewportStatusFrame/ViewportStatusFrame";
 import LayerUI from "./LayerUI";
 import { ElementCanvasButton } from "./MagicButton";
 import { SVGLayer } from "./SVGLayer";
-import { searchItemInFocusAtom } from "./SearchMenu";
-import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
+import { setSearchFocus } from "./SearchMenu";
+import { readSidebarDocked } from "./Sidebar/Sidebar";
 import { hideTooltip } from "./Tooltip";
 import { StaticCanvas, InteractiveCanvas } from "./canvases";
 import NewElementCanvas from "./canvases/NewElementCanvas";
@@ -1030,13 +1030,9 @@ class App extends EditorRenderController {
     return props.ui !== false;
   };
 
-  updateEditorAtom = <Value, Args extends unknown[], Result>(
-    atom: WritableAtom<Value, Args, Result>,
-    ...args: Args
-  ): Result => {
-    const result = editorJotaiStore.set(atom, ...args);
+  updateEditorUI = (update: () => void) => {
+    update();
     this.triggerRender();
-    return result;
   };
 
   private onWindowMessage = (event: MessageEvent) => {
@@ -2252,7 +2248,7 @@ class App extends EditorRenderController {
     const firstSelectedElement = selectedElements[0];
 
     const showShapeSwitchPanel =
-      editorJotaiStore.get(convertElementTypePopupAtom)?.type === "panel";
+      readConvertElementTypePopup()?.type === "panel";
 
     return (
       <div
@@ -2981,9 +2977,9 @@ class App extends EditorRenderController {
 
     // These components install their own DOM listeners rather than going
     // through App's input handlers, so they must be explicitly unmounted.
-    editorJotaiStore.set(activeEyeDropperAtom, null);
+    setActiveEyeDropper(null);
     this.host.releaseEyeDropperOwnership();
-    editorJotaiStore.set(convertElementTypePopupAtom, null);
+    setConvertElementTypePopup(null);
 
     if (this.state.editingFrame) {
       const frame = this.scene.getNonDeletedElement(this.state.editingFrame);
@@ -4346,7 +4342,7 @@ class App extends EditorRenderController {
         openSidebar:
           this.state.openSidebar &&
           this.editorInterface.canFitSidebar &&
-          editorJotaiStore.get(isSidebarDockedAtom)
+          readSidebarDocked()
             ? this.state.openSidebar
             : null,
         ...getSelectionStateForElements(
@@ -4888,12 +4884,12 @@ class App extends EditorRenderController {
         // Shape switching
         if (
           (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
-          editorJotaiStore.get(convertElementTypePopupAtom)
+          readConvertElementTypePopup()
         ) {
           // only close the popup — don't fall through to deselecting (Esc)
           // or entering text/line editing (Enter)
           event.preventDefault();
-          this.updateEditorAtom(convertElementTypePopupAtom, null);
+          this.updateEditorUI(() => setConvertElementTypePopup(null));
           this.focusContainer();
           return;
         } else if (
@@ -4909,9 +4905,7 @@ class App extends EditorRenderController {
           const conversionType =
             getConversionTypeFromElements(selectedElements);
 
-          if (
-            editorJotaiStore.get(convertElementTypePopupAtom)?.type === "panel"
-          ) {
+          if (readConvertElementTypePopup()?.type === "panel") {
             if (
               convertElementTypes(this, {
                 conversionType,
@@ -4922,9 +4916,9 @@ class App extends EditorRenderController {
             }
           }
           if (conversionType) {
-            this.updateEditorAtom(convertElementTypePopupAtom, {
-              type: "panel",
-            });
+            this.updateEditorUI(() =>
+              setConvertElementTypePopup({ type: "panel" }),
+            );
           }
         }
 
@@ -5314,7 +5308,7 @@ class App extends EditorRenderController {
         event[KEYS.CTRL_OR_CMD] &&
         (event.key === KEYS.BACKSPACE || event.key === KEYS.DELETE)
       ) {
-        this.updateEditorAtom(activeConfirmDialogAtom, "clearCanvas");
+        this.updateEditorUI(() => setActiveConfirmDialog("clearCanvas"));
       }
 
       // eye dropper
@@ -7366,11 +7360,11 @@ class App extends EditorRenderController {
           },
         };
       });
-      this.updateEditorAtom(searchItemInFocusAtom, null);
+      this.updateEditorUI(() => setSearchFocus(null));
     }
 
-    if (editorJotaiStore.get(convertElementTypePopupAtom)) {
-      this.updateEditorAtom(convertElementTypePopupAtom, null);
+    if (readConvertElementTypePopup()) {
+      this.updateEditorUI(() => setConvertElementTypePopup(null));
     }
 
     // since contextMenu options are potentially evaluated on each render,

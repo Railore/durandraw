@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
+import { createSignal } from "solid-js";
 
 import { exportScene } from "../scene/export";
 
-import { atom, useAtom } from "../editor-jotai";
+import { useSolidValue } from "./useSolidValue";
 
 import type { LibraryItem } from "../types";
 
 export type SvgCache = Map<LibraryItem["id"], SVGSVGElement>;
 
-export const libraryItemSvgsCache = atom<SvgCache>(new Map());
+const [libraryItemSvgsCache, setLibraryItemSvgsCache] = createSignal<SvgCache>(
+  new Map(),
+);
+
+export { setLibraryItemSvgsCache };
 
 const exportLibraryItemToSvg = async (elements: LibraryItem["elements"]) => {
   return await exportScene({
@@ -83,7 +88,7 @@ export const useLibraryItemSvg = (
 };
 
 export const useLibraryCache = () => {
-  const [svgCache] = useAtom(libraryItemSvgsCache);
+  const svgCache = useSolidValue(libraryItemSvgsCache);
 
   const clearLibraryCache = () => svgCache.clear();
 

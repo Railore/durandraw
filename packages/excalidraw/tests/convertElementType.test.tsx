@@ -1,10 +1,10 @@
 import { KEYS, ROUNDNESS } from "@excalidraw/common";
 
 import {
-  convertElementTypePopupAtom,
+  readConvertElementTypePopup,
+  setConvertElementTypePopup,
   convertElementTypes,
 } from "../components/ConvertElementTypePopup";
-import { editorJotaiStore } from "../editor-jotai";
 import { Excalidraw } from "../index";
 
 import { API } from "./helpers/api";
@@ -56,7 +56,7 @@ describe("convert element type", () => {
 
     // the popup caches the elements by type, to switch back to them as they were
     act(() => {
-      editorJotaiStore.set(convertElementTypePopupAtom, { type: "panel" });
+      setConvertElementTypePopup({ type: "panel" });
     });
 
     let version = h.elements[0].version;
@@ -80,12 +80,12 @@ describe("convert element type", () => {
       API.setSelectedElements([rectangle]);
 
       act(() => {
-        editorJotaiStore.set(convertElementTypePopupAtom, { type: "panel" });
+        setConvertElementTypePopup({ type: "panel" });
       });
 
       Keyboard.keyPress(key);
 
-      expect(editorJotaiStore.get(convertElementTypePopupAtom)).toBe(null);
+      expect(readConvertElementTypePopup()).toBe(null);
       expect(h.state.selectedElementIds).toEqual({ [h.elements[0].id]: true });
       expect(h.state.editingTextElement).toBe(null);
       expect(h.elements.length).toBe(1);

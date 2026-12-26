@@ -1,8 +1,9 @@
-import { createIsolation } from "jotai-scope";
 import React from "react";
 import tunnel from "tunnel-rat";
 
 import { RegionRegistry } from "../components/regions/RegionRegistry";
+
+import type { Signal } from "solid-js";
 
 export type Tunnel = ReturnType<typeof tunnel>;
 
@@ -18,16 +19,12 @@ type TunnelsContextValue = {
   OverwriteConfirmDialogTunnel: Tunnel;
   /** host-registered `<Region.Item>`s */
   regions: RegionRegistry;
-  // this can be removed once we create jotai stores per each editor
-  // instance
-  tunnelsJotai: ReturnType<typeof createIsolation>;
+  hostCounts: WeakMap<object, Signal<number>>;
 };
 
 export const TunnelsContext = React.createContext<TunnelsContextValue>(null!);
 
 export const useTunnels = () => React.useContext(TunnelsContext);
-
-const tunnelsJotai = createIsolation();
 
 export const useInitializeTunnels = () => {
   return React.useMemo((): TunnelsContextValue => {
@@ -42,7 +39,7 @@ export const useInitializeTunnels = () => {
       DefaultSidebarTabTriggersTunnel: tunnel(),
       OverwriteConfirmDialogTunnel: tunnel(),
       regions: new RegionRegistry(),
-      tunnelsJotai,
+      hostCounts: new WeakMap(),
     };
   }, []);
 };

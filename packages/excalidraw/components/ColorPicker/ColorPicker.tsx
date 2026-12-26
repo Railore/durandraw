@@ -17,7 +17,7 @@ import type { ColorTuple, ColorPaletteCustom } from "@excalidraw/common";
 
 import type { ExcalidrawElement, Theme } from "@excalidraw/element/types";
 
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { t } from "../../i18n";
 import {
   useApp,
@@ -25,7 +25,10 @@ import {
   useStylesPanelMode,
 } from "../App.context";
 import { ButtonSeparator } from "../ButtonSeparator";
-import { activeEyeDropperAtom } from "../EyeDropper";
+import {
+  readActiveEyeDropper,
+  setActiveEyeDropper as setEyeDropperState,
+} from "../EyeDropper";
 import { PropertiesPopover } from "../PropertiesPopover";
 import { slashIcon, strokeIcon } from "../icons";
 import {
@@ -38,7 +41,7 @@ import { ColorInput } from "./ColorInput";
 import { Picker } from "./Picker";
 import PickerHeading from "./PickerHeading";
 import { TopPicks } from "./TopPicks";
-import { activeColorPickerSectionAtom } from "./colorPickerUtils";
+import { setActiveColorPickerSection } from "./colorPickerUtils";
 import {
   ColorPickerDnDContext,
   useColorPickerDnD,
@@ -106,9 +109,8 @@ const ColorPickerPopupContent = ({
   const stylesPanelMode = useStylesPanelMode();
   const isCompactMode = stylesPanelMode !== "full";
   const isMobileMode = stylesPanelMode === "mobile";
-  const [, setActiveColorPickerSection] = useAtom(activeColorPickerSectionAtom);
 
-  const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
+  const eyeDropperState = useSolidValue(readActiveEyeDropper);
 
   const colorInputJSX = (
     <div>
@@ -383,10 +385,10 @@ const ColorPickerComponent = ({
   // drag & drop customization starts from
   const effectiveTopPicks = customTopPicks?.length
     ? customTopPicks
-    : topPicks ??
+    : (topPicks ??
       (type === "elementStroke"
         ? DEFAULT_ELEMENT_STROKE_PICKS
-        : DEFAULT_ELEMENT_BACKGROUND_PICKS);
+        : DEFAULT_ELEMENT_BACKGROUND_PICKS));
 
   const resetTopPicks =
     isTopPicksCustomizable && customizableTopPicks

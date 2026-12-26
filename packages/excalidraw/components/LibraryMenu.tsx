@@ -27,9 +27,9 @@ import { trackEvent } from "../analytics";
 import { useUIAppState } from "../context/ui-appState";
 import {
   distributeLibraryItemsOnSquareGrid,
-  libraryItemsAtom,
+  readLibraryItems,
 } from "../data/library";
-import { useAtom } from "../editor-jotai";
+import { useSolidValue } from "../hooks/useSolidValue";
 import { t } from "../i18n";
 
 import { getSelectedElements } from "../scene";
@@ -83,7 +83,7 @@ const LibraryMenuContent = memo(
     selectedItems: LibraryItem["id"][];
     onSelectItems: (id: LibraryItem["id"][]) => void;
   }) => {
-    const [libraryItemsData] = useAtom(libraryItemsAtom);
+    const libraryItemsData = useSolidValue(readLibraryItems);
 
     const _onAddToLibrary = useCallback(
       (elements: LibraryItem["elements"]) => {

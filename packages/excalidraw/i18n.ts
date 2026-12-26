@@ -1,8 +1,11 @@
 import { isDevEnv } from "@excalidraw/common";
 
+import { createSignal } from "solid-js";
+
 import type { NestedKeyOf } from "@excalidraw/common/utility-types";
 
-import { useAtomValue, editorJotaiStore, atom } from "./editor-jotai";
+import { useSolidValue } from "./hooks/useSolidValue";
+import { subscribeToSolidValue } from "./solidSubscription";
 import { localeImports } from "./localeImports";
 import fallbackLangData from "./locales/en.json";
 import percentages from "./locales/percentages.json";
@@ -107,7 +110,7 @@ export const setLanguage = async (lang: Language) => {
     }
   }
 
-  editorJotaiStore.set(editorLangCodeAtom, lang.code);
+  setEditorLangCode(lang.code);
 };
 
 export const getLanguage = () => currentLang;
@@ -161,17 +164,16 @@ export const t = (
   return translation;
 };
 
-/** @private atom used solely to rerender components using `useI18n` hook */
-const editorLangCodeAtom = atom(defaultLang.code);
+const [editorLangCode, setEditorLangCode] = createSignal(defaultLang.code);
 
 export const subscribeToLanguage = (notify: () => void) =>
-  editorJotaiStore.sub(editorLangCodeAtom, notify);
+  subscribeToSolidValue(editorLangCode, notify);
 
 // Should be used in components that fall under these cases:
 // - component is rendered as an <Excalidraw> child
 // - component is rendered internally by <Excalidraw>, but the component
 //   is memoized w/o being updated on `langCode`, `AppState`, or `UIAppState`
 export const useI18n = () => {
-  const langCode = useAtomValue(editorLangCodeAtom);
+  const langCode = useSolidValue(editorLangCode);
   return { t, langCode };
 };

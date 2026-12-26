@@ -1,6 +1,6 @@
-import type { Radians } from "@excalidraw/math";
+import { createSignal } from "solid-js";
 
-import { atom } from "./editor-jotai";
+import type { Radians } from "@excalidraw/math";
 
 /**
  * What an ellipse's arc is shown and stepped in: percent of a full turn, or
@@ -20,7 +20,9 @@ export const ARC_UNITS = {
 
 export type ArcUnit = keyof typeof ARC_UNITS;
 
-export const arcUnitAtom = atom<ArcUnit>("percent");
+const [readArcUnit, setArcUnit] = createSignal<ArcUnit>("percent");
+
+export { readArcUnit, setArcUnit };
 
 const FULL_TURN = Math.PI * 2;
 

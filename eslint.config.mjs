@@ -1,9 +1,3 @@
-const jotaiImport = {
-  name: "jotai",
-  message:
-    'Do not import from "jotai" directly. Use our app-specific modules ("editor-jotai" or "app-jotai").',
-};
-
 // Bun recognizes the parser by name and parses TypeScript natively.
 const typescriptParser = {
   meta: { name: "@typescript-eslint/parser" },
@@ -125,7 +119,6 @@ export default [
       "no-octal-escape": "warn",
       "no-redeclare": "warn",
       "no-regex-spaces": "warn",
-      "no-restricted-imports": ["error", { paths: [jotaiImport] }],
       "no-restricted-properties": [
         "error",
         {

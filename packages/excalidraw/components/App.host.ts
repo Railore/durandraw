@@ -2,9 +2,11 @@ import { isDevEnv, isTestEnv } from "@excalidraw/common";
 
 import type { RenderEnvironment } from "@excalidraw/element";
 
-import { editorJotaiStore } from "../editor-jotai";
-
-import { activeEyeDropperAtom, type EyeDropperProperties } from "./EyeDropper";
+import {
+  readActiveEyeDropper,
+  setActiveEyeDropper,
+  type EyeDropperProperties,
+} from "./EyeDropper";
 import {
   hideHyperlinkToolip,
   type HyperlinkTooltipOwner,
@@ -66,7 +68,7 @@ export class AppHost {
   /** Opens the eye dropper (or closes it, on `null`), taking ownership. */
   public setActiveEyeDropper(eyeDropper: EyeDropperProperties | null) {
     this.ownedEyeDropper = eyeDropper;
-    this.app.updateEditorAtom(activeEyeDropperAtom, eyeDropper);
+    this.app.updateEditorUI(() => setActiveEyeDropper(eyeDropper));
   }
 
   /**
@@ -91,9 +93,9 @@ export class AppHost {
 
     if (
       this.ownedEyeDropper &&
-      editorJotaiStore.get(activeEyeDropperAtom) === this.ownedEyeDropper
+      readActiveEyeDropper() === this.ownedEyeDropper
     ) {
-      editorJotaiStore.set(activeEyeDropperAtom, null);
+      setActiveEyeDropper(null);
     }
     this.ownedEyeDropper = null;
   }

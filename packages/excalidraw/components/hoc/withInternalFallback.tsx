@@ -1,73 +1,38 @@
-import React, { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
+import { createSignal } from "solid-js";
 
 import { useTunnels } from "../../context/tunnels";
-import { atom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
+
+import type React from "react";
 
 export const withInternalFallback = <P,>(
   componentName: string,
   Component: React.FC<P>,
 ) => {
-  const renderAtom = atom(0);
-
-  const WrapperComponent: React.FC<
-    P & {
-      __fallback?: boolean;
+  const key = {};
+  const WrapperComponent: React.FC<P & { __fallback?: boolean }> = (props) => {
+    const { hostCounts } = useTunnels();
+    let hostCount = hostCounts.get(key);
+    if (!hostCount) {
+      hostCount = createSignal(0);
+      hostCounts.set(key, hostCount);
     }
-  > = (props) => {
-    const {
-      tunnelsJotai: { useAtom },
-    } = useTunnels();
-    // for rerenders
-    const [, setCounter] = useAtom(renderAtom);
-    // for initial & subsequent renders. Tracked as component state
-    // due to excalidraw multi-instance scanerios.
-    const metaRef = useRef({
-      // flag set on initial render to tell the fallback component to skip the
-      // render until mount counter are initialized. This is because the counter
-      // is initialized in an effect, and thus we could end rendering both
-      // components at the same time until counter is initialized.
-      preferHost: false,
-      counter: 0,
-    });
+
+    const [readCount, setCount] = hostCount;
+    const hasHost = useSolidValue(readCount) > 0;
+    const { __fallback } = props;
 
     useLayoutEffect(() => {
-      const meta = metaRef.current;
-      setCounter((c) => {
-        const next = c + 1;
-        meta.counter = next;
+      if (!__fallback) {
+        setCount((count) => count + 1);
+        return () => {
+          setCount((count) => count - 1);
+        };
+      }
+    }, [__fallback, setCount]);
 
-        return next;
-      });
-      return () => {
-        setCounter((c) => {
-          const next = c - 1;
-          meta.counter = next;
-          if (!next) {
-            meta.preferHost = false;
-          }
-          return next;
-        });
-      };
-    }, [setCounter]);
-
-    if (!props.__fallback) {
-      metaRef.current.preferHost = true;
-    }
-
-    // ensure we don't render fallback and host components at the same time
-    if (
-      // either before the counters are initialized
-      (!metaRef.current.counter &&
-        props.__fallback &&
-        metaRef.current.preferHost) ||
-      // or after the counters are initialized, and both are rendered
-      // (this is the default when host renders as well)
-      (metaRef.current.counter > 1 && props.__fallback)
-    ) {
-      return null;
-    }
-
-    return <Component {...props} />;
+    return __fallback && hasHost ? null : <Component {...props} />;
   };
 
   WrapperComponent.displayName = componentName;

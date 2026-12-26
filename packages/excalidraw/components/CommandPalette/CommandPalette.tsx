@@ -10,6 +10,8 @@ import {
   isWritableElement,
 } from "@excalidraw/common";
 
+import { createSignal } from "solid-js";
+
 import type { MarkRequired } from "@excalidraw/common/utility-types";
 
 import { actionToggleShapeSwitch } from "../../actions/actionToggleShapeSwitch";
@@ -29,7 +31,7 @@ import { getShortcutFromShortcutName } from "../../actions/shortcuts";
 import { trackEvent } from "../../analytics";
 import { useUIAppState } from "../../context/ui-appState";
 import { deburr } from "../../deburr";
-import { atom, useAtom, editorJotaiStore } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { t } from "../../i18n";
 import {
   useApp,
@@ -56,14 +58,14 @@ import {
 import { TOOLS, getToolLetter } from "../Tools";
 import { canChangeBackgroundColor, canChangeStrokeColor } from "../Actions";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { activeConfirmDialogAtom } from "../ActiveConfirmDialog";
+import { setActiveConfirmDialog } from "../ActiveConfirmDialog";
 import { useStable } from "../../hooks/useStable";
 
 import { Ellipsify } from "../Ellipsify";
 
 import {
   distributeLibraryItemsOnSquareGrid,
-  libraryItemsAtom,
+  readLibraryItems,
 } from "../../data/library";
 
 import {
@@ -89,7 +91,7 @@ const RECENT_COMMANDS_LIMIT = 5;
 const RECENT_COMMANDS_SHOWN = 3;
 
 /** ids of recently used commands, the most recent first */
-const recentPaletteItemIdsAtom = atom<readonly string[]>([]);
+const [readRecentIds, setRecentIds] = createSignal<readonly string[]>([]);
 
 /**
  * Read-only actions offered in view mode, same as in the view mode context
@@ -224,7 +226,7 @@ function CommandPaletteInner({
   const appProps = useAppProps();
   const actionManager = useExcalidrawActionManager();
 
-  const [recentIds, setRecentIds] = useAtom(recentPaletteItemIdsAtom);
+  const recentIds = useSolidValue(readRecentIds);
   const [allCommands, setAllCommands] = useState<
     MarkRequired<CommandPaletteItem, "haystack" | "order">[] | null
   >(null);
@@ -237,7 +239,7 @@ function CommandPaletteInner({
     appProps,
   });
 
-  const [libraryItemsData] = useAtom(libraryItemsAtom);
+  const libraryItemsData = useSolidValue(readLibraryItems);
   const libraryCommands: CommandPaletteItem[] = useMemo(() => {
     return (
       libraryItemsData.libraryItems
@@ -456,7 +458,7 @@ function CommandPaletteInner({
           keywords: ["delete", "destroy"],
           viewMode: false,
           perform: () => {
-            editorJotaiStore.set(activeConfirmDialogAtom, "clearCanvas");
+            setActiveConfirmDialog("clearCanvas");
           },
         },
         {

@@ -1,14 +1,16 @@
 import throttle from "lodash.throttle";
 import { useEffect } from "react";
 
-import { atom, useAtom } from "../editor-jotai";
+import { createSignal } from "solid-js";
 
-const scrollPositionAtom = atom<number>(0);
+import { useSolidValue } from "./useSolidValue";
+
+const [readScrollPosition, setScrollPosition] = createSignal(0);
 
 export const useScrollPosition = <T extends HTMLElement>(
   elementRef: React.RefObject<T | null>,
 ) => {
-  const [scrollPosition, setScrollPosition] = useAtom(scrollPositionAtom);
+  const scrollPosition = useSolidValue(readScrollPosition);
 
   useEffect(() => {
     const { current: element } = elementRef;
@@ -27,7 +29,7 @@ export const useScrollPosition = <T extends HTMLElement>(
       handleScroll.cancel();
       element.removeEventListener("scroll", handleScroll);
     };
-  }, [elementRef, setScrollPosition]);
+  }, [elementRef]);
 
   return scrollPosition;
 };

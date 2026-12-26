@@ -29,13 +29,15 @@ import { isTextElement, isFrameLikeElement } from "@excalidraw/element";
 
 import { getDefaultFrameName } from "@excalidraw/element/frame";
 
+import { createSignal } from "solid-js";
+
 import type { RenderEnvironment } from "@excalidraw/element";
 import type {
   ExcalidrawFrameLikeElement,
   ExcalidrawTextElement,
 } from "@excalidraw/element/types";
 
-import { atom, useAtom } from "../editor-jotai";
+import { useSolidValue } from "../hooks/useSolidValue";
 
 import { useStable } from "../hooks/useStable";
 import { t } from "../i18n";
@@ -55,8 +57,10 @@ import "./SearchMenu.scss";
 
 import type { AppClassProperties, SearchMatch } from "../types";
 
-const searchQueryAtom = atom<string>("");
-export const searchItemInFocusAtom = atom<number | null>(null);
+const [readSearchQuery, setInputValue] = createSignal("");
+const [readSearchFocus, setSearchFocus] = createSignal<number | null>(null);
+
+export { setSearchFocus };
 
 const SEARCH_DEBOUNCE = 350;
 
@@ -86,7 +90,7 @@ export const SearchMenu = () => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [inputValue, setInputValue] = useAtom(searchQueryAtom);
+  const inputValue = useSolidValue(readSearchQuery);
   const searchQuery = inputValue.trim() as SearchQuery;
 
   const [isSearching, setIsSearching] = useState(false);
@@ -98,7 +102,8 @@ export const SearchMenu = () => {
   const searchedQueryRef = useRef<SearchQuery | null>(null);
   const lastSceneNonceRef = useRef<number | undefined>(undefined);
 
-  const [focusIndex, setFocusIndex] = useAtom(searchItemInFocusAtom);
+  const focusIndex = useSolidValue(readSearchFocus);
+  const setFocusIndex = setSearchFocus;
   const elementsMap = app.scene.getNonDeletedElementsMap();
 
   useEffect(() => {

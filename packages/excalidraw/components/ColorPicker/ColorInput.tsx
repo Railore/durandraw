@@ -1,12 +1,18 @@
 import { useEffect } from "react";
 
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { useEditorInterface } from "../App.context";
-import { activeEyeDropperAtom } from "../EyeDropper";
+import {
+  readActiveEyeDropper,
+  setActiveEyeDropper as setEyeDropper,
+} from "../EyeDropper";
 import { mountSolidView } from "../mountSolidView";
 
 import { ColorInputView } from "./ColorInput.solid";
-import { activeColorPickerSectionAtom } from "./colorPickerUtils";
+import {
+  readActiveColorPickerSection,
+  setActiveColorPickerSection as setActiveSection,
+} from "./colorPickerUtils";
 
 import type { ColorPickerType } from "./colorPickerUtils";
 
@@ -26,11 +32,14 @@ export function ColorInput({
   placeholder?: string;
 }) {
   const { formFactor } = useEditorInterface();
-  const [activeSection, setActiveSection] = useAtom(
-    activeColorPickerSectionAtom,
+  const activeSection = useSolidValue(readActiveColorPickerSection);
+  const eyeDropper = useSolidValue(readActiveEyeDropper);
+  useEffect(
+    () => () => {
+      setEyeDropper(null);
+    },
+    [],
   );
-  const [eyeDropper, setEyeDropper] = useAtom(activeEyeDropperAtom);
-  useEffect(() => () => setEyeDropper(null), [setEyeDropper]);
 
   return (
     <SolidColorInput

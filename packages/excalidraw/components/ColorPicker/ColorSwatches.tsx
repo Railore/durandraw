@@ -2,13 +2,14 @@ import { isColorDark, type ColorPaletteCustom } from "@excalidraw/common";
 
 import type { Theme } from "@excalidraw/element/types";
 
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { t } from "../../i18n";
 import { mountSolidView } from "../mountSolidView";
 
 import { ColorSwatches } from "./ColorSwatches.solid";
 import {
-  activeColorPickerSectionAtom,
+  readActiveColorPickerSection,
+  setActiveColorPickerSection as setActiveSection,
   colorPickerHotkeyBindings,
   getColorNameAndShadeFromColor,
 } from "./colorPickerUtils";
@@ -34,9 +35,7 @@ function SwatchList({
   section: "baseColors" | "shades" | "custom";
   swatches: readonly (ColorSwatch | null)[];
 }) {
-  const [activeSection, setActiveSection] = useAtom(
-    activeColorPickerSectionAtom,
-  );
+  const activeSection = useSolidValue(readActiveColorPickerSection);
   const dnd = useColorPickerDnD();
   return (
     <SolidColorSwatches

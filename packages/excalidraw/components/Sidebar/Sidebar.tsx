@@ -17,8 +17,9 @@ import {
   updateObject,
 } from "@excalidraw/common";
 
+import { createSignal } from "solid-js";
+
 import { useUIAppState } from "../../context/ui-appState";
-import { atom, useSetAtom } from "../../editor-jotai";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useEditorInterface, useExcalidrawSetAppState } from "../App.context";
 import { Island } from "../Island";
@@ -43,7 +44,9 @@ import type { SidebarProps, SidebarPropsContextValue } from "./common";
  *
  * Since we can only render one Sidebar at a time, we can use a simple flag.
  */
-export const isSidebarDockedAtom = atom(false);
+const [readSidebarDocked, setIsSidebarDocked] = createSignal(false);
+
+export { readSidebarDocked };
 
 export const SidebarInner = forwardRef(
   (
@@ -65,14 +68,12 @@ export const SidebarInner = forwardRef(
 
     const setAppState = useExcalidrawSetAppState();
 
-    const setIsSidebarDockedAtom = useSetAtom(isSidebarDockedAtom);
-
     useLayoutEffect(() => {
-      setIsSidebarDockedAtom(!!docked);
+      setIsSidebarDocked(!!docked);
       return () => {
-        setIsSidebarDockedAtom(false);
+        setIsSidebarDocked(false);
       };
-    }, [setIsSidebarDockedAtom, docked]);
+    }, [docked]);
 
     const headerPropsRef = useRef<SidebarPropsContextValue>(
       {} as SidebarPropsContextValue,

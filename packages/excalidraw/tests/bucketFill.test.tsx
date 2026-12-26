@@ -12,8 +12,7 @@ import type { LocalPoint } from "@excalidraw/math";
 import type { ExcalidrawLineElement } from "@excalidraw/element/types";
 
 import { Excalidraw } from "../index";
-import { activeEyeDropperAtom } from "../components/EyeDropper";
-import { editorJotaiStore } from "../editor-jotai";
+import { readActiveEyeDropper } from "../components/EyeDropper";
 
 import { API } from "./helpers/api";
 import { Keyboard, Pointer } from "./helpers/ui";
@@ -151,7 +150,7 @@ describe("bucket fill tool", () => {
       Keyboard.keyDown(KEYS.ALT);
     });
 
-    const eyeDropper = editorJotaiStore.get(activeEyeDropperAtom);
+    const eyeDropper = readActiveEyeDropper();
     expect(eyeDropper).not.toBeNull();
     expect(eyeDropper!.colorPickerType).toBe("elementBackground");
     expect(eyeDropper!.keepOpenOnAlt).toBe(true);
@@ -171,7 +170,7 @@ describe("bucket fill tool", () => {
     expect(h.state.currentItemBackgroundColor).toBe(color);
 
     Keyboard.keyUp(KEYS.ALT);
-    expect(editorJotaiStore.get(activeEyeDropperAtom)).toBeNull();
+    expect(readActiveEyeDropper()).toBeNull();
     await waitFor(() => {
       expect(
         GlobalTestState.renderResult.container.querySelector(

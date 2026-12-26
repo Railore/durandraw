@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 
 import { KEYS, queryFocusableElements } from "@excalidraw/common";
 
-import { useSetAtom } from "../editor-jotai";
 import { useCallbackRefState } from "../hooks/useCallbackRefState";
 import { t } from "../i18n";
 
@@ -13,7 +12,7 @@ import {
   useExcalidrawSetAppState,
 } from "./App.context";
 import { Island } from "./Island";
-import { isLibraryMenuOpenAtom } from "./libraryMenuAtoms";
+import { setIsLibraryMenuOpen } from "./libraryMenuState";
 import { Modal } from "./Modal";
 import { CloseIcon } from "./icons";
 
@@ -105,7 +104,6 @@ export const Dialog = (props: DialogProps) => {
   }, [islandNode, props.autofocus]);
 
   const setAppState = useExcalidrawSetAppState();
-  const setIsLibraryMenuOpen = useSetAtom(isLibraryMenuOpenAtom);
 
   const onClose = () => {
     setAppState({ openMenu: null });

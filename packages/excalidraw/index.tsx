@@ -28,7 +28,6 @@ import {
   useAppStateValue as _useAppStateValue,
   useOnAppStateChange as _useOnAppStateChange,
 } from "./hooks/useAppStateValue";
-import { EditorJotaiProvider, editorJotaiStore } from "./editor-jotai";
 import polyfill from "./polyfill";
 
 import "./css/app.scss";
@@ -210,66 +209,64 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
   }, [browserZoomAllowed, ownerDocument]);
 
   return (
-    <EditorJotaiProvider store={editorJotaiStore}>
-      <InitializeApp langCode={langCode} theme={theme}>
-        <ReactEditorHost
-          onExport={onExport}
-          className={className}
-          ownerDocument={ownerDocument}
-          renderEnvironment={renderEnvironment}
-          onChange={onChange}
-          onThemeChange={onThemeChange}
-          onIncrement={onIncrement}
-          initialData={initialData}
-          initialState={initialState}
-          onExcalidrawAPI={handleExcalidrawAPI}
-          onMount={onMount}
-          onUnmount={onUnmount}
-          onInitialize={onInitialize}
-          isCollaborating={isCollaborating}
-          onPointerUpdate={onPointerUpdate}
-          renderTopLeftUI={renderTopLeftUI}
-          renderTopRightUI={renderTopRightUI}
-          langCode={langCode}
-          viewModeEnabled={viewModeEnabled}
-          interaction={interaction}
-          ui={ui}
-          activeTool={activeTool}
-          zenModeEnabled={zenModeEnabled}
-          gridModeEnabled={gridModeEnabled}
-          libraryReturnUrl={libraryReturnUrl}
-          theme={theme}
-          name={name}
-          renderCustomStats={renderCustomStats}
-          UIOptions={UIOptions}
-          onPaste={onPaste}
-          detectScroll={detectScroll}
-          handleKeyboardGlobally={handleKeyboardGlobally}
-          onLibraryChange={onLibraryChange}
-          autoFocus={autoFocus}
-          generateIdForFile={generateIdForFile}
-          onLinkOpen={onLinkOpen}
-          generateLinkForSelection={generateLinkForSelection}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          onScrollChange={onScrollChange}
-          onUserFollow={onUserFollow}
-          userToFollow={userToFollow}
-          onDuplicate={onDuplicate}
-          validateEmbeddable={validateEmbeddable}
-          showDeprecatedFonts={showDeprecatedFonts}
-          fontProviders={fontProviders}
-          fontPickerTip={fontPickerTip}
-          fontFavorites={fontFavorites}
-          renderScrollbars={renderScrollbars}
-          viewportStatusFrame={viewportStatusFrame}
-          currentUserControls={currentUserControls}
-          imageOptions={normalizedImageOptions}
-        >
-          {children}
-        </ReactEditorHost>
-      </InitializeApp>
-    </EditorJotaiProvider>
+    <InitializeApp langCode={langCode} theme={theme}>
+      <ReactEditorHost
+        onExport={onExport}
+        className={className}
+        ownerDocument={ownerDocument}
+        renderEnvironment={renderEnvironment}
+        onChange={onChange}
+        onThemeChange={onThemeChange}
+        onIncrement={onIncrement}
+        initialData={initialData}
+        initialState={initialState}
+        onExcalidrawAPI={handleExcalidrawAPI}
+        onMount={onMount}
+        onUnmount={onUnmount}
+        onInitialize={onInitialize}
+        isCollaborating={isCollaborating}
+        onPointerUpdate={onPointerUpdate}
+        renderTopLeftUI={renderTopLeftUI}
+        renderTopRightUI={renderTopRightUI}
+        langCode={langCode}
+        viewModeEnabled={viewModeEnabled}
+        interaction={interaction}
+        ui={ui}
+        activeTool={activeTool}
+        zenModeEnabled={zenModeEnabled}
+        gridModeEnabled={gridModeEnabled}
+        libraryReturnUrl={libraryReturnUrl}
+        theme={theme}
+        name={name}
+        renderCustomStats={renderCustomStats}
+        UIOptions={UIOptions}
+        onPaste={onPaste}
+        detectScroll={detectScroll}
+        handleKeyboardGlobally={handleKeyboardGlobally}
+        onLibraryChange={onLibraryChange}
+        autoFocus={autoFocus}
+        generateIdForFile={generateIdForFile}
+        onLinkOpen={onLinkOpen}
+        generateLinkForSelection={generateLinkForSelection}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onScrollChange={onScrollChange}
+        onUserFollow={onUserFollow}
+        userToFollow={userToFollow}
+        onDuplicate={onDuplicate}
+        validateEmbeddable={validateEmbeddable}
+        showDeprecatedFonts={showDeprecatedFonts}
+        fontProviders={fontProviders}
+        fontPickerTip={fontPickerTip}
+        fontFavorites={fontFavorites}
+        renderScrollbars={renderScrollbars}
+        viewportStatusFrame={viewportStatusFrame}
+        currentUserControls={currentUserControls}
+        imageOptions={normalizedImageOptions}
+      >
+        {children}
+      </ReactEditorHost>
+    </InitializeApp>
   );
 };
 

@@ -3,11 +3,11 @@ import {
   MAX_CUSTOM_COLORS_USED_IN_CANVAS,
 } from "@excalidraw/common";
 
+import { createSignal } from "solid-js";
+
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 
 import type { ColorPickerColor, ColorPaletteCustom } from "@excalidraw/common";
-
-import { atom } from "../../editor-jotai";
 
 export const getColorNameAndShadeFromColor = ({
   palette,
@@ -92,16 +92,12 @@ export const getMostUsedCustomColors = (
     .slice(0, MAX_CUSTOM_COLORS_USED_IN_CANVAS);
 };
 
-export type ActiveColorPickerSectionAtomType =
-  | "custom"
-  | "baseColors"
-  | "shades"
-  | "hex"
-  | null;
-export const activeColorPickerSectionAtom =
-  atom<ActiveColorPickerSectionAtomType>(null);
+export type ActiveColorPickerSection =
+  "custom" | "baseColors" | "shades" | "hex" | null;
+const [readActiveColorPickerSection, setActiveColorPickerSection] =
+  createSignal<ActiveColorPickerSection>(null);
+
+export { readActiveColorPickerSection, setActiveColorPickerSection };
 
 export type ColorPickerType =
-  | "canvasBackground"
-  | "elementBackground"
-  | "elementStroke";
+  "canvasBackground" | "elementBackground" | "elementStroke";

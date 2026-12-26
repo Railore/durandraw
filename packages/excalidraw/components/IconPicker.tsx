@@ -3,9 +3,11 @@ import React, { useEffect, useMemo } from "react";
 
 import { isArrowKey, KEYS } from "@excalidraw/common";
 
+import { createSignal } from "solid-js";
+
 import type { Arrowhead } from "@excalidraw/element/types";
 
-import { atom, useAtom } from "../editor-jotai";
+import { useSolidValue } from "../hooks/useSolidValue";
 import { getLanguage, t } from "../i18n";
 
 import { ArrowheadOptions } from "./ArrowheadOptions.solid";
@@ -18,7 +20,7 @@ import "./IconPicker.scss";
 
 import type { ArrowheadOption } from "./ArrowheadOptions.solid";
 
-const moreOptionsAtom = atom(false);
+const [readMoreOptions, setShowMoreOptions] = createSignal(false);
 const PICKER_COLUMNS = 4;
 const DEFAULT_SECTION_NAME = "default";
 
@@ -82,7 +84,7 @@ function Picker({
   onClose: () => void;
 }) {
   const { container } = useExcalidrawContainer();
-  const [showMoreOptions, setShowMoreOptions] = useAtom(moreOptionsAtom);
+  const showMoreOptions = useSolidValue(readMoreOptions);
   const allSections = [...visibleSections, ...hiddenSections];
   const allOptions = flattenOptions(allSections);
   const navigationRows = getNavigationRows([
@@ -194,7 +196,7 @@ function Picker({
     if (hasOption(hiddenSections, (option) => option.value === value)) {
       setShowMoreOptions(true);
     }
-  }, [value, hiddenSections, setShowMoreOptions]);
+  }, [value, hiddenSections]);
 
   const renderOptions = (options: readonly ArrowheadOption[]) => (
     <SolidArrowheadOptions

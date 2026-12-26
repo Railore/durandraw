@@ -1,14 +1,17 @@
 import React from "react";
 
 import { useTunnels } from "../../context/tunnels";
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { Dialog } from "../Dialog";
 import { FilledButton } from "../FilledButton";
 import { withInternalFallback } from "../hoc/withInternalFallback";
 import { alertTriangleIcon } from "../icons";
 
 import { Actions, Action } from "./OverwriteConfirmActions";
-import { overwriteConfirmStateAtom } from "./OverwriteConfirmState";
+import {
+  readOverwriteConfirmState,
+  setOverwriteConfirmState as setState,
+} from "./OverwriteConfirmState";
 
 import "./OverwriteConfirm.scss";
 
@@ -21,9 +24,7 @@ const OverwriteConfirmDialog = Object.assign(
     "OverwriteConfirmDialog",
     ({ children }: OverwriteConfirmDialogProps) => {
       const { OverwriteConfirmDialogTunnel } = useTunnels();
-      const [overwriteConfirmState, setState] = useAtom(
-        overwriteConfirmStateAtom,
-      );
+      const overwriteConfirmState = useSolidValue(readOverwriteConfirmState);
 
       if (!overwriteConfirmState.active) {
         return null;

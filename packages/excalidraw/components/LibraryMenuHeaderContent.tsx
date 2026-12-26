@@ -6,15 +6,15 @@ import { muteFSAbortError } from "@excalidraw/common";
 import { useUIAppState } from "../context/ui-appState";
 import { fileOpen } from "../data/filesystem";
 import { saveLibraryAsJSON } from "../data/json";
-import { libraryItemsAtom } from "../data/library";
-import { useAtom } from "../editor-jotai";
+import { readLibraryItems } from "../data/library";
+import { useSolidValue } from "../hooks/useSolidValue";
 import { useLibraryCache } from "../hooks/useLibraryItemSvg";
 import { t } from "../i18n";
 
 import { useApp, useExcalidrawSetAppState } from "./App.context";
 import ConfirmDialog from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
-import { isLibraryMenuOpenAtom } from "./libraryMenuAtoms";
+import { readLibraryMenuOpen, setIsLibraryMenuOpen } from "./libraryMenuState";
 import PublishLibrary from "./PublishLibrary";
 import { IconButton } from "./IconButton";
 import Trans from "./Trans";
@@ -54,10 +54,8 @@ export const LibraryDropdownMenuButton: React.FC<{
   appState,
   className,
 }) => {
-  const [libraryItemsData] = useAtom(libraryItemsAtom);
-  const [isLibraryMenuOpen, setIsLibraryMenuOpen] = useAtom(
-    isLibraryMenuOpenAtom,
-  );
+  const libraryItemsData = useSolidValue(readLibraryItems);
+  const isLibraryMenuOpen = useSolidValue(readLibraryMenuOpen);
 
   const renderRemoveLibAlert = () => {
     const content = selectedItems.length
@@ -288,7 +286,7 @@ export const LibraryDropdownMenu = ({
   const appState = useUIAppState();
   const setAppState = useExcalidrawSetAppState();
 
-  const [libraryItemsData] = useAtom(libraryItemsAtom);
+  const libraryItemsData = useSolidValue(readLibraryItems);
 
   const removeFromLibrary = async (libraryItems: LibraryItems) => {
     const nextItems = libraryItems.filter(

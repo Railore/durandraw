@@ -12,14 +12,15 @@ import type { ExcalidrawElement, Theme } from "@excalidraw/element/types";
 
 import type { ColorPaletteCustom } from "@excalidraw/common";
 
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import { t } from "../../i18n";
 import { TopPicksTip } from "../TopPicksDnD/TopPicksTip";
 
 import { CustomColorList, PickerColorList, ShadeList } from "./ColorSwatches";
 import PickerHeading from "./PickerHeading";
 import {
-  activeColorPickerSectionAtom,
+  readActiveColorPickerSection,
+  setActiveColorPickerSection,
   getColorNameAndShadeFromColor,
   getMostUsedCustomColors,
   isCustomColor,
@@ -82,8 +83,8 @@ export const Picker = React.forwardRef(
       return getMostUsedCustomColors(elements, type, palette);
     });
 
-    const [activeColorPickerSection, setActiveColorPickerSection] = useAtom(
-      activeColorPickerSectionAtom,
+    const activeColorPickerSection = useSolidValue(
+      readActiveColorPickerSection,
     );
     const dnd = useColorPickerDnD();
 
@@ -107,14 +108,7 @@ export const Picker = React.forwardRef(
                 : "baseColors",
         );
       }
-    }, [
-      activeColorPickerSection,
-      color,
-      palette,
-      setActiveColorPickerSection,
-      colorObj,
-      customColors,
-    ]);
+    }, [activeColorPickerSection, color, palette, colorObj, customColors]);
 
     const [activeShade, setActiveShade] = useState(
       colorObj?.shade ??

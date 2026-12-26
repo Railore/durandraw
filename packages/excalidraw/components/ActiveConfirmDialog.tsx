@@ -1,16 +1,20 @@
+import { createSignal } from "solid-js";
+
 import { actionClearCanvas } from "../actions";
-import { atom, useAtom } from "../editor-jotai";
+import { useSolidValue } from "../hooks/useSolidValue";
 import { t } from "../i18n";
 
 import { useExcalidrawActionManager } from "./App.context";
 import ConfirmDialog from "./ConfirmDialog";
 
-export const activeConfirmDialogAtom = atom<"clearCanvas" | null>(null);
+const [readActiveConfirmDialog, setActiveConfirmDialog] = createSignal<
+  "clearCanvas" | null
+>(null);
+
+export { setActiveConfirmDialog };
 
 export const ActiveConfirmDialog = () => {
-  const [activeConfirmDialog, setActiveConfirmDialog] = useAtom(
-    activeConfirmDialogAtom,
-  );
+  const activeConfirmDialog = useSolidValue(readActiveConfirmDialog);
   const actionManager = useExcalidrawActionManager();
 
   if (!activeConfirmDialog) {

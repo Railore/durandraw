@@ -85,6 +85,8 @@ The Help dialog's keyboard reference renders in Solid. React still provides the 
 
 The application no longer uses a Jotai provider. Solid owns collaboration state, the language selection, the share dialog state, and the storage quota indicator. The collaboration controller is independent of React; the remaining React adapter mounts it for one editor and displays its errors. The workspace reads collaboration state directly to lock document tabs during a session.
 
+The editor uses Solid signals for its auxiliary UI state, including locale, library updates, search, color picking, confirmation dialogs, and toolbar popups. React consumers subscribe through `useSolidValue` during the transition. Host-provided UI and its built-in fallback are counted within each editor. Jotai and Jotai Scope are no longer dependencies.
+
 ## Phase 6: action panels
 
 Undo and redo subscribe directly to the active editor's history emitter in Solid. The React panel adapter forwards committed props and disposes its Solid root on unmount. The history commands still run through `ActionManager`, so the keyboard and pointer paths continue to share undo transactions. SVG paths are shared with the command palette.

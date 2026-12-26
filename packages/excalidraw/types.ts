@@ -1352,7 +1352,7 @@ export type AppClassProperties = {
   excalidrawContainerValue: App["excalidrawContainerValue"];
 
   onPointerUpEmitter: App["onPointerUpEmitter"];
-  updateEditorAtom: App["updateEditorAtom"];
+  updateEditorUI: App["updateEditorUI"];
   onPointerDownEmitter: App["onPointerDownEmitter"];
   onEvent: App["onEvent"];
   onStateChange: App["onStateChange"];

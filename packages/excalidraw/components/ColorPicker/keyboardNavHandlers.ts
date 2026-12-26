@@ -13,7 +13,7 @@ import {
   getColorNameAndShadeFromColor,
 } from "./colorPickerUtils";
 
-import type { ActiveColorPickerSectionAtomType } from "./colorPickerUtils";
+import type { ActiveColorPickerSection } from "./colorPickerUtils";
 
 const arrowHandler = (
   eventKey: string,
@@ -52,7 +52,7 @@ interface HotkeyHandlerProps {
   palette: ColorPaletteCustom;
   customColors: string[];
   setActiveColorPickerSection: (
-    update: React.SetStateAction<ActiveColorPickerSectionAtomType>,
+    update: React.SetStateAction<ActiveColorPickerSection>,
   ) => void;
   activeShade: number;
   excludedColors?: readonly string[];
@@ -117,13 +117,13 @@ const hotkeyHandler = ({
 
 interface ColorPickerKeyNavHandlerProps {
   event: React.KeyboardEvent;
-  activeColorPickerSection: ActiveColorPickerSectionAtomType;
+  activeColorPickerSection: ActiveColorPickerSection;
   palette: ColorPaletteCustom;
   color: string | null;
   onChange: (color: string) => void;
   customColors: string[];
   setActiveColorPickerSection: (
-    update: React.SetStateAction<ActiveColorPickerSectionAtomType>,
+    update: React.SetStateAction<ActiveColorPickerSection>,
   ) => void;
   updateData: (formData?: any) => void;
   activeShade: number;
@@ -173,7 +173,7 @@ export const colorPickerKeyNavHandler = ({
 
   if (event.key === KEYS.TAB) {
     const sectionsMap: Record<
-      NonNullable<ActiveColorPickerSectionAtomType>,
+      NonNullable<ActiveColorPickerSection>,
       boolean
     > = {
       custom: !!customColors.length,
@@ -184,10 +184,10 @@ export const colorPickerKeyNavHandler = ({
 
     const sections = Object.entries(sectionsMap).reduce((acc, [key, value]) => {
       if (value) {
-        acc.push(key as ActiveColorPickerSectionAtomType);
+        acc.push(key as ActiveColorPickerSection);
       }
       return acc;
-    }, [] as ActiveColorPickerSectionAtomType[]);
+    }, [] as ActiveColorPickerSection[]);
 
     const activeSectionIndex = sections.indexOf(activeColorPickerSection);
     const indexOffset = event.shiftKey ? -1 : 1;
@@ -195,8 +195,8 @@ export const colorPickerKeyNavHandler = ({
       activeSectionIndex + indexOffset > sections.length - 1
         ? 0
         : activeSectionIndex + indexOffset < 0
-        ? sections.length - 1
-        : activeSectionIndex + indexOffset;
+          ? sections.length - 1
+          : activeSectionIndex + indexOffset;
 
     const nextSection = sections[nextSectionIndex];
 

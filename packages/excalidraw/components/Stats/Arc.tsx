@@ -13,10 +13,11 @@ import type {
 
 import type { Scene } from "@excalidraw/element";
 
-import { useAtom } from "../../editor-jotai";
+import { useSolidValue } from "../../hooks/useSolidValue";
 import {
   ARC_UNITS,
-  arcUnitAtom,
+  readArcUnit,
+  setArcUnit as setUnit,
   arcUnitToRadians,
   radiansToArcUnit,
 } from "../../ellipseArcUnit";
@@ -125,7 +126,7 @@ const handleArcChange: DragInputCallbackType<ArcProps["property"]> = ({
  * the icon is clicked, in degrees.
  */
 const Arc = ({ element, scene, appState, property }: ArcProps) => {
-  const [unit, setUnit] = useAtom(arcUnitAtom);
+  const unit = useSolidValue(readArcUnit);
 
   if (element.type !== "ellipse") {
     return null;

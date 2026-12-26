@@ -1,4 +1,4 @@
-import { atom, editorJotaiStore } from "../../editor-jotai";
+import { createSignal } from "solid-js";
 
 import type React from "react";
 
@@ -16,9 +16,12 @@ export type OverwriteConfirmState =
     }
   | { active: false };
 
-export const overwriteConfirmStateAtom = atom<OverwriteConfirmState>({
-  active: false,
-});
+const [readOverwriteConfirmState, setOverwriteConfirmState] =
+  createSignal<OverwriteConfirmState>({
+    active: false,
+  });
+
+export { readOverwriteConfirmState, setOverwriteConfirmState };
 
 export async function openConfirmModal({
   title,
@@ -32,7 +35,7 @@ export async function openConfirmModal({
   color: "danger" | "warning";
 }) {
   return new Promise<boolean>((resolve) => {
-    editorJotaiStore.set(overwriteConfirmStateAtom, {
+    setOverwriteConfirmState({
       active: true,
       onConfirm: () => resolve(true),
       onClose: () => resolve(false),

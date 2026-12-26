@@ -61,6 +61,8 @@ import {
   updateBindings,
 } from "@excalidraw/element";
 
+import { createSignal } from "solid-js";
+
 import type {
   ConvertibleGenericTypes,
   ConvertibleLinearTypes,
@@ -83,7 +85,6 @@ import type { Scene } from "@excalidraw/element";
 import type { RenderEnvironment } from "@excalidraw/element/renderEnvironment";
 
 import { trackEvent } from "../analytics";
-import { atom } from "../editor-jotai";
 
 import { updateActiveTool } from "../appState";
 
@@ -141,9 +142,11 @@ const isConvertibleLinearType = (
   elementType === "arrow" ||
   CONVERTIBLE_LINEAR_TYPES.has(elementType as ConvertibleLinearTypes);
 
-export const convertElementTypePopupAtom = atom<{
+const [readConvertElementTypePopup, setConvertElementTypePopup] = createSignal<{
   type: "panel";
 } | null>(null);
+
+export { readConvertElementTypePopup, setConvertElementTypePopup };
 
 type CacheKey = string & { _brand: "CacheKey" };
 
@@ -166,7 +169,7 @@ const ConvertElementTypePopup = ({ app }: { app: App }) => {
   // close shape switch panel if selecting different "types" of elements
   useEffect(() => {
     if (selectedElements.length === 0) {
-      app.updateEditorAtom(convertElementTypePopupAtom, null);
+      app.updateEditorUI(() => setConvertElementTypePopup(null));
       return;
     }
 
@@ -179,7 +182,7 @@ const ConvertElementTypePopup = ({ app }: { app: App }) => {
       (elementsCategoryRef.current &&
         conversionType !== elementsCategoryRef.current)
     ) {
-      app.updateEditorAtom(convertElementTypePopupAtom, null);
+      app.updateEditorUI(() => setConvertElementTypePopup(null));
       elementsCategoryRef.current = null;
     }
   }, [selectedElements, app]);
@@ -220,12 +223,12 @@ const Panel = ({
           (element) => element.type === genericElements[0].type,
         )
       : conversionType === "linear"
-      ? linearElements.every(
-          (element) =>
-            getLinearElementSubType(element) ===
-            getLinearElementSubType(linearElements[0]),
-        )
-      : false;
+        ? linearElements.every(
+            (element) =>
+              getLinearElementSubType(element) ===
+              getLinearElementSubType(linearElements[0]),
+          )
+        : false;
 
   const [panelPosition, setPanelPosition] = useState({ x: 0, y: 0 });
   const positionRef = useRef("");
@@ -237,8 +240,8 @@ const Panel = ({
     );
     const newPositionRef = `
       ${app.state.scrollX}${app.state.scrollY}${app.state.offsetTop}${
-      app.state.offsetLeft
-    }${app.state.zoom.value}${elements.map((el) => el.id).join(",")}`;
+        app.state.offsetLeft
+      }${app.state.zoom.value}${elements.map((el) => el.id).join(",")}`;
 
     if (newPositionRef === positionRef.current) {
       return;
@@ -308,12 +311,12 @@ const Panel = ({
           ["elbowArrow", elbowArrowIcon],
         ]
       : conversionType === "generic"
-      ? [
-          ["rectangle", RectangleIcon],
-          ["diamond", DiamondIcon],
-          ["ellipse", EllipseIcon],
-        ]
-      : [];
+        ? [
+            ["rectangle", RectangleIcon],
+            ["diamond", DiamondIcon],
+            ["ellipse", EllipseIcon],
+          ]
+        : [];
 
   return (
     <div
@@ -358,8 +361,7 @@ const Panel = ({
               convertElementTypes(app, {
                 conversionType,
                 nextType: type as
-                  | ConvertibleGenericTypes
-                  | ConvertibleLinearTypes,
+                  ConvertibleGenericTypes | ConvertibleLinearTypes,
               });
               panelRef.current?.focus();
             }}
@@ -705,10 +707,9 @@ const filterGenericConvetibleElements = <T extends ExcalidrawElement>(
           | ExcalidrawDiamondElement
           | ExcalidrawEllipseElement
         >
-      :
-          | ExcalidrawRectangleElement
-          | ExcalidrawDiamondElement
-          | ExcalidrawEllipseElement
+      : | ExcalidrawRectangleElement
+        | ExcalidrawDiamondElement
+        | ExcalidrawEllipseElement
   >;
 
 const filterLinearConvertibleElements = <T extends ExcalidrawElement>(
@@ -754,12 +755,10 @@ const convertLineToElbow = (line: ExcalidrawLinearElement): LocalPoint[] => {
   // 2. drop obviously colinear middle points
   const trimmed: LocalPoint[] = [ortho[0]];
   for (let i = 1; i < ortho.length - 1; ++i) {
-    if (
-      !(
-        (isVert(ortho[i - 1], ortho[i]) && isVert(ortho[i], ortho[i + 1])) ||
-        (isHorz(ortho[i - 1], ortho[i]) && isHorz(ortho[i], ortho[i + 1]))
-      )
-    ) {
+    if (!(
+      (isVert(ortho[i - 1], ortho[i]) && isVert(ortho[i], ortho[i + 1])) ||
+      (isHorz(ortho[i - 1], ortho[i]) && isHorz(ortho[i], ortho[i + 1]))
+    )) {
       trimmed.push(ortho[i]);
     }
   }

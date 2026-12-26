@@ -3,7 +3,9 @@ import { useLayoutEffect, useEffect, useRef, useState } from "react";
 
 import { ARROW_TYPE, EVENT } from "@excalidraw/common";
 
-import { atom, useAtom } from "../editor-jotai";
+import { createSignal } from "solid-js";
+
+import { useSolidValue } from "../hooks/useSolidValue";
 
 import { useApp, useExcalidrawContainer } from "./App.context";
 import { positionElementBesideCursor } from "./positionElementBesideCursor";
@@ -32,7 +34,7 @@ const CURSOR_HINT_GAP = 16;
  */
 export const CURSOR_HINT_COOLDOWN = 30 * 1000;
 
-export const cursorHintAtom = atom<{
+const [readCursorHint, setHint] = createSignal<{
   content: React.ReactNode;
   /** unique per trigger so a re-trigger restarts the hide timer */
   nonce: number;
@@ -42,8 +44,8 @@ const getArrowTypeIcon = (arrowType: AppState["currentItemArrowType"]) =>
   arrowType === ARROW_TYPE.elbow
     ? elbowArrowIcon
     : arrowType === ARROW_TYPE.round
-    ? roundArrowIcon
-    : sharpArrowIcon;
+      ? roundArrowIcon
+      : sharpArrowIcon;
 
 /**
  * Owns the cursor-hint policy. App reports semantic interaction events
@@ -72,9 +74,8 @@ export class CursorHints {
       return;
     }
     this.lastShownAt = Date.now();
-    this.app.updateEditorAtom(cursorHintAtom, {
-      content,
-      nonce: Math.random(),
+    this.app.updateEditorUI(() => {
+      setHint({ content, nonce: Math.random() });
     });
   };
 
@@ -109,7 +110,7 @@ export class CursorHints {
  * arrow types via shortcut). Trigger via `app.cursorHints`.
  */
 export const CursorHint = () => {
-  const [hint, setHint] = useAtom(cursorHintAtom);
+  const hint = useSolidValue(readCursorHint);
   const app = useApp();
   const { container } = useExcalidrawContainer();
   const hintRef = useRef<HTMLDivElement>(null);
@@ -157,7 +158,7 @@ export const CursorHint = () => {
     return () => {
       setHint(null);
     };
-  }, [setHint]);
+  }, []);
 
   useEffect(() => {
     if (nonce == null) {
@@ -189,7 +190,7 @@ export const CursorHint = () => {
         capture: true,
       });
     };
-  }, [nonce, setHint]);
+  }, [nonce]);
 
   if (!hint) {
     return null;

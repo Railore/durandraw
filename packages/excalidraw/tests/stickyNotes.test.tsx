@@ -34,9 +34,8 @@ import {
   actionIncreaseFontSize,
 } from "../actions/actionProperties";
 import { actionCopyStyles, actionPasteStyles } from "../actions/actionStyles";
-import { activeEyeDropperAtom } from "../components/EyeDropper";
+import { readActiveEyeDropper } from "../components/EyeDropper";
 import { getShapeActionPredicates } from "../components/shapeActionPredicates";
-import { editorJotaiStore } from "../editor-jotai";
 import { Excalidraw } from "../index";
 import { exportScene } from "../scene/export";
 
@@ -453,7 +452,7 @@ describe("sticky notes", () => {
       Keyboard.withModifierKeys({ shift: true }, () => {
         Keyboard.keyPress("s");
       });
-      const eyeDropper = editorJotaiStore.get(activeEyeDropperAtom);
+      const eyeDropper = readActiveEyeDropper();
       expect(eyeDropper).not.toBeNull();
       act(() => {
         eyeDropper!.onSelect(RED, { altKey: false } as PointerEvent);

@@ -17,8 +17,7 @@ import type {
 } from "@excalidraw/element/types";
 
 import { actionFlipHorizontal } from "../actions/actionFlip";
-import { editorJotaiStore } from "../editor-jotai";
-import { arcUnitAtom } from "../ellipseArcUnit";
+import { setArcUnit } from "../ellipseArcUnit";
 import { Excalidraw } from "../index";
 import { getEllipseArcSweepLabelPosition } from "../renderer/renderEllipseArc";
 
@@ -178,9 +177,9 @@ describe("ellipse arcs in the editor", () => {
     // it. Or of 15° once the stats panel is set to degrees: to 105°)
     Keyboard.withModifierKeys({ shift: true }, () => moveTo(-1.5 + 0.11));
     expect(sweep()).toBeCloseTo(0.3 * Math.PI * 2);
-    editorJotaiStore.set(arcUnitAtom, "degrees");
+    setArcUnit("degrees");
     Keyboard.withModifierKeys({ shift: true }, () => moveTo(-1.5 + 0.1));
-    editorJotaiStore.set(arcUnitAtom, "percent");
+    setArcUnit("percent");
     expect(sweep()).toBeCloseTo((105 / 180) * Math.PI);
     mouse.upAt();
   });

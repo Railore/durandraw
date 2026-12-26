@@ -372,8 +372,7 @@ import { SVGLayer } from "./SVGLayer";
 import { setSearchFocus } from "./SearchMenu";
 import { readSidebarDocked } from "./Sidebar/Sidebar";
 import { hideTooltip } from "./Tooltip";
-import { StaticCanvas, InteractiveCanvas } from "./canvases";
-import NewElementCanvas from "./canvases/NewElementCanvas";
+import { CanvasStack } from "./canvases/CanvasStack";
 import { isPointHittingLink } from "./hyperlink/helpers";
 import { AppHost } from "./App.host";
 import { CursorHint, CursorHints } from "./CursorHint";
@@ -2454,116 +2453,111 @@ class App extends EditorRenderController {
                         )}
 
                       {this.contextMenu.render()}
-                      <StaticCanvas
-                        canvas={this.canvas}
-                        rc={this.rc}
-                        elementsMap={renderableElementsMap}
-                        allElementsMap={allElementsMap}
-                        visibleElements={
-                          this.elementRenderOffsets.size
+                      <CanvasStack
+                        staticCanvas={{
+                          canvas: this.canvas,
+                          rc: this.rc,
+                          elementsMap: renderableElementsMap,
+                          allElementsMap,
+                          visibleElements: this.elementRenderOffsets.size
                             ? this.renderer.getVisibleElementsWithRenderOffsets(
                                 visibleElements,
                                 renderableElementsMap,
                                 this.state,
                                 this.elementRenderOffsets,
                               )
-                            : visibleElements
-                        }
-                        canvasNonce={canvasNonce}
-                        selectionNonce={
-                          this.state.selectionElement?.versionNonce
-                        }
-                        scale={this.ownerWindow.devicePixelRatio}
-                        appState={this.state}
-                        remoteTransforms={this.remoteTransforms}
-                        renderer={this.renderer}
-                        renderConfig={{
-                          imageCache: this.imageCache,
-                          isExporting: false,
+                            : visibleElements,
+                          canvasNonce,
+                          selectionNonce:
+                            this.state.selectionElement?.versionNonce,
                           scale: this.ownerWindow.devicePixelRatio,
-                          renderEnvironment: this.renderEnvironment,
-                          renderGrid: isGridModeEnabled(this),
-                          renderLinks: this.isLinksEnabled(),
-                          canvasBackgroundColor: this.state.viewBackgroundColor,
-                          embedsValidationStatus: this.embedsValidationStatus,
-                          elementsPendingErasure: this.elementsPendingErasure,
-                          pendingFlowchartNodes: this.flowchart.pendingNodes,
-                          theme: this.state.theme,
-                          isFontBlocked: this.fonts.isFontBlocked,
-                          ...this.getRenderOverrideConfig(),
-                        }}
-                      />
-                      {previewElement && (
-                        <NewElementCanvas
-                          appState={this.state}
-                          newElement={previewElement}
-                          scale={this.ownerWindow.devicePixelRatio}
-                          rc={this.rc}
-                          elementsMap={renderableElementsMap}
-                          allElementsMap={allElementsMap}
-                          renderConfig={{
+                          appState: this.state,
+                          remoteTransforms: this.remoteTransforms,
+                          renderer: this.renderer,
+                          renderConfig: {
                             imageCache: this.imageCache,
                             isExporting: false,
                             scale: this.ownerWindow.devicePixelRatio,
                             renderEnvironment: this.renderEnvironment,
-                            renderGrid: false,
+                            renderGrid: isGridModeEnabled(this),
+                            renderLinks: this.isLinksEnabled(),
                             canvasBackgroundColor:
                               this.state.viewBackgroundColor,
                             embedsValidationStatus: this.embedsValidationStatus,
                             elementsPendingErasure: this.elementsPendingErasure,
-                            pendingFlowchartNodes: null,
+                            pendingFlowchartNodes: this.flowchart.pendingNodes,
                             theme: this.state.theme,
+                            isFontBlocked: this.fonts.isFontBlocked,
                             ...this.getRenderOverrideConfig(),
-                          }}
-                          // a tool dragged out of the toolbar previews
-                          // translucently; the element itself is drawn
-                          // exactly as it will land
-                          opacity={
-                            this.toolDrag.preview
-                              ? TOOL_DRAG_PREVIEW_OPACITY
-                              : undefined
-                          }
-                        />
-                      )}
-                      <InteractiveCanvas
-                        app={this}
-                        containerRef={this.excalidrawContainerRef}
-                        canvas={this.interactiveCanvas}
-                        elementsMap={renderableElementsMap}
-                        visibleElements={visibleElements}
-                        allElementsMap={allElementsMap}
-                        selectedElements={selectedElements}
-                        canvasNonce={
-                          // a new linear element is mutated without
-                          // informing the scene (see
-                          // LinearElementEditor.handlePointDragging), but
-                          // its point handles and binding highlight are
-                          // drawn here
-                          isLinearElement(this.state.newElement)
+                          },
+                        }}
+                        previewCanvas={
+                          previewElement
+                            ? {
+                                appState: this.state,
+                                newElement: previewElement,
+                                scale: this.ownerWindow.devicePixelRatio,
+                                rc: this.rc,
+                                elementsMap: renderableElementsMap,
+                                allElementsMap,
+                                renderConfig: {
+                                  imageCache: this.imageCache,
+                                  isExporting: false,
+                                  scale: this.ownerWindow.devicePixelRatio,
+                                  renderEnvironment: this.renderEnvironment,
+                                  renderGrid: false,
+                                  canvasBackgroundColor:
+                                    this.state.viewBackgroundColor,
+                                  embedsValidationStatus:
+                                    this.embedsValidationStatus,
+                                  elementsPendingErasure:
+                                    this.elementsPendingErasure,
+                                  pendingFlowchartNodes: null,
+                                  theme: this.state.theme,
+                                  ...this.getRenderOverrideConfig(),
+                                },
+                                // Tools dragged from the toolbar preview translucently.
+                                opacity: this.toolDrag.preview
+                                  ? TOOL_DRAG_PREVIEW_OPACITY
+                                  : undefined,
+                              }
+                            : null
+                        }
+                        interactiveCanvas={{
+                          app: this,
+                          containerRef: this.excalidrawContainerRef,
+                          canvas: this.interactiveCanvas,
+                          elementsMap: renderableElementsMap,
+                          visibleElements,
+                          allElementsMap,
+                          selectedElements,
+                          // Linear creation mutates points without notifying the
+                          // scene, but this layer still draws the handles.
+                          canvasNonce: isLinearElement(this.state.newElement)
                             ? `${canvasNonce}:${this.state.newElement.versionNonce}`
-                            : canvasNonce
-                        }
-                        selectionNonce={
-                          this.state.selectionElement?.versionNonce
-                        }
-                        scale={this.ownerWindow.devicePixelRatio}
-                        appState={this.state}
-                        renderScrollbars={this.props.renderScrollbars === true}
-                        editorInterface={this.editorInterface}
-                        interactionEnabled={this.isInteractionEnabled()}
-                        navigationEnabled={this.isNavigationEnabled()}
-                        renderInteractiveSceneCallback={
-                          this.renderInteractiveSceneCallback
-                        }
-                        handleCanvasRef={this.handleInteractiveCanvasRef}
-                        onContextMenu={this.contextMenu.handleCanvasContextMenu}
-                        onClick={this.handleCanvasClick}
-                        onPointerMove={this.handleCanvasPointerMove}
-                        onPointerUp={this.handleCanvasPointerUp}
-                        onPointerCancel={this.handleCanvasPointerCancel}
-                        onTouchMove={this.contextMenu.handleTouchMove}
-                        onPointerDown={this.handleCanvasPointerDown}
-                        onDoubleClick={this.handleCanvasDoubleClick}
+                            : canvasNonce,
+                          selectionNonce:
+                            this.state.selectionElement?.versionNonce,
+                          scale: this.ownerWindow.devicePixelRatio,
+                          appState: this.state,
+                          renderScrollbars:
+                            this.props.renderScrollbars === true,
+                          editorInterface: this.editorInterface,
+                          interactionEnabled: this.isInteractionEnabled(),
+                          navigationEnabled: this.isNavigationEnabled(),
+                          renderInteractiveSceneCallback:
+                            this.renderInteractiveSceneCallback,
+                          handleCanvasRef: this.handleInteractiveCanvasRef,
+                          onContextMenu:
+                            this.contextMenu.handleCanvasContextMenu,
+                          onClick: this.handleCanvasClick,
+                          onPointerMove: this.handleCanvasPointerMove,
+                          onPointerUp: this.handleCanvasPointerUp,
+                          onPointerCancel: this.handleCanvasPointerCancel,
+                          onTouchMove: this.contextMenu.handleTouchMove,
+                          onPointerDown: this.handleCanvasPointerDown,
+                          onDoubleClick: this.handleCanvasDoubleClick,
+                        }}
                       />
                       {this.props.viewportStatusFrame?.border &&
                         this.editorInterface.formFactor === "phone" && (

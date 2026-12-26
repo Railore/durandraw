@@ -1,39 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { createSignal } from "solid-js";
-
 import { isShallowEqual } from "@excalidraw/common";
-
-import { mountSolidView } from "../mountSolidView";
-
-import { InteractiveCanvasView } from "./InteractiveCanvas.solid";
 
 import type { InteractiveCanvasViewProps } from "./InteractiveCanvas.solid";
 import type { InteractiveCanvasRenderInputs } from "./InteractiveCanvasController";
 import type { AppState, InteractiveCanvasAppState } from "../../types";
 
-type InteractiveCanvasProps = InteractiveCanvasRenderInputs &
+export type InteractiveCanvasProps = InteractiveCanvasRenderInputs &
   Omit<InteractiveCanvasViewProps, "readRenderInputs"> & {
     canvasNonce: string;
     selectionNonce: number | undefined;
     interactionEnabled: boolean;
     navigationEnabled: boolean;
   };
-
-const CanvasView = mountSolidView(InteractiveCanvasView);
-
-const InteractiveCanvas = (props: InteractiveCanvasProps) => {
-  const [[readRenderInputs, publishRenderInputs]] = useState(() =>
-    createSignal<InteractiveCanvasRenderInputs | null>(null),
-  );
-
-  // Keep the drawing pass after the editor's commit pipeline. The view's DOM
-  // dimensions and input handlers are already committed in the layout phase.
-  useEffect(() => {
-    publishRenderInputs(props);
-  }, [props, publishRenderInputs]);
-
-  return <CanvasView {...props} readRenderInputs={readRenderInputs} />;
-};
 
 const getRelevantAppStateProps = (
   appState: AppState,
@@ -80,7 +57,7 @@ const getRelevantAppStateProps = (
   currentItemArrowType: appState.currentItemArrowType,
 });
 
-const areEqual = (
+export const equalInteractiveCanvasProps = (
   prevProps: InteractiveCanvasProps,
   nextProps: InteractiveCanvasProps,
 ) => {
@@ -110,5 +87,3 @@ const areEqual = (
     getRelevantAppStateProps(nextProps.appState as AppState),
   );
 };
-
-export default React.memo(InteractiveCanvas, areEqual);

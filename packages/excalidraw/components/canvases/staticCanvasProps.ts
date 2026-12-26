@@ -1,19 +1,13 @@
-import React from "react";
-
 import { isShallowEqual } from "@excalidraw/common";
 
 import type { Merge } from "@excalidraw/common/utility-types";
-
-import { mountSolidView } from "../mountSolidView";
-
-import { StaticCanvasView } from "./StaticCanvas.solid";
 
 import type { RemoteTransforms } from "../../remoteTransforms";
 import type { Renderer } from "../../scene/Renderer";
 import type { StaticSceneRenderConfig } from "../../scene/types";
 import type { AppState, StaticCanvasAppState } from "../../types";
 
-type StaticCanvasProps = Merge<
+export type StaticCanvasProps = Merge<
   StaticSceneRenderConfig,
   {
     canvasNonce: string;
@@ -22,13 +16,6 @@ type StaticCanvasProps = Merge<
     renderer: Renderer;
   }
 >;
-
-// Forward committed props after the editor's commit pipeline, as before.
-const StaticCanvas = mountSolidView<StaticCanvasProps>(
-  StaticCanvasView,
-  "div",
-  "passive",
-);
 
 const getRelevantAppStateProps = (appState: AppState): StaticCanvasAppState => {
   const relevantAppStateProps = {
@@ -60,7 +47,7 @@ const getRelevantAppStateProps = (appState: AppState): StaticCanvasAppState => {
   return relevantAppStateProps;
 };
 
-const areEqual = (
+export const equalStaticCanvasProps = (
   prevProps: StaticCanvasProps,
   nextProps: StaticCanvasProps,
 ) => {
@@ -85,5 +72,3 @@ const areEqual = (
     ) && isShallowEqual(prevProps.renderConfig, nextProps.renderConfig)
   );
 };
-
-export default React.memo(StaticCanvas, areEqual);

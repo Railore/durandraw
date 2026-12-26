@@ -1,12 +1,12 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 
 import { isShallowEqual } from "@excalidraw/common";
 
 import type { Merge } from "@excalidraw/common/utility-types";
 
-import { isRenderThrottlingEnabled } from "../../reactUtils";
+import { mountSolidView } from "../mountSolidView";
 
-import { StaticCanvasController } from "./StaticCanvasController";
+import { StaticCanvasView } from "./StaticCanvas.solid";
 
 import type { RemoteTransforms } from "../../remoteTransforms";
 import type { Renderer } from "../../scene/Renderer";
@@ -23,34 +23,12 @@ type StaticCanvasProps = Merge<
   }
 >;
 
-const StaticCanvas = (props: StaticCanvasProps) => {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const controllerRef = useRef<StaticCanvasController | null>(null);
-  if (controllerRef.current === null) {
-    controllerRef.current = new StaticCanvasController(
-      isRenderThrottlingEnabled,
-    );
-  }
-  const controller = controllerRef.current;
-
-  useEffect(() => () => controller.cancelAnimation(), [controller]);
-
-  const { canvas, remoteTransforms, scale } = props;
-  const { width, height } = props.appState;
-  useEffect(() => {
-    return controller.subscribe(remoteTransforms);
-  }, [remoteTransforms, controller]);
-
-  useEffect(() => {
-    controller.resize(canvas, width, height, scale);
-  }, [height, width, canvas, scale, controller]);
-
-  useEffect(() => {
-    controller.update(wrapperRef.current, props);
-  });
-
-  return <div className="excalidraw__canvas-wrapper" ref={wrapperRef} />;
-};
+// Forward committed props after the editor's commit pipeline, as before.
+const StaticCanvas = mountSolidView<StaticCanvasProps>(
+  StaticCanvasView,
+  "div",
+  "passive",
+);
 
 const getRelevantAppStateProps = (appState: AppState): StaticCanvasAppState => {
   const relevantAppStateProps = {

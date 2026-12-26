@@ -8,12 +8,13 @@ import { getFoldedTools } from "../hooks/useToolbarFolding";
 import { t } from "../i18n";
 
 import { useEditorInterface, useStylesPanelMode } from "./App.context";
-import { HintViewer } from "./HintViewer";
+import { HintViewer as HintViewerView } from "./HintViewer.solid";
 import { Island } from "./Island";
 import { LockButton } from "./LockButton";
 import { PenModeButton } from "./PenModeButton";
 import Stack from "./Stack";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
+import { mountSolidView } from "./mountSolidView";
 import {
   drawShapeToolIcon,
   EmbedIcon,
@@ -54,6 +55,8 @@ import type {
   AppState,
   UIAppState,
 } from "../types";
+
+const HintViewer = mountSolidView(HintViewerView);
 
 const ExtraToolsDropdown = ({
   app,

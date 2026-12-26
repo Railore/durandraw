@@ -33,6 +33,3 @@ export const withBatchedUpdatesThrottled = <
     ownerWindow,
   );
 };
-
-export const isRenderThrottlingEnabled = () =>
-  window.EXCALIDRAW_THROTTLE_RENDER === true;

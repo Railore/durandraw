@@ -75,9 +75,11 @@ Use `.solid.tsx` and `/** @jsxImportSource solid-js */` for Solid views. `script
 
 ## Phase 5: editor surfaces
 
-The static and interactive canvas controllers own rendering inputs, animation scheduling and remote update subscriptions. Their React adapters still attach refs, compare props and determine when to call the controllers. Keep each controller local to one mounted editor.
+The static and interactive canvas controllers own rendering inputs, animation scheduling and remote update subscriptions. Solid now owns the static canvas wrapper and the new-element preview canvas. Their React adapters forward committed props at the same point after the editor's commit pipeline. The static layer retains its prop comparison so drawing a new line or arrow can update the preview without redrawing the document. The interactive canvas still uses React event bindings. Keep each controller local to one mounted editor.
 
 The file-drop overlay runs as a Solid view. It listens to the editor container and its owner document, and releases those subscriptions when the view is disposed. The existing React parent controls whether to mount it in the current editor mode. File decoding, scene replacement, Shift-to-append and the resulting undo transactions stay in the editor.
+
+The toolbar hint renders in Solid and subscribes directly to the editor's modifier events and locale changes. The editor's synchronous update requests now go through the render host, preserving when input handlers see updated state and layout.
 
 ## Phase 6: action panels
 

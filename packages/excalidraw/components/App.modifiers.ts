@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import { Emitter, KEYS } from "@excalidraw/common";
 
 export type HeldModifiers = Readonly<{
@@ -15,9 +13,6 @@ const NONE_HELD: HeldModifiers = {
   ctrlOrCmd: false,
 };
 
-const pick = (held: HeldModifiers, modifier?: keyof HeldModifiers) =>
-  modifier ? held[modifier] : held;
-
 /**
  * The modifier keys held over the editor, synced from the flags of its
  * keyboard and pointer events. Kept out of appState so that pressing one
@@ -29,27 +24,6 @@ export class AppModifiers {
   readonly onChange = new Emitter<[held: HeldModifiers]>();
 
   get = (): HeldModifiers => this.held;
-
-  /* eslint-disable react-hooks/rules-of-hooks -- called from function
-     components; the lint takes any class method for a class component */
-  /**
-   * A hook re-rendering on the held modifiers: all of them, or with
-   * `modifier`, only on that one being pressed or released.
-   */
-  useHeld(): HeldModifiers;
-  useHeld(modifier: keyof HeldModifiers): boolean;
-  useHeld(modifier?: keyof HeldModifiers) {
-    const [held, setHeld] = useState(() => pick(this.held, modifier));
-    useEffect(() => {
-      // (setting a boolean that didn't change doesn't re-render)
-      const update = () => setHeld(pick(this.held, modifier));
-      // catches a change between the render and subscribing
-      update();
-      return this.onChange.on(update);
-    }, [modifier]);
-    return held;
-  }
-  /* eslint-enable react-hooks/rules-of-hooks */
 
   sync = (event: {
     altKey: boolean;

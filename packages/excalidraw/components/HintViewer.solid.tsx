@@ -1,3 +1,13 @@
+/** @jsxImportSource solid-js */
+
+import {
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
+
 import { CANVAS_SEARCH_TAB, DEFAULT_SIDEBAR } from "@excalidraw/common";
 
 import {
@@ -15,15 +25,17 @@ import { isNodeInFlowchart } from "@excalidraw/element";
 
 import type { EditorInterface } from "@excalidraw/common";
 
-import { t } from "../i18n";
 import { getShortcutKey } from "../shortcut";
 import { isEraserActive } from "../appState";
 import { isGridModeEnabled } from "../snapping";
 
 import { isSelectionLikeTool } from "../appState";
 
+import { createTranslation } from "./createTranslation";
+
 import "./HintViewer.scss";
 
+import type { t as translateText } from "../i18n";
 import type { AppClassProperties, UIAppState } from "../types";
 
 interface HintViewerProps {
@@ -44,7 +56,11 @@ const getHints = ({
   editorInterface,
   app,
   altHeld,
-}: HintViewerProps & { altHeld: boolean }): null | string | string[] => {
+  t,
+}: HintViewerProps & {
+  altHeld: boolean;
+  t: typeof translateText;
+}): null | string | string[] => {
   const { activeTool, isResizing, isRotating, lastPointerDownWith } = appState;
   const multiMode = appState.multiElement !== null;
 
@@ -300,46 +316,47 @@ const getHints = ({
   return null;
 };
 
-export const HintViewer = ({
-  appState,
-  isMobile,
-  editorInterface,
-  app,
-}: HintViewerProps) => {
-  const altHeld = app.modifiers.useHeld("alt");
+export const HintViewer = (props: HintViewerProps) => {
+  const translate = createTranslation();
+  const modifiers = createMemo(() => props.app.modifiers);
+  const [altHeld, setAltHeld] = createSignal(modifiers().get().alt);
 
-  if (!appState.showHints) {
-    return null;
-  }
-
-  const hints = getHints({
-    appState,
-    isMobile,
-    editorInterface,
-    app,
-    altHeld,
+  createEffect(() => {
+    const currentModifiers = modifiers();
+    setAltHeld(currentModifiers.get().alt);
+    onCleanup(currentModifiers.onChange.on(({ alt }) => setAltHeld(alt)));
   });
 
-  if (!hints) {
-    return null;
-  }
-
-  const hint = Array.isArray(hints)
-    ? hints.map((hint) => hint.replace(/\. ?$/, "")).join(", ")
-    : hints;
-
-  const hintJSX = hint.split(/(<kbd>[^<]+<\/kbd>)/g).map((part, index) => {
-    if (index % 2 === 1) {
-      const shortcutMatch =
-        part[0] === "<" && part.match(/^<kbd>([^<]+)<\/kbd>$/);
-      return <kbd key={index}>{shortcutMatch ? shortcutMatch[1] : part}</kbd>;
+  const hint = createMemo(() => {
+    if (!props.appState.showHints) {
+      return null;
     }
-    return part;
+    const hints = getHints({
+      appState: props.appState,
+      isMobile: props.isMobile,
+      editorInterface: props.editorInterface,
+      app: props.app,
+      altHeld: altHeld(),
+      t: translate(),
+    });
+    return Array.isArray(hints)
+      ? hints.map((text) => text.replace(/\. ?$/, "")).join(", ")
+      : hints;
   });
 
   return (
-    <div className="HintViewer">
-      <span>{hintJSX}</span>
-    </div>
+    <Show when={hint()}>
+      {(text) => (
+        <div class="HintViewer">
+          <span>
+            {text()
+              .split(/(<kbd>[^<]+<\/kbd>)/g)
+              .map((part, index) =>
+                index % 2 === 1 ? <kbd>{part.slice(5, -6)}</kbd> : part,
+              )}
+          </span>
+        </div>
+      )}
+    </Show>
   );
 };

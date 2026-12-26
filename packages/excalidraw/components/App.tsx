@@ -352,7 +352,7 @@ import { AppFlowchart } from "./App.flowchart";
 import { AppFonts } from "./App.fonts";
 import { AppModifiers } from "./App.modifiers";
 import { AppPan } from "./App.pan";
-import { AppViewport, RIGHT_SIDEBAR_WIDTH } from "./App.viewport";
+import { AppViewport } from "./App.viewport";
 import { AppWheel } from "./App.wheel";
 import {
   AppSelection,
@@ -362,6 +362,7 @@ import {
 import { AppSelectionTool } from "./App.selectionTool";
 import { AppWrap } from "./App.wrap";
 import BraveMeasureTextError from "./BraveMeasureTextError";
+import { EditorSurface } from "./EditorSurface";
 import { setActiveEyeDropper } from "./EyeDropper";
 import { FileDropOverlay } from "./FileDropOverlay";
 import { ViewportStatusBorder } from "./ViewportStatusFrame/ViewportStatusFrame";
@@ -498,6 +499,10 @@ class App extends EditorRenderController {
 
   private readonly excalidrawContainerRef: { current: HTMLDivElement | null } =
     { current: null };
+  private readonly surfaceContainer: HTMLDivElement;
+  private setSurfaceContainer = (container: HTMLDivElement | null) => {
+    this.excalidrawContainerRef.current = container;
+  };
   private zenModeTransitionTimer = 0;
 
   public get ownerDocument(): Document {
@@ -825,6 +830,7 @@ class App extends EditorRenderController {
     );
     this.scene = new Scene();
 
+    this.surfaceContainer = this.ownerDocument.createElement("div");
     this.canvas = this.ownerDocument.createElement("canvas");
     this.rc = rough.canvas(this.canvas);
     this.renderer = new Renderer(this.scene);
@@ -2254,8 +2260,9 @@ class App extends EditorRenderController {
       readConvertElementTypePopup()?.type === "panel";
 
     return (
-      <div
-        translate="no"
+      <EditorSurface
+        container={this.surfaceContainer}
+        setContainer={this.setSurfaceContainer}
         className={clsx(
           "excalidraw excalidraw-container notranslate",
           this.props.className,
@@ -2286,17 +2293,13 @@ class App extends EditorRenderController {
             "excalidraw--zen-mode": this.state.zenModeEnabled,
           },
         )}
-        style={{
-          ["--ui-pointerEvents" as any]: shouldBlockPointerEvents
+        uiPointerEvents={
+          shouldBlockPointerEvents
             ? POINTER_EVENTS.disabled
-            : POINTER_EVENTS.enabled,
-          ["--right-sidebar-width" as any]: `${RIGHT_SIDEBAR_WIDTH}px`,
-          ["--zen-mode-transition-duration" as any]: `${ZEN_MODE_TRANSITION_DURATION}ms`,
-        }}
-        ref={this.excalidrawContainerRef}
+            : POINTER_EVENTS.enabled
+        }
         onPointerDownCapture={this.detectTouchScreen}
         onDrop={this.isFileDropEnabled() ? this.handleAppOnDrop : undefined}
-        tabIndex={0}
         onKeyDown={
           this.props.handleKeyboardGlobally || !this.isInteractionEnabled()
             ? undefined
@@ -2587,7 +2590,7 @@ class App extends EditorRenderController {
             </AppPropsContext.Provider>
           </AppContext.Provider>
         </ExcalidrawAPIContext.Provider>
-      </div>
+      </EditorSurface>
     );
   }
 

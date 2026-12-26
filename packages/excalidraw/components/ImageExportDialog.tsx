@@ -47,7 +47,8 @@ import {
 } from "./icons";
 import { Dialog } from "./Dialog";
 import { RadioGroup } from "./RadioGroup";
-import { Switch } from "./Switch";
+import { ExportSettingView } from "./ExportSetting.solid";
+import { mountSolidView } from "./mountSolidView";
 import Spinner from "./Spinner";
 import { FilledButton } from "./FilledButton";
 import { ExportPrompt } from "./ExportPrompt";
@@ -668,27 +669,7 @@ const ImageExportModal = ({
   );
 };
 
-const ExportSetting = ({
-  label,
-  hint,
-  name,
-  checked,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  name: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) => (
-  <div className="ImageExportModal__switch">
-    <label htmlFor={name}>
-      {label}
-      {hint && <small>{hint}</small>}
-    </label>
-    <Switch name={name} checked={checked} onChange={onChange} />
-  </div>
-);
+const ExportSetting = mountSolidView(ExportSettingView);
 
 export const ImageExportDialog = ({
   elements,

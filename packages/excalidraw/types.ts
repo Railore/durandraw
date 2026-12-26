@@ -1300,6 +1300,7 @@ export type AppProps = Merge<
 export type AppClassProperties = {
   props: AppProps;
   state: AppState;
+  readCommittedState: App["readCommittedState"];
   readonly ownerDocument: Document;
   readonly ownerWindow: Window & typeof globalThis;
   renderEnvironment: RenderEnvironment;

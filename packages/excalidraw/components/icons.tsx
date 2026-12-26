@@ -549,18 +549,12 @@ export const HelpIconThin = createIcon(
 );
 
 export const ExternalLinkIcon = createIcon(
-  <path
-    strokeWidth="1.25"
-    d="M9.167 5.833H5.833c-1.254 0-2.5 1.282-2.5 2.5v5.834c0 1.283 1.252 2.5 2.5 2.5h5.834c1.251 0 2.5-1.25 2.5-2.5v-3.334M8.333 11.667l8.334-8.334M12.5 3.333h4.167V7.5"
-  />,
+  <path strokeWidth="1.25" d={actionIconPaths.externalLink} />,
   modifiedTablerIconProps,
 );
 
 export const GithubIcon = createIcon(
-  <path
-    d="M7.5 15.833c-3.583 1.167-3.583-2.083-5-2.5m10 4.167v-2.917c0-.833.083-1.166-.417-1.666 2.334-.25 4.584-1.167 4.584-5a3.833 3.833 0 0 0-1.084-2.667 3.5 3.5 0 0 0-.083-2.667s-.917-.25-2.917 1.084a10.25 10.25 0 0 0-5.166 0C5.417 2.333 4.5 2.583 4.5 2.583a3.5 3.5 0 0 0-.083 2.667 3.833 3.833 0 0 0-1.084 2.667c0 3.833 2.25 4.75 4.584 5-.5.5-.5 1-.417 1.666V17.5"
-    strokeWidth="1.25"
-  />,
+  <path d={actionIconPaths.github} strokeWidth="1.25" />,
   modifiedTablerIconProps,
 );
 
@@ -1566,8 +1560,8 @@ export const loginIcon = createIcon(
 export const youtubeIcon = createIcon(
   <g>
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z" />
-    <path d="M10 9l5 3l-5 3z" />
+    <path d={actionIconPaths.youtube[0]} />
+    <path d={actionIconPaths.youtube[1]} />
   </g>,
   tablerIconProps,
 );

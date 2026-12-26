@@ -162,9 +162,7 @@ const ElementLinkDialog = ({
           onClick={() => {
             onClose?.();
           }}
-          style={{
-            marginRight: 10,
-          }}
+          marginRight={10}
         />
 
         <DialogActionButton

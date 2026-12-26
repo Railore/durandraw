@@ -56,6 +56,27 @@ try {
   assert.equal(rectangle.width, 120);
   assert.equal(rectangle.height, 100);
 
+  await page.evaluate(() =>
+    window.h.app.setAppState({ openDialog: { name: "imageExport" } }),
+  );
+  const background = page.locator("#exportBackgroundSwitch");
+  await background.waitFor();
+  const initialBackground = await background.isChecked();
+  await background.press("Space");
+  await page.waitForFunction(
+    (initial) => window.h.state.exportBackground === !initial,
+    initialBackground,
+  );
+  assert.equal(await background.isChecked(), !initialBackground);
+  await page.locator('label[for="exportBackgroundSwitch"]').click();
+  await page.waitForFunction(
+    (initial) => window.h.state.exportBackground === initial,
+    initialBackground,
+  );
+  assert.equal(await background.isChecked(), initialBackground);
+  await page.keyboard.press("Escape");
+  await background.waitFor({ state: "hidden" });
+
   await page.keyboard.press("v");
   await page.mouse.move(350, 350);
   await page.mouse.down();

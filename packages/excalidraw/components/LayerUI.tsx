@@ -22,6 +22,7 @@ import {
   actionShortcuts,
   actionToggleMinimap,
   actionToggleStats,
+  actionToggleTheme,
 } from "../actions";
 import { trackEvent } from "../analytics";
 import { TunnelsContext, useInitializeTunnels } from "../context/tunnels";
@@ -75,7 +76,8 @@ import {
 import { HelpButton } from "./HelpButton";
 import { FloatingStatusStack } from "./regions/FloatingStatusStack";
 import { RegionCluster } from "./regions/RegionItems";
-import { HelpDialog } from "./HelpDialog";
+import { HelpDialogView } from "./HelpDialog.solid";
+import { mountSolidView } from "./mountSolidView";
 import { ImageExportDialog } from "./ImageExportDialog";
 import { PngExportProvider } from "./PngExportButton";
 import { Island } from "./Island";
@@ -103,6 +105,8 @@ import type {
   AppClassProperties,
 } from "../types";
 import type { RegionItemSpec } from "./regions/RegionRegistry";
+
+const HelpDialog = mountSolidView(HelpDialogView);
 
 interface LayerUIProps {
   actionManager: ActionManager;
@@ -893,6 +897,9 @@ const LayerUI = ({
         )}
       {appState.openDialog?.name === "help" && (
         <HelpDialog
+          app={app}
+          fullscreen={editorInterface.formFactor === "phone"}
+          canToggleTheme={actionManager.isActionEnabled(actionToggleTheme)}
           onClose={() => {
             setAppState({ openDialog: null });
           }}

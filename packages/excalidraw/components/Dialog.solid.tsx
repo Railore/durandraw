@@ -12,12 +12,14 @@ import "./Dialog.scss";
 import "./Island.scss";
 import "./Modal.scss";
 
+import type { JSX } from "solid-js";
+
 export type DialogShellProps = {
   className?: string;
   titleId?: string;
   ariaLabel?: string;
-  titleSlot: HTMLSpanElement;
-  contentSlot: HTMLDivElement;
+  titleSlot: JSX.Element;
+  contentSlot: JSX.Element;
   maxWidth: number;
   autofocus?: boolean | "dialog";
   showCloseButton: boolean;

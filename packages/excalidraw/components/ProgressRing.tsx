@@ -5,6 +5,8 @@ import { clamp } from "@excalidraw/math";
 import { t } from "../i18n";
 
 import { FilledButton } from "./FilledButton";
+import { mountSolidView } from "./mountSolidView";
+import { ProgressRingGraphicView } from "./ProgressRingGraphic.solid";
 
 import "./ProgressRing.scss";
 
@@ -65,8 +67,8 @@ export const ProgressRing = ({
       ? "success"
       : "quick-success"
     : canCancel
-    ? "active"
-    : "finishing";
+      ? "active"
+      : "finishing";
 
   return (
     <>
@@ -108,60 +110,7 @@ export const ProgressRing = ({
 };
 
 // Shared with the filled PNG button in the export dialog.
-export const ProgressRingGraphic = ({
-  percent,
-  compact = false,
-  quickSuccess = false,
-}: {
-  percent: number;
-  compact?: boolean;
-  quickSuccess?: boolean;
-}) => {
-  const radius = compact ? 10.4 : 9;
-  return (
-    <svg
-      className="ProgressRing__indicator"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {!quickSuccess && (
-        <>
-          <g className="ProgressRing__ring">
-            <circle cx="12" cy="12" r={radius} opacity=".25" />
-            <circle
-              className="ProgressRing__arc"
-              cx="12"
-              cy="12"
-              r={radius}
-              transform="rotate(-90 12 12)"
-              pathLength="100"
-              strokeDasharray="100"
-              strokeDashoffset={100 - percent}
-            />
-          </g>
-          <rect
-            className="ProgressRing__stop"
-            x="8"
-            y="8"
-            width="8"
-            height="8"
-            rx="1.5"
-            fill="currentColor"
-            stroke="none"
-          />
-        </>
-      )}
-      <path
-        className="ProgressRing__check"
-        d="m5 12 4.5 4.5L19 7"
-        pathLength="1"
-        strokeDasharray="1"
-      />
-    </svg>
-  );
-};
+export const ProgressRingGraphic = mountSolidView(
+  ProgressRingGraphicView,
+  "span",
+);

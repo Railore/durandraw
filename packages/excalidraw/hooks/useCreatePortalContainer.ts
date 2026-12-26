@@ -1,6 +1,6 @@
 import { useState, useLayoutEffect } from "react";
 
-import { EVENT, THEME } from "@excalidraw/common";
+import { THEME } from "@excalidraw/common";
 
 import {
   useEditorInterface,
@@ -8,9 +8,9 @@ import {
 } from "../components/App.context";
 import { useUIAppState } from "../context/ui-appState";
 
-export const useCreatePortalContainer = (opts?: {
+export const useCreatePortalContainer = (opts: {
   className?: string;
-  parentSelector?: string;
+  parentSelector: string;
 }) => {
   const [div, setDiv] = useState<HTMLDivElement | null>(null);
 
@@ -33,9 +33,7 @@ export const useCreatePortalContainer = (opts?: {
 
   useLayoutEffect(() => {
     const ownerDocument = excalidrawContainer?.ownerDocument;
-    const container = opts?.parentSelector
-      ? excalidrawContainer?.querySelector(opts.parentSelector)
-      : ownerDocument?.body;
+    const container = excalidrawContainer?.querySelector(opts.parentSelector);
 
     if (!container || !ownerDocument) {
       return;
@@ -45,27 +43,12 @@ export const useCreatePortalContainer = (opts?: {
 
     container.appendChild(div);
 
-    // outside the editor container (whose own listeners cover it), so don't
-    // let a file dropped on e.g. a modal make the browser open it
-    const onFileDrag = (event: DragEvent) => {
-      if (event.dataTransfer?.types.includes("Files")) {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "none";
-      }
-    };
-    if (!opts?.parentSelector) {
-      div.addEventListener(EVENT.DRAG_OVER, onFileDrag);
-      div.addEventListener(EVENT.DROP, onFileDrag);
-    }
-
     setDiv(div);
 
     return () => {
-      div.removeEventListener(EVENT.DRAG_OVER, onFileDrag);
-      div.removeEventListener(EVENT.DROP, onFileDrag);
       container.removeChild(div);
     };
-  }, [excalidrawContainer, opts?.parentSelector]);
+  }, [excalidrawContainer, opts.parentSelector]);
 
   return div;
 };

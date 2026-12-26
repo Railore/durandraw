@@ -31,9 +31,17 @@ import {
   isDevEnv,
 } from "@excalidraw/common";
 import polyfill from "@excalidraw/excalidraw/polyfill";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { loadFromBlob } from "@excalidraw/excalidraw/data/blob";
 import { t } from "@excalidraw/excalidraw/i18n";
+import { useSolidValue } from "@excalidraw/excalidraw/hooks/useSolidValue";
 
 import {
   GithubIcon,
@@ -77,22 +85,12 @@ import type { ResolvablePromise } from "@excalidraw/common/utils";
 
 import CustomStats from "./CustomStats";
 import {
-  Provider,
-  useAtom,
-  useAtomValue,
-  useAtomWithInitialValue,
-  appJotaiStore,
-} from "./app-jotai";
-import {
   FIREBASE_STORAGE_PREFIXES,
   SYNC_BROWSER_TABS_TIMEOUT,
 } from "./app_constants";
-import Collab, {
-  collabAPIAtom,
-  isCollaboratingAtom,
-  isOfflineAtom,
-  userToFollowAtom,
-} from "./collab/Collab";
+import Collab from "./collab/Collab";
+import { updateCollaborationState } from "./collab/collaborationState";
+import { useCollaborationState } from "./collab/useCollaborationState";
 import { AppFooter } from "./components/AppFooter";
 import { AppMainMenu } from "./components/AppMainMenu";
 import { AppWelcomeScreen } from "./components/AppWelcomeScreen";
@@ -116,10 +114,10 @@ import { loadFilesFromFirebase } from "./data/firebase";
 import {
   LibraryIndexedDBAdapter,
   LibraryLocalStorageMigrationAdapter,
-  localStorageQuotaExceededAtom,
+  localStorageQuotaExceeded as readLocalStorageQuotaExceeded,
 } from "./data/LocalData";
-import { ShareDialog, shareDialogStateAtom } from "./share/ShareDialog";
-import CollabError, { collabErrorIndicatorAtom } from "./collab/CollabError";
+import { ShareDialog, setShareDialogState } from "./share/ShareDialog";
+import CollabError from "./collab/CollabError";
 
 import { getPreferredLanguage } from "./app-language/language-detector";
 import { useAppLangCode } from "./app-language/language-state";
@@ -135,7 +133,7 @@ import { fontProviders } from "./data/googleFonts";
 import "./index.scss";
 
 import type { DrawingEditorProps } from "./Workspace.solid";
-import type { CollabAPI } from "./collab/Collab";
+import type { CollabAPI } from "./collab/CollabController";
 
 polyfill();
 
@@ -397,13 +395,16 @@ const ExcalidrawWrapper = ({
     }, VERSION_TIMEOUT);
   }, []);
 
-  const [, setShareDialogState] = useAtom(shareDialogStateAtom);
-  const [collabAPI] = useAtom(collabAPIAtom);
-  const [isCollaborating] = useAtomWithInitialValue(isCollaboratingAtom, () => {
-    return isCollaborationLink(window.location.href);
-  });
-  const collabError = useAtomValue(collabErrorIndicatorAtom);
-  const userToFollow = useAtomValue(userToFollowAtom);
+  const collabAPI = useCollaborationState("api");
+  const isCollaborating = useCollaborationState("isCollaborating");
+  const collabError = useCollaborationState("errorIndicator");
+  const userToFollow = useCollaborationState("userToFollow");
+
+  useLayoutEffect(() => {
+    updateCollaborationState({
+      isCollaborating: isCollaborationLink(window.location.href),
+    });
+  }, []);
 
   const viewportStatusFrame = useMemo(
     () =>
@@ -858,7 +859,7 @@ const ExcalidrawWrapper = ({
     );
   };
 
-  const isOffline = useAtomValue(isOfflineAtom);
+  const isOffline = useCollaborationState("isOffline");
   const isCollabAvailable =
     !isCollabDisabled && (!isOffline || isCollaborating);
 
@@ -866,13 +867,15 @@ const ExcalidrawWrapper = ({
     if (!isCollabAvailable) {
       setShareDialogState({ isOpen: false });
     }
-  }, [isCollabAvailable, setShareDialogState]);
+  }, [isCollabAvailable]);
 
-  const localStorageQuotaExceeded = useAtomValue(localStorageQuotaExceededAtom);
+  const localStorageQuotaExceeded = useSolidValue(
+    readLocalStorageQuotaExceeded,
+  );
 
   const onCollabDialogOpen = useCallback(
     () => setShareDialogState({ isOpen: true, type: "collaborationOnly" }),
-    [setShareDialogState],
+    [],
   );
 
   // ---------------------------------------------------------------------------
@@ -1242,11 +1245,9 @@ const ExcalidrawWrapper = ({
 const ExcalidrawApp = (props: DrawingEditorProps) => {
   return (
     <TopErrorBoundary>
-      <Provider store={appJotaiStore}>
-        <ExcalidrawAPIProvider key={props.drawing.id}>
-          <ExcalidrawWrapper {...props} />
-        </ExcalidrawAPIProvider>
-      </Provider>
+      <ExcalidrawAPIProvider key={props.drawing.id}>
+        <ExcalidrawWrapper {...props} />
+      </ExcalidrawAPIProvider>
     </TopErrorBoundary>
   );
 };

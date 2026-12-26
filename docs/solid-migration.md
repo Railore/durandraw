@@ -83,6 +83,8 @@ The toolbar hint renders in Solid and subscribes directly to the editor's modifi
 
 The Help dialog's keyboard reference renders in Solid. React still provides the dialog shell, focus management, and help links.
 
+The application no longer uses a Jotai provider. Solid owns collaboration state, the language selection, the share dialog state, and the storage quota indicator. The collaboration controller is independent of React; the remaining React adapter mounts it for one editor and displays its errors. The workspace reads collaboration state directly to lock document tabs during a session.
+
 ## Phase 6: action panels
 
 Undo and redo subscribe directly to the active editor's history emitter in Solid. The React panel adapter forwards committed props and disposes its Solid root on unmount. The history commands still run through `ActionManager`, so the keyboard and pointer paths continue to share undo transactions. SVG paths are shared with the command palette.
@@ -112,6 +114,8 @@ Each comparison alternated six runs per build against `39c04d3` on the same host
 | `79f5eb7` (static canvas and preview in Solid) | 7.3 → 7.3 ms | 15.9 → 15.3 ms | 0 → 0 |
 
 The first comparison flagged a 5.5% p95 regression. The second comparison did not show a statistically significant difference in p95 (p = 0.132). The `79f5eb7` comparison found a 3.5% lower pan/zoom p95 (p = 0.009). Median drag redraw-start p95 was 11.2 → 11.3 ms (p = 0.394). Empty startup was 2,199 → 2,245 ms (p = 0.009) and large-scene startup was 2,524 → 2,541 ms (p = 0.394). The mixed build transferred 35.8 KiB more JavaScript at startup and retained 185.4 KiB more JS heap for the large scene. These measurements do not isolate the effect of any single change. Repeat the full comparison when the remaining React UI is removed.
+
+A separate Bun metafile comparison of `39c04d3` and `0aab266` found 39,937 additional bytes in the statically imported startup JavaScript. React, React DOM, and Scheduler contributed the same 222,096 bytes in both builds. Solid's runtime added 21,018 bytes; the net change in first-party module contributions was 18,813 bytes. These are build output sizes for a nearby revision, not the browser transfer figures above.
 
 ## Migration boundaries
 

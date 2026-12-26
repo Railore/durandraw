@@ -123,7 +123,7 @@ describe("collaboration when unmounted", () => {
 
     // as on a hot reload: the editor stays, only `Collab` is replaced
     await act(async () => {
-      window.collab.componentWillUnmount();
+      window.collab.unmount();
     });
 
     expect(saves).toEqual([{ roomId: ROOM.roomId, ids: ["local"] }]);

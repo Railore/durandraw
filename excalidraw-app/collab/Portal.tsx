@@ -31,12 +31,12 @@ import { JoinAnswers } from "./joinAnswers";
 import { paceReconnects } from "./reconnectPacing";
 
 import type { SocketUpdateData, SocketUpdateDataSource } from "../data";
-import type { TCollabClass } from "./Collab";
+import type { CollabController } from "./CollabController";
 import type { Socket } from "socket.io-client";
 import type { SyncableExcalidrawElement } from "../data/syncable";
 
 class Portal {
-  collab: TCollabClass;
+  collab: CollabController;
   socket: Socket | null = null;
   socketInitialized: boolean = false; // we don't want the socket to emit any updates until it is fully initialized
   roomId: string | null = null;
@@ -71,7 +71,7 @@ class Portal {
   private pointerBroadcast: Promise<unknown> = Promise.resolve();
   private stopPacingReconnects: (() => void) | null = null;
 
-  constructor(collab: TCollabClass) {
+  constructor(collab: CollabController) {
     this.collab = collab;
   }
 

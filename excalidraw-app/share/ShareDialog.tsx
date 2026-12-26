@@ -14,25 +14,27 @@ import {
 } from "@excalidraw/excalidraw/components/icons";
 import { useUIAppState } from "@excalidraw/excalidraw/context/ui-appState";
 import { useCopyStatus } from "@excalidraw/excalidraw/hooks/useCopiedIndicator";
+import { useSolidValue } from "@excalidraw/excalidraw/hooks/useSolidValue";
 import { useI18n } from "@excalidraw/excalidraw/i18n";
 import { KEYS, getFrame } from "@excalidraw/common";
 import { useEffect, useRef } from "react";
+import { createSignal } from "solid-js";
 
-import { atom, useAtom, useAtomValue } from "../app-jotai";
-import { activeRoomLinkAtom } from "../collab/Collab";
+import { useCollaborationState } from "../collab/useCollaborationState";
 
 import "./ShareDialog.scss";
 import { QRCode } from "./QRCode";
 
-import type { CollabAPI } from "../collab/Collab";
+import type { CollabAPI } from "../collab/CollabController";
 
 type OnExportToBackend = () => void;
 type ShareDialogType = "share" | "collaborationOnly";
 
-export const shareDialogStateAtom = atom<
+const [readShareDialogState, setShareDialogState] = createSignal<
   { isOpen: false } | { isOpen: true; type: ShareDialogType }
 >({ isOpen: false });
 
+export { setShareDialogState };
 const getShareIcon = () => {
   const navigator = window.navigator as any;
   const isAppleBrowser = /Apple/.test(navigator.vendor);
@@ -233,7 +235,7 @@ const ShareDialogPicker = (props: ShareDialogProps) => {
 };
 
 const ShareDialogInner = (props: ShareDialogProps) => {
-  const activeRoomLink = useAtomValue(activeRoomLinkAtom);
+  const activeRoomLink = useCollaborationState("activeRoomLink");
 
   return (
     <Dialog size="small" onCloseRequest={props.handleClose} title={false}>
@@ -256,7 +258,7 @@ export const ShareDialog = (props: {
   collabAPI: CollabAPI | null;
   onExportToBackend: OnExportToBackend;
 }) => {
-  const [shareDialogState, setShareDialogState] = useAtom(shareDialogStateAtom);
+  const shareDialogState = useSolidValue(readShareDialogState);
 
   const { openDialog } = useUIAppState();
 
@@ -264,7 +266,7 @@ export const ShareDialog = (props: {
     if (openDialog) {
       setShareDialogState({ isOpen: false });
     }
-  }, [openDialog, setShareDialogState]);
+  }, [openDialog]);
 
   if (!shareDialogState.isOpen) {
     return null;

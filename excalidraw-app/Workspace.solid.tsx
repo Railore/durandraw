@@ -1,6 +1,13 @@
 /** @jsxImportSource solid-js */
 
-import { createMemo, createSignal, onCleanup, onMount, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { render } from "solid-js/web";
 
 import { isRunningInIframe } from "@excalidraw/common";
@@ -11,9 +18,8 @@ import {
 } from "@excalidraw/excalidraw/i18n";
 
 import { DrawingTabStrip } from "./DrawingTabStrip.solid";
-import { appJotaiStore } from "./app-jotai";
 import { createAppTheme } from "./appTheme";
-import { isCollaboratingAtom } from "./collab/Collab";
+import { collaborationState } from "./collab/collaborationState";
 import { createDrawingWorkspace } from "./data/DrawingWorkspace";
 
 import "./DrawingTabs.scss";
@@ -35,10 +41,10 @@ export function mountWorkspace(
     const theme = createAppTheme(owner);
     const workspace = createDrawingWorkspace(owner);
     const active = createMemo(workspace.active);
-    const syncCollaboration = () =>
-      workspace.setCollaborating(appJotaiStore.get(isCollaboratingAtom));
-    syncCollaboration();
-    onCleanup(appJotaiStore.sub(isCollaboratingAtom, syncCollaboration));
+    const isCollaborating = createMemo(
+      () => collaborationState().isCollaborating,
+    );
+    createEffect(() => workspace.setCollaborating(isCollaborating()));
 
     let pane = host;
     onMount(() => {

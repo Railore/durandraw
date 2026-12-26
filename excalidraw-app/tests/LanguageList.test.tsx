@@ -10,7 +10,6 @@ import {
 
 import { LanguageList } from "../app-language/LanguageList";
 import { useAppLangCode } from "../app-language/language-state";
-import { Provider } from "../app-jotai";
 
 const TEST_LANG_CODE = "fr-FR";
 
@@ -32,11 +31,7 @@ describe("Test LanguageList", () => {
   it("rerenders UI on language change", async () => {
     expect(languages.some((lang) => lang.code === TEST_LANG_CODE)).toBe(true);
 
-    await render(
-      <Provider>
-        <TestApp />
-      </Provider>,
-    );
+    await render(<TestApp />);
 
     // select rectangle tool to show properties menu
     UI.clickTool("rectangle");

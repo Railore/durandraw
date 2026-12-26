@@ -25,6 +25,7 @@ import {
   setMany,
   get,
 } from "idb-keyval";
+import { createSignal } from "solid-js";
 
 import { getNonDeletedElements } from "@excalidraw/element";
 
@@ -38,7 +39,6 @@ import type {
 } from "@excalidraw/excalidraw/types";
 import type { MaybePromise } from "@excalidraw/common/utility-types";
 
-import { appJotaiStore, atom } from "../app-jotai";
 import {
   drawingKeys,
   type DrawingKeys,
@@ -51,7 +51,10 @@ import { FileStatusStore } from "./fileStatusStore";
 import { Locker } from "./Locker";
 import { BrowserVersions } from "./tabSync";
 
-export const localStorageQuotaExceededAtom = atom(false);
+const [localStorageQuotaExceeded, setLocalStorageQuotaExceeded] =
+  createSignal(false);
+
+export { localStorageQuotaExceeded };
 
 class LocalFileManager extends FileManager {
   constructor(
@@ -85,9 +88,6 @@ const saveDataStateToLocalStorage = (
   elements: readonly ExcalidrawElement[],
   appState: AppState,
 ) => {
-  const localStorageQuotaExceeded = appJotaiStore.get(
-    localStorageQuotaExceededAtom,
-  );
   try {
     const _appState = clearAppStateForLocalStorage(appState);
 
@@ -104,14 +104,12 @@ const saveDataStateToLocalStorage = (
     );
     localStorage.setItem(keys.state, JSON.stringify(_appState));
     versions.update("dataVersion");
-    if (localStorageQuotaExceeded) {
-      appJotaiStore.set(localStorageQuotaExceededAtom, false);
-    }
+    setLocalStorageQuotaExceeded(false);
   } catch (error: any) {
     // Unable to access window.localStorage
     console.error(error);
-    if (isQuotaExceededError(error) && !localStorageQuotaExceeded) {
-      appJotaiStore.set(localStorageQuotaExceededAtom, true);
+    if (isQuotaExceededError(error)) {
+      setLocalStorageQuotaExceeded(true);
     }
   }
 };

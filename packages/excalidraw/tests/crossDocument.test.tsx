@@ -7,7 +7,11 @@ import {
 } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { COLOR_PALETTE, FONT_FAMILY } from "@excalidraw/common";
+import {
+  COLOR_PALETTE,
+  FONT_FAMILY,
+  queryFocusableElements,
+} from "@excalidraw/common";
 
 import type { FontFamily } from "@excalidraw/common";
 
@@ -138,8 +142,7 @@ describe("cross-document rendering", () => {
       removeEventListener: { value: vi.fn() },
     });
     let startPickDrag:
-      | ReturnType<typeof useColorTopPicksDnD>["startPickDrag"]
-      | null = null;
+      ReturnType<typeof useColorTopPicksDnD>["startPickDrag"] | null = null;
 
     const Harness = () => {
       const drag = useColorTopPicksDnD({
@@ -316,6 +319,9 @@ describe("cross-document rendering", () => {
       );
 
       ownerDocument.body.classList.add("excalidraw-animations-disabled");
+      const opener = ownerDocument.createElement("button");
+      ownerDocument.body.append(opener);
+      opener.focus();
       act(() => {
         api!.updateScene({
           appState: { openDialog: { name: "imageExport" } },
@@ -328,9 +334,22 @@ describe("cross-document rendering", () => {
         ).not.toBeNull(),
       );
       expect(document.querySelector(".excalidraw-modal-container")).toBeNull();
-      expect(ownerDocument.querySelector(".Modal")).toHaveClass(
-        "animations-disabled",
-      );
+      const dialog = ownerDocument.querySelector<HTMLElement>(".Modal")!;
+      // Solid template nodes are adopted into the editor's document and can
+      // retain the originating window's HTMLElement prototype.
+      expect(dialog.ownerDocument).toBe(ownerDocument);
+      expect(dialog.classList.contains("animations-disabled")).toBe(true);
+      const controls = queryFocusableElements(dialog.querySelector(".Island"));
+      expect(controls.length).toBeGreaterThan(1);
+      const last = controls[controls.length - 1];
+      last.focus();
+      fireEvent.keyDown(last, { key: "Tab" });
+      expect(ownerDocument.activeElement).toBe(controls[0]);
+      fireEvent.keyDown(controls[0], { key: "Tab", shiftKey: true });
+      expect(ownerDocument.activeElement).toBe(last);
+      fireEvent.keyDown(last, { key: "Escape" });
+      expect(dialog.isConnected).toBe(false);
+      expect(ownerDocument.activeElement).toBe(opener);
     } finally {
       unmount?.();
       iframe.remove();

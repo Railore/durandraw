@@ -1,31 +1,30 @@
 import clsx from "clsx";
-import React, { useEffect, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 
-import { KEYS, queryFocusableElements } from "@excalidraw/common";
+import { KEYS } from "@excalidraw/common";
 
-import { useCallbackRefState } from "../hooks/useCallbackRefState";
-import { t } from "../i18n";
+import { useCreatePortalContainer } from "../hooks/useCreatePortalContainer";
 
 import {
-  useExcalidrawContainer,
+  useApp,
   useEditorInterface,
   useExcalidrawSetAppState,
 } from "./App.context";
-import { Island } from "./Island";
+import { DialogShell } from "./Dialog.solid";
 import { setIsLibraryMenuOpen } from "./libraryMenuState";
-import { Modal } from "./Modal";
-import { CloseIcon } from "./icons";
+import { mountSolidView } from "./mountSolidView";
 
-import "./Dialog.scss";
+import type { KeyboardEvent, ReactNode } from "react";
 
 export type DialogSize = number | "small" | "regular" | "wide" | undefined;
 
 export interface DialogProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   size?: DialogSize;
   onCloseRequest(): void;
-  title: React.ReactNode | false;
+  title: ReactNode | false;
   /** `true` focuses the first control (after the close button), "dialog" the
    * dialog itself */
   autofocus?: boolean | "dialog";
@@ -38,7 +37,6 @@ function getDialogSize(size: DialogSize): number {
   if (size && typeof size === "number") {
     return size;
   }
-
   switch (size) {
     case "small":
       return 550;
@@ -50,97 +48,77 @@ function getDialogSize(size: DialogSize): number {
   }
 }
 
+const ShellView = mountSolidView(DialogShell);
+
 export const Dialog = (props: DialogProps) => {
-  const [islandNode, setIslandNode] = useCallbackRefState<HTMLDivElement>();
-  const [lastActiveElement] = useState(document.activeElement);
-  const { id } = useExcalidrawContainer();
+  const app = useApp();
+  const [lastActiveElement] = useState(
+    () => app.ownerDocument.activeElement as HTMLElement | null,
+  );
+  const id = useId();
   const isFullscreen = useEditorInterface().formFactor === "phone";
-
-  useEffect(() => {
-    if (!islandNode) {
-      return;
-    }
-
-    // the modal's content, which can be focused, too
-    const container = islandNode.parentElement!;
-    const focusableElements = queryFocusableElements(islandNode);
-
-    setTimeout(() => {
-      if (props.autofocus === "dialog") {
-        container.focus();
-      } else if (focusableElements.length > 0 && props.autofocus !== false) {
-        // If there's an element other than close, focus it.
-        (focusableElements[1] || focusableElements[0]).focus();
-      }
-    });
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === KEYS.TAB) {
-        const focusableElements = queryFocusableElements(islandNode);
-        const { activeElement } = document;
-        const currentIndex = focusableElements.findIndex(
-          (element) => element === activeElement,
-        );
-
-        if (
-          (currentIndex === 0 || activeElement === container) &&
-          event.shiftKey
-        ) {
-          focusableElements[focusableElements.length - 1].focus();
-          event.preventDefault();
-        } else if (
-          currentIndex === focusableElements.length - 1 &&
-          !event.shiftKey
-        ) {
-          focusableElements[0].focus();
-          event.preventDefault();
-        }
-      }
-    };
-
-    container.addEventListener("keydown", handleKeyDown);
-
-    return () => container.removeEventListener("keydown", handleKeyDown);
-  }, [islandNode, props.autofocus]);
-
   const setAppState = useExcalidrawSetAppState();
+  const modalRoot = useCreatePortalContainer({
+    className: "excalidraw-modal-container",
+  });
+  const slots = useMemo(() => {
+    if (!modalRoot) {
+      return null;
+    }
+    const { ownerDocument } = modalRoot;
+    const title = ownerDocument.createElement("span");
+    const content = ownerDocument.createElement("div");
+    title.className = "Dialog__titleContent";
+    content.className = "Dialog__content";
+    return {
+      title,
+      content,
+      animationsDisabled: ownerDocument.body.classList.contains(
+        "excalidraw-animations-disabled",
+      ),
+    };
+  }, [modalRoot]);
+
+  if (!modalRoot || !slots) {
+    return null;
+  }
 
   const onClose = () => {
     setAppState({ openMenu: null });
     setIsLibraryMenuOpen(false);
-    (lastActiveElement as HTMLElement).focus();
+    lastActiveElement?.focus();
     props.onCloseRequest();
   };
 
-  return (
-    <Modal
-      className={clsx("Dialog", props.className, {
-        "Dialog--fullscreen": isFullscreen,
-      })}
-      labelledBy="dialog-title"
-      maxWidth={getDialogSize(props.size)}
-      onCloseRequest={onClose}
-      closeOnClickOutside={props.closeOnClickOutside}
-    >
-      <Island ref={setIslandNode}>
-        {props.title && (
-          <h2 id={`${id}-dialog-title`} className="Dialog__title">
-            <span className="Dialog__titleContent">{props.title}</span>
-          </h2>
-        )}
-        {(isFullscreen || props.showCloseButton) && (
-          <button
-            className="Dialog__close"
-            onClick={onClose}
-            title={t("buttons.close")}
-            aria-label={t("buttons.close")}
-            type="button"
-          >
-            {CloseIcon}
-          </button>
-        )}
-        <div className="Dialog__content">{props.children}</div>
-      </Island>
-    </Modal>
+  // React dialog contents still handle Escape before the surrounding dialog.
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === KEYS.ESCAPE) {
+      event.preventDefault();
+      event.nativeEvent.stopImmediatePropagation();
+      event.stopPropagation();
+      onClose();
+    }
+  };
+
+  return createPortal(
+    <div style={{ display: "contents" }} onKeyDown={handleKeyDown}>
+      <ShellView
+        className={clsx("Dialog", props.className, {
+          "Dialog--fullscreen": isFullscreen,
+        })}
+        titleId={props.title ? id : undefined}
+        titleSlot={slots.title}
+        contentSlot={slots.content}
+        autofocus={props.autofocus}
+        maxWidth={getDialogSize(props.size)}
+        onClose={onClose}
+        showCloseButton={isFullscreen || !!props.showCloseButton}
+        closeOnClickOutside={props.closeOnClickOutside}
+        animationsDisabled={slots.animationsDisabled}
+      />
+      {props.title && createPortal(props.title, slots.title)}
+      {createPortal(props.children, slots.content)}
+    </div>,
+    modalRoot,
   );
 };

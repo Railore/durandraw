@@ -958,7 +958,7 @@ export const CloseIcon = createIcon(
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M15 5 5 15M5 5l10 10" />
+      <path d={actionIconPaths.close} />
     </g>
     <defs>
       <clipPath id="a">

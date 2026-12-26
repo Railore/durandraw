@@ -2,8 +2,6 @@ import { CURSOR_TYPE, EVENT, POINTER_BUTTON } from "@excalidraw/common";
 
 import { isHandToolActive } from "../appState";
 
-import type React from "react";
-
 import type App from "./App";
 
 const SECONDARY_BUTTON_PAN_THRESHOLD = 5; // px
@@ -97,7 +95,7 @@ export class AppPan {
 
   /** starts a session for the pointerdown if it qualifies; returns whether
    * it did */
-  start = (event: React.PointerEvent<HTMLElement> | MouseEvent): boolean => {
+  start = (event: MouseEvent): boolean => {
     const { app } = this;
     // a new press supersedes whatever the previous session left pending
     this.suppressNextContextMenu = false;

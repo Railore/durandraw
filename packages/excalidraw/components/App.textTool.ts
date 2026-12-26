@@ -22,8 +22,6 @@ import type {
 
 import { updateActiveTool } from "../appState";
 
-import type React from "react";
-
 import type App from "./App";
 import type { AppState, PointerDownState } from "../types";
 
@@ -276,7 +274,7 @@ export class AppTextTool {
   };
 
   handlePointerDown = (
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     pointerDownState: PointerDownState,
   ): void => {
     // while editing, a click outside only finalizes the edit — it doesn't

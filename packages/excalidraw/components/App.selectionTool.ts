@@ -81,7 +81,6 @@ import { isSelectionLikeTool } from "../appState";
 
 import { selectGroupsForSelectedElements } from "./App.selection";
 
-import type React from "react";
 import type { PointerDownState } from "../types";
 import type App from "./App";
 
@@ -111,8 +110,9 @@ export class AppSelectionTool {
    * @returns whether the pointer event has been completely handled
    */
   handleSelectionOnPointerDown = (
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     pointerDownState: PointerDownState,
+    pointerType: PointerType,
   ): boolean => {
     if (isSelectionLikeTool(this.app.state.activeTool.type)) {
       if (this.app.duplicate.hitEditedElement(pointerDownState)) {
@@ -128,7 +128,7 @@ export class AppSelectionTool {
         selectedElements,
         pointerDownState.origin.x,
         pointerDownState.origin.y,
-        event.pointerType,
+        pointerType,
       );
       if (transformHandle) {
         // (in the crop editor, the handles crop the image rather than resize it)
@@ -793,8 +793,8 @@ export class AppSelectionTool {
         const threshold = event.altKey
           ? DRAGGING_THRESHOLD
           : event.timeStamp - start.timeStamp > DRAG_HOLD_DURATION
-          ? HELD_DRAG_THRESHOLD
-          : QUICK_DRAG_THRESHOLD;
+            ? HELD_DRAG_THRESHOLD
+            : QUICK_DRAG_THRESHOLD;
         if (
           Math.hypot(
             event.clientX - start.clientX,
@@ -1547,7 +1547,7 @@ export class AppSelectionTool {
    * only, never leaving the group.
    */
   private getSelectionCycleTarget(
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     hitElements: readonly NonDeleted<ExcalidrawElement>[],
   ): NonDeleted<ExcalidrawElement> | null {
     if (!event.altKey || event[KEYS.CTRL_OR_CMD] || event.shiftKey) {

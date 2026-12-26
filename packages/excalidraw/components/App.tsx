@@ -447,6 +447,9 @@ import type { Action, ActionResult } from "../actions/types";
 const isUIConfig = (ui: AppProps["ui"]): ui is UIConfig =>
   typeof ui === "object" && ui !== null;
 
+const getPointerType = ({ pointerType }: PointerEvent) =>
+  pointerType === "pen" || pointerType === "touch" ? pointerType : "mouse";
+
 const editorLifecycleEventBehavior = {
   "editor:mount": { cardinality: "once", replay: "last" },
   "editor:initialize": { cardinality: "once", replay: "last" },
@@ -612,7 +615,7 @@ class App extends EditorRenderController {
   bindModeHandler: ReturnType<typeof setTimeout> | null = null;
 
   hitLinkElement?: NonDeletedExcalidrawElement;
-  lastPointerDownEvent: React.PointerEvent<HTMLElement> | null = null;
+  lastPointerDownEvent: PointerEvent | null = null;
   /**
    * the handle of the resize in progress while `state.isResizing` — for UI
    * that words itself by handle (a sticky note's corners resize
@@ -620,8 +623,7 @@ class App extends EditorRenderController {
    * re-render of its own
    */
   activeResizeHandle: TransformHandleDirection | null = null;
-  lastPointerUpEvent: React.PointerEvent<HTMLElement> | PointerEvent | null =
-    null;
+  lastPointerUpEvent: PointerEvent | null = null;
   // TODO this is a hack and we should ideally unify touch and pointer events
   // and implement our own double click handling end-to-end (currently we're
   // using a mix of native browser for click events and manual for touch -
@@ -668,7 +670,7 @@ class App extends EditorRenderController {
     [
       activeTool: AppState["activeTool"],
       pointerDownState: PointerDownState,
-      event: React.PointerEvent<HTMLElement>,
+      event: PointerEvent,
     ]
   >();
 
@@ -1159,8 +1161,7 @@ class App extends EditorRenderController {
         this.state.selectedLinearElement?.selectedPointsIndices.length
       ) {
         const { x, y } = this.lastPointerMoveCoords;
-        const event =
-          this.lastPointerMoveEvent ?? this.lastPointerDownEvent?.nativeEvent;
+        const event = this.lastPointerMoveEvent ?? this.lastPointerDownEvent;
         invariant(event, "Last event must exist");
         const deltaX = x - this.state.selectedLinearElement.pointerOffset.x;
         const deltaY = y - this.state.selectedLinearElement.pointerOffset.y;
@@ -1282,8 +1283,7 @@ class App extends EditorRenderController {
           });
         });
 
-        const event =
-          this.lastPointerMoveEvent ?? this.lastPointerDownEvent?.nativeEvent;
+        const event = this.lastPointerMoveEvent ?? this.lastPointerDownEvent;
         invariant(event, "Last event must exist");
         const deltaX = x - this.state.selectedLinearElement.pointerOffset.x;
         const deltaY = y - this.state.selectedLinearElement.pointerOffset.y;
@@ -1453,7 +1453,7 @@ class App extends EditorRenderController {
   }: {
     hitElement: NonDeleted<ExcalidrawElement> | null;
     scenePointer: { x: number; y: number };
-    moveEvent: React.PointerEvent<HTMLCanvasElement>;
+    moveEvent: PointerEvent;
   }): boolean => {
     if (
       hitElement &&
@@ -1649,9 +1649,8 @@ class App extends EditorRenderController {
   }
 
   private isDoubleClick = (
-    lastPointerEvent:
-      PointerEvent | React.PointerEvent<HTMLElement> | undefined | null,
-    currentPointerEvent: PointerEvent | React.PointerEvent<HTMLElement>,
+    lastPointerEvent: PointerEvent | undefined | null,
+    currentPointerEvent: PointerEvent,
   ) => {
     return (
       lastPointerEvent != null &&
@@ -1662,7 +1661,7 @@ class App extends EditorRenderController {
 
   private isIframeLikeElementCenter(
     el: ExcalidrawIframeLikeElement | null,
-    event: React.PointerEvent<HTMLElement> | PointerEvent,
+    event: PointerEvent,
     sceneX: number,
     sceneY: number,
   ) {
@@ -2174,8 +2173,12 @@ class App extends EditorRenderController {
               ? POINTER_EVENTS.disabled
               : POINTER_EVENTS.enabled,
           }}
-          onPointerDown={(event) => this.handleCanvasPointerDown(event)}
-          onContextMenu={this.contextMenu.handleCanvasContextMenu}
+          onPointerDown={(event) =>
+            this.handleCanvasPointerDown(event.nativeEvent)
+          }
+          onContextMenu={(event) =>
+            this.contextMenu.handleCanvasContextMenu(event.nativeEvent)
+          }
           onDoubleClick={() => {
             this.setState({
               editingFrame: f.id,
@@ -4379,7 +4382,7 @@ class App extends EditorRenderController {
     this.setState(state, callback);
   };
 
-  removePointer = (event: React.PointerEvent<HTMLElement> | PointerEvent) => {
+  removePointer = (event: PointerEvent) => {
     this.contextMenu.resetLongPress();
 
     if (event.type === "pointercancel") {
@@ -5949,7 +5952,7 @@ class App extends EditorRenderController {
 
   private handleCanvasDoubleClick = (
     event: Pick<
-      React.MouseEvent<HTMLCanvasElement>,
+      MouseEvent,
       | "type"
       | "clientX"
       | "clientY"
@@ -6191,7 +6194,7 @@ class App extends EditorRenderController {
     }
   };
 
-  private handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+  private handleCanvasClick = (event: MouseEvent) => {
     if (!this.isInteractionEnabled()) {
       return;
     }
@@ -6244,9 +6247,7 @@ class App extends EditorRenderController {
     }
   };
 
-  private handleElementLinkClick = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleElementLinkClick = (event: PointerEvent) => {
     const draggedDistance = pointDistance(
       pointFrom(
         this.lastPointerDownEvent!.clientX,
@@ -6290,7 +6291,7 @@ class App extends EditorRenderController {
         url = normalizeLink(url);
         let customEvent;
         if (this.props.onLinkOpen) {
-          customEvent = wrapEvent(EVENT.EXCALIDRAW_LINK, event.nativeEvent);
+          customEvent = wrapEvent(EVENT.EXCALIDRAW_LINK, event);
           this.props.onLinkOpen(
             {
               ...this.hitLinkElement,
@@ -6343,7 +6344,7 @@ class App extends EditorRenderController {
    * Returns whether a link click was handled.
    */
   private maybeHandleElementLinkClick = (
-    event: React.PointerEvent<HTMLCanvasElement>,
+    event: PointerEvent,
     scenePointer: { x: number; y: number },
   ): boolean => {
     if (this.editorInterface.isTouchScreen) {
@@ -6378,9 +6379,7 @@ class App extends EditorRenderController {
    * (shared with the full pointer handlers above) so they behave like in
    * view mode without the rest of the canvas pointer machinery.
    */
-  private handleInteractiveContentPointerMove = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleInteractiveContentPointerMove = (event: PointerEvent) => {
     const scenePointer = viewportCoordsToSceneCoords(event, this.state);
     const hitElementMightBeLocked = this.getElementAtPosition(
       scenePointer.x,
@@ -6411,9 +6410,7 @@ class App extends EditorRenderController {
     }
   };
 
-  private handleInteractiveContentPointerUp = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleInteractiveContentPointerUp = (event: PointerEvent) => {
     this.lastPointerUpEvent = event;
 
     if (this.isEmbedsEnabled() && this.handleIframeLikeCenterClick()) {
@@ -6591,9 +6588,7 @@ class App extends EditorRenderController {
     );
   };
 
-  private handleCanvasPointerMove = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleCanvasPointerMove = (event: PointerEvent) => {
     if (!this.isInteractionEnabled()) {
       if (this.isToolSupported(this.state.activeTool.type)) {
         // keep broadcasting the pointer (`props.onPointerUpdate`) between
@@ -6615,7 +6610,7 @@ class App extends EditorRenderController {
       return;
     }
     this.savePointer(event.clientX, event.clientY, this.state.cursorButton);
-    this.lastPointerMoveEvent = event.nativeEvent;
+    this.lastPointerMoveEvent = event;
     // corrects a missed keydown/keyup (e.g. pressed outside the editor)
     this.modifiers.sync(event);
     const scenePointer = viewportCoordsToSceneCoords(event, this.state);
@@ -6901,7 +6896,7 @@ class App extends EditorRenderController {
         );
 
         const newState = LinearElementEditor.handlePointerMove(
-          event.nativeEvent,
+          event,
           this,
           scenePointerX,
           scenePointerY,
@@ -6973,7 +6968,7 @@ class App extends EditorRenderController {
     const ellipseArcSideCursor = this.ellipseArc.getSideCursorAt(
       selectedElements,
       scenePointer,
-      event.pointerType,
+      getPointerType(event),
     );
     if (ellipseArcSideCursor) {
       this.cursor.set(ellipseArcSideCursor);
@@ -7006,7 +7001,7 @@ class App extends EditorRenderController {
         selectedElements,
         scenePointerX,
         scenePointerY,
-        event.pointerType,
+        getPointerType(event),
       );
       if (transformHandle) {
         this.cursor.set(getCursorForResizingElement(transformHandle));
@@ -7290,9 +7285,7 @@ class App extends EditorRenderController {
     }
   }
 
-  private handleCanvasPointerDown = (
-    event: React.PointerEvent<HTMLElement>,
-  ) => {
+  private handleCanvasPointerDown = (event: PointerEvent) => {
     if (
       !this.isInteractionEnabled() &&
       !this.isToolSupported(this.state.activeTool.type)
@@ -7341,7 +7334,7 @@ class App extends EditorRenderController {
       target.setPointerCapture(event.pointerId);
     }
 
-    this.maybeCleanupAfterMissingPointerUp(event.nativeEvent);
+    this.maybeCleanupAfterMissingPointerUp(event);
     // laser pointer is a presentation aid, not an edit — using it while
     // following someone shouldn't break follow
     if (this.state.activeTool.type !== "laser") {
@@ -7460,8 +7453,9 @@ class App extends EditorRenderController {
       return;
     }
 
+    const pointerType = getPointerType(event);
     this.setState({
-      lastPointerDownWith: event.pointerType,
+      lastPointerDownWith: pointerType,
       cursorButton: "down",
     });
     this.savePointer(event.clientX, event.clientY, "down");
@@ -7559,7 +7553,7 @@ class App extends EditorRenderController {
       this.ellipseArc.handleSidePointerDown(
         selectedElements,
         pointerDownState.origin,
-        event,
+        { clientX: event.clientX, clientY: event.clientY, pointerType },
       )
     ) {
       return;
@@ -7568,7 +7562,11 @@ class App extends EditorRenderController {
     this.selectionTool.clearSelectionIfNotUsingSelection();
 
     if (
-      this.selectionTool.handleSelectionOnPointerDown(event, pointerDownState)
+      this.selectionTool.handleSelectionOnPointerDown(
+        event,
+        pointerDownState,
+        pointerType,
+      )
     ) {
       return;
     }
@@ -7697,7 +7695,7 @@ class App extends EditorRenderController {
     const onKeyUp = this.onKeyUpFromPointerDownHandler(pointerDownState);
 
     this.missingPointerEventCleanupEmitter.once((_event) =>
-      onPointerUp(_event || event.nativeEvent),
+      onPointerUp(_event || event),
     );
 
     if (!this.state.viewModeEnabled || this.isActiveToolPointerCapturing()) {
@@ -7718,16 +7716,12 @@ class App extends EditorRenderController {
    * same cleanup a lost pointerup gets at the next press, only not left
    * lying in wait for it, where its replay would tangle with that press.
    */
-  private handleCanvasPointerCancel = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleCanvasPointerCancel = (event: PointerEvent) => {
     this.removePointer(event);
-    this.maybeCleanupAfterMissingPointerUp(event.nativeEvent);
+    this.maybeCleanupAfterMissingPointerUp(event);
   };
 
-  private handleCanvasPointerUp = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private handleCanvasPointerUp = (event: PointerEvent) => {
     if (!this.isInteractionEnabled()) {
       if (this.isLinksEnabled() || this.isEmbedsEnabled()) {
         this.handleInteractiveContentPointerUp(event);
@@ -7788,9 +7782,7 @@ class App extends EditorRenderController {
     this.missingPointerEventCleanupEmitter.trigger(event).clear();
   };
 
-  private updateGestureOnPointerDown(
-    event: React.PointerEvent<HTMLElement>,
-  ): void {
+  private updateGestureOnPointerDown(event: PointerEvent): void {
     gesture.pointers.set(event.pointerId, {
       x: event.clientX,
       y: event.clientY,
@@ -7809,9 +7801,7 @@ class App extends EditorRenderController {
    * Tracks the pointer within the ongoing multi-touch gesture and applies
    * the two-finger pinch zoom/pan, if any.
    */
-  private updateMultiTouchGesture = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  private updateMultiTouchGesture = (event: PointerEvent) => {
     if (gesture.pointers.has(event.pointerId)) {
       gesture.pointers.set(event.pointerId, {
         x: event.clientX,
@@ -7881,9 +7871,7 @@ class App extends EditorRenderController {
     }
   };
 
-  private initialPointerDownState(
-    event: React.PointerEvent<HTMLElement>,
-  ): PointerDownState {
+  private initialPointerDownState(event: PointerEvent): PointerDownState {
     const origin = viewportCoordsToSceneCoords(event, this.state);
     const selectedElements = this.scene.getSelectedElements(this.state);
     const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
@@ -7958,7 +7946,7 @@ class App extends EditorRenderController {
 
   // Returns whether the event is a dragging a scrollbar
   private handleDraggingScrollBar(
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     pointerDownState: PointerDownState,
   ): boolean {
     if (!(
@@ -7998,7 +7986,7 @@ class App extends EditorRenderController {
   }
 
   private handleFreeDrawElementOnPointerDown = (
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     elementType: ExcalidrawFreeDrawElement["type"],
     pointerDownState: PointerDownState,
   ) => {
@@ -8208,7 +8196,7 @@ class App extends EditorRenderController {
   };
 
   private handleLinearElementOnPointerDown = (
-    event: React.PointerEvent<HTMLElement>,
+    event: PointerEvent,
     elementType: ExcalidrawLinearElement["type"],
     pointerDownState: PointerDownState,
   ): void => {
@@ -8254,7 +8242,7 @@ class App extends EditorRenderController {
       // only the start and end points can be defined
       if (isElbowArrow(multiElement) && multiElement.points.length > 1) {
         this.actionManager.executeAction(actionFinalize, "ui", {
-          event: event.nativeEvent,
+          event,
           sceneCoords: {
             x: pointerDownState.origin.x,
             y: pointerDownState.origin.y,
@@ -8318,7 +8306,7 @@ class App extends EditorRenderController {
         (multiElement.points.length > 1 && lastCommittedPointIsInsideCommitZone)
       ) {
         this.actionManager.executeAction(actionFinalize, "ui", {
-          event: event.nativeEvent,
+          event,
           sceneCoords: {
             x: pointerDownState.origin.x,
             y: pointerDownState.origin.y,
@@ -8450,7 +8438,7 @@ class App extends EditorRenderController {
             newArrow: true,
             altKey: event.altKey,
             initialBinding: true,
-            angleLocked: shouldRotateWithDiscreteAngle(event.nativeEvent),
+            angleLocked: shouldRotateWithDiscreteAngle(event),
           },
         );
       }

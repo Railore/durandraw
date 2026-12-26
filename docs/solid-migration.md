@@ -75,7 +75,7 @@ Use `.solid.tsx` and `/** @jsxImportSource solid-js */` for Solid views. `script
 
 ## Phase 5: editor surfaces
 
-The static and interactive canvas controllers own rendering inputs, animation scheduling and remote update subscriptions. Solid now owns the static canvas wrapper and the new-element preview canvas. Their React adapters forward committed props at the same point after the editor's commit pipeline. The static layer retains its prop comparison so drawing a new line or arrow can update the preview without redrawing the document. The interactive canvas still uses React event bindings. Keep each controller local to one mounted editor.
+Solid owns the static, preview and interactive canvas views. Their controllers manage rendering inputs, animation scheduling and remote update subscriptions for one mounted editor. The React adapters still forward drawing inputs after the editor's commit pipeline. The static layer retains its prop comparison so drawing a new line or arrow can update the preview without redrawing the document. Interactive canvas handlers receive DOM events directly, and the imperative `onPointerDown` subscription now receives a native `PointerEvent`, like `onPointerUp`.
 
 The file-drop overlay runs as a Solid view. It listens to the editor container and its owner document, and releases those subscriptions when the view is disposed. The existing React parent controls whether to mount it in the current editor mode. File decoding, scene replacement, Shift-to-append and the resulting undo transactions stay in the editor.
 
@@ -117,7 +117,7 @@ Each comparison alternated six runs per build against `39c04d3` on the same host
 
 The first comparison flagged a 5.5% p95 regression. The second comparison did not show a statistically significant difference in p95 (p = 0.132). The `79f5eb7` comparison found a 3.5% lower pan/zoom p95 (p = 0.009). Median drag redraw-start p95 was 11.2 → 11.3 ms (p = 0.394). Empty startup was 2,199 → 2,245 ms (p = 0.009) and large-scene startup was 2,524 → 2,541 ms (p = 0.394). The mixed build transferred 35.8 KiB more JavaScript at startup and retained 185.4 KiB more JS heap for the large scene. These measurements do not isolate the effect of any single change. Repeat the full comparison when the remaining React UI is removed.
 
-A separate Bun metafile comparison of `39c04d3` and `0aab266` found 39,937 additional bytes in the statically imported startup JavaScript. React, React DOM, and Scheduler contributed the same 222,096 bytes in both builds. Solid's runtime added 21,018 bytes; the net change in first-party module contributions was 18,813 bytes. These are build output sizes for a nearby revision, not the browser transfer figures above.
+A separate Bun metafile comparison of `39c04d3` and `0aab266` found 39,779 additional bytes in the statically imported startup JavaScript. React, React DOM, and Scheduler contributed the same 222,096 bytes in both builds. Solid's runtime added 21,018 bytes; the net change in first-party module contributions was 18,655 bytes. At `fbd1065`, replacing Jotai reduced the startup JavaScript by 15,067 bytes compared with `0aab266`, leaving it 24,712 bytes above the React reference. These are build output sizes for nearby revisions, not the browser transfer figures above.
 
 ## Migration boundaries
 

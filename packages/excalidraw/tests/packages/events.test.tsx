@@ -141,6 +141,7 @@ describe("event callbacks", () => {
 
     mouse.downAt(100);
     expect(onPointerDown).toHaveBeenCalledTimes(1);
+    expect(onPointerDown.mock.calls[0][2]).toBeInstanceOf(window.PointerEvent);
     expect(onPointerUp).not.toHaveBeenCalled();
     mouse.up();
     expect(onPointerDown).toHaveBeenCalledTimes(1);

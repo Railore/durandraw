@@ -1,102 +1,38 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
+import { createSignal } from "solid-js";
 
 import { isShallowEqual } from "@excalidraw/common";
 
-import { t } from "../../i18n";
+import { mountSolidView } from "../mountSolidView";
 
-import { InteractiveCanvasController } from "./InteractiveCanvasController";
+import { InteractiveCanvasView } from "./InteractiveCanvas.solid";
 
+import type { InteractiveCanvasViewProps } from "./InteractiveCanvas.solid";
 import type { InteractiveCanvasRenderInputs } from "./InteractiveCanvasController";
 import type { AppState, InteractiveCanvasAppState } from "../../types";
-import type { DOMAttributes } from "react";
 
-type InteractiveCanvasProps = InteractiveCanvasRenderInputs & {
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  canvasNonce: string;
-  selectionNonce: number | undefined;
-  interactionEnabled: boolean;
-  navigationEnabled: boolean;
-  handleCanvasRef: (canvas: HTMLCanvasElement | null) => void;
-  onContextMenu: Exclude<
-    DOMAttributes<HTMLCanvasElement | HTMLDivElement>["onContextMenu"],
-    undefined
-  >;
-  onClick: Exclude<DOMAttributes<HTMLCanvasElement>["onClick"], undefined>;
-  onPointerMove: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onPointerMove"],
-    undefined
-  >;
-  onPointerUp: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onPointerUp"],
-    undefined
-  >;
-  onPointerCancel: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onPointerCancel"],
-    undefined
-  >;
-  onTouchMove: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onTouchMove"],
-    undefined
-  >;
-  onPointerDown: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onPointerDown"],
-    undefined
-  >;
-  onDoubleClick: Exclude<
-    DOMAttributes<HTMLCanvasElement>["onDoubleClick"],
-    undefined
-  >;
-};
+type InteractiveCanvasProps = InteractiveCanvasRenderInputs &
+  Omit<InteractiveCanvasViewProps, "readRenderInputs"> & {
+    canvasNonce: string;
+    selectionNonce: number | undefined;
+    interactionEnabled: boolean;
+    navigationEnabled: boolean;
+  };
+
+const CanvasView = mountSolidView(InteractiveCanvasView);
 
 const InteractiveCanvas = (props: InteractiveCanvasProps) => {
-  const controllerRef = useRef<InteractiveCanvasController | null>(null);
-  if (controllerRef.current === null) {
-    controllerRef.current = new InteractiveCanvasController();
-  }
-  const controller = controllerRef.current;
-
-  useEffect(() => () => controller.cancelAnimation(), [controller]);
-
-  const { app } = props;
-  useEffect(() => {
-    return controller.subscribe(app);
-  }, [app, controller]);
-
-  useEffect(() => {
-    controller.update(props.containerRef?.current ?? null, props);
-  });
-
-  return (
-    <canvas
-      className="excalidraw__canvas interactive"
-      // NOTE no `cursor` style here — the cursor is managed imperatively
-      // (see `AppCursor`); an inline style would clobber it whenever its
-      // computed value changes across rerenders
-      style={{
-        width: props.appState.width,
-        height: props.appState.height,
-      }}
-      width={props.appState.width * props.scale}
-      height={props.appState.height * props.scale}
-      ref={props.handleCanvasRef}
-      // NOTE all the handlers early-exit in App when the editor is
-      // non-interactive (running only a restricted, link-only code path if
-      // `interaction.allowed.links` is enabled), so they're safe to bind
-      // unconditionally
-      onContextMenu={props.onContextMenu}
-      onClick={props.onClick}
-      onPointerMove={props.onPointerMove}
-      onPointerUp={props.onPointerUp}
-      onPointerCancel={props.onPointerCancel}
-      onTouchMove={props.onTouchMove}
-      onPointerDown={props.onPointerDown}
-      onDoubleClick={
-        props.appState.viewModeEnabled ? undefined : props.onDoubleClick
-      }
-    >
-      {t("labels.drawingCanvas")}
-    </canvas>
+  const [[readRenderInputs, publishRenderInputs]] = useState(() =>
+    createSignal<InteractiveCanvasRenderInputs | null>(null),
   );
+
+  // Keep the drawing pass after the editor's commit pipeline. The view's DOM
+  // dimensions and input handlers are already committed in the layout phase.
+  useEffect(() => {
+    publishRenderInputs(props);
+  }, [props, publishRenderInputs]);
+
+  return <CanvasView {...props} readRenderInputs={readRenderInputs} />;
 };
 
 const getRelevantAppStateProps = (

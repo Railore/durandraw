@@ -1117,7 +1117,7 @@ export interface ExcalidrawProps {
   onLinkOpen?: (
     element: NonDeletedExcalidrawElement,
     event: CustomEvent<{
-      nativeEvent: MouseEvent | React.PointerEvent<HTMLCanvasElement>;
+      nativeEvent: MouseEvent;
     }>,
   ) => void;
   onPointerDown?: (
@@ -1580,7 +1580,7 @@ export interface ExcalidrawImperativeAPI {
     callback: (
       activeTool: AppState["activeTool"],
       pointerDownState: PointerDownState,
-      event: React.PointerEvent<HTMLElement>,
+      event: PointerEvent,
     ) => void,
   ) => UnsubscribeCallback;
   onPointerUp: (

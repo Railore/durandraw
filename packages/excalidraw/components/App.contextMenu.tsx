@@ -86,9 +86,7 @@ export class AppContextMenu {
   /** whether the long-press in progress no longer opens the menu */
   private isLongPressInvalidated = false;
 
-  handleCanvasContextMenu = (
-    event: React.MouseEvent<HTMLElement | HTMLCanvasElement>,
-  ) => {
+  handleCanvasContextMenu = (event: MouseEvent) => {
     // Always suppress the native menu over the canvas.
     event.preventDefault();
     // a secondary-button press is a pan session: this event is not a click
@@ -103,8 +101,8 @@ export class AppContextMenu {
       clientY: event.clientY,
       button: event.button,
       pointerType:
-        "pointerType" in event.nativeEvent
-          ? (event.nativeEvent as PointerEvent).pointerType
+        "pointerType" in event && typeof event.pointerType === "string"
+          ? event.pointerType
           : undefined,
     });
   };
@@ -177,7 +175,7 @@ export class AppContextMenu {
   };
 
   /** starts the long-press which opens the menu on touch devices */
-  handlePointerDown = (event: React.PointerEvent<HTMLElement>): void => {
+  handlePointerDown = (event: PointerEvent): void => {
     // deal with opening context menu on touch devices
     if (event.pointerType === "touch") {
       this.isLongPressInvalidated = false;
@@ -208,7 +206,7 @@ export class AppContextMenu {
   };
 
   /** a moving touch is not a long-press */
-  handleTouchMove = (_event: React.TouchEvent<HTMLCanvasElement>) => {
+  handleTouchMove = () => {
     if (!this.app.isInteractionEnabled()) {
       return;
     }

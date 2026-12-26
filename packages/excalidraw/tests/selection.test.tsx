@@ -248,7 +248,7 @@ describe("alt-click cycling", () => {
           height: 100,
           backgroundColor: "red",
           fillStyle: "solid",
-          groupIds: name === "top" ? [] : groupIds[name] ?? [],
+          groupIds: name === "top" ? [] : (groupIds[name] ?? []),
         }),
     );
     API.setElements([bottom, middle, top]);
@@ -1927,12 +1927,14 @@ describe("clicking inside the selection", () => {
     API.setElements([rect]);
     API.setSelectedElements([rect]);
 
-    const timeStamp = vi.spyOn(Event.prototype, "timeStamp", "get");
+    const timeStamp = vi
+      .spyOn(Event.prototype, "timeStamp", "get")
+      .mockImplementation(function (this: Event) {
+        return this.type === "pointerdown" ? 1000 : 1250;
+      });
     onTestFinished(() => timeStamp.mockRestore());
 
-    timeStamp.mockReturnValue(1000);
     mouse.downAt(50, 50);
-    timeStamp.mockReturnValue(1250);
     mouse.moveTo(51, 50);
     expect(API.getElement(rect).x).toBe(1);
     mouse.moveTo(50, 50);

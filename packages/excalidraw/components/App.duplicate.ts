@@ -1,5 +1,3 @@
-import { flushSync } from "react-dom";
-
 import {
   arrayToMap,
   distance,
@@ -211,8 +209,8 @@ export class AppDuplicate {
     const textToEditId = !editText
       ? null
       : listItem
-      ? listItem.elementId
-      : hit.editedTextId;
+        ? listItem.elementId
+        : hit.editedTextId;
 
     const editTextOnceCommitted = () => {
       if (textToEditId) {
@@ -462,7 +460,7 @@ export class AppDuplicate {
 
     // we need to update synchronously so as to keep pointerDownState,
     // appState, and scene elements in sync
-    flushSync(() => {
+    this.app.flushUpdates(() => {
       // swap hit element with the duplicated one
       if (pointerDownState.hit.element) {
         const cloneId = origIdToDuplicateId.get(

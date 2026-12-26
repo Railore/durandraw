@@ -1,5 +1,3 @@
-import { flushSync } from "react-dom";
-
 import {
   DEFAULT_VERTICAL_ALIGN,
   getFontString,
@@ -596,7 +594,7 @@ export class AppClipboard {
       // selected, it's in the stats panel, which grows to show its
       // properties: rendered so (not captured yet), the panels are measured
       // as they'll be — the styles panel, too, shown then, not reserved
-      flushSync(() => {
+      this.app.flushUpdates(() => {
         this.app.insertNewElements(textElements);
         this.app.setState({ selectedElementIds: getSelectedElementIds() });
       });

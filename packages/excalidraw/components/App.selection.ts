@@ -648,7 +648,7 @@ export class AppSelection {
           element.id === editingTextElement.containerId,
       )
     ) {
-      // after the current event, as the editor submits with a flushSync (and
+      // after the current event, as text submission flushes updates (and
       // a pointer event's own blur would end it then anyway) — unless another
       // editing session started meanwhile
       const submit = this.app.text.textWysiwygSubmitHandler;

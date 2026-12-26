@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import throttle from "lodash.throttle";
 import React from "react";
-import { flushSync } from "react-dom";
 import { rough } from "@excalidraw/sloppy";
 import { nanoid } from "nanoid";
 
@@ -1151,7 +1150,7 @@ class App extends EditorRenderController {
       // PERF: It's okay since it's a single trigger from a key handler
       // or single call from pointer move handler because the bindMode check
       // will not pass the second time
-      flushSync(() => {
+      this.flushUpdates(() => {
         this.setState({
           bindMode: "skip",
         });
@@ -1268,7 +1267,7 @@ class App extends EditorRenderController {
           arrow.startBinding?.elementId === hoveredElement.id;
 
         // Change the global binding mode
-        flushSync(() => {
+        this.flushUpdates(() => {
           invariant(
             this.state.selectedLinearElement,
             "this.state.selectedLinearElement must exist",
@@ -1398,7 +1397,7 @@ class App extends EditorRenderController {
 
       // Clear the inside binding mode too
       if (this.state.bindMode === "inside") {
-        flushSync(() => {
+        this.flushUpdates(() => {
           this.setState({
             bindMode: "orbit",
           });
@@ -2990,9 +2989,8 @@ class App extends EditorRenderController {
       this.resetEditingFrame(frame && isFrameLikeElement(frame) ? frame : null);
     }
 
-    // textWysiwyg's submit path uses flushSync. Defer until after the current
-    // editor commit, then submit whichever text-editing session
-    // is active if editing is still disabled.
+    // Text submission flushes updates synchronously. After this commit,
+    // submit the active text-editing session if editing is still disabled.
     queueMicrotask(() => {
       if (!this.isInteractionEnabled() || this.state.viewModeEnabled) {
         this.text.textWysiwygSubmitHandler?.();
@@ -5119,7 +5117,7 @@ class App extends EditorRenderController {
           this.resetDelayedBindMode();
         }
 
-        flushSync(() => {
+        this.flushUpdates(() => {
           this.setState({
             isBindingEnabled: this.state.bindingPreference !== "enabled",
           });
@@ -5403,7 +5401,7 @@ class App extends EditorRenderController {
     if (!event[KEYS.CTRL_OR_CMD]) {
       const preferenceEnabled = this.state.bindingPreference === "enabled";
       if (this.state.isBindingEnabled !== preferenceEnabled) {
-        flushSync(() => {
+        this.flushUpdates(() => {
           this.setState({ isBindingEnabled: preferenceEnabled });
         });
 
@@ -6738,10 +6736,8 @@ class App extends EditorRenderController {
         editingLinearElement &&
         editingLinearElement !== this.state.selectedLinearElement
       ) {
-        // Since we are reading from previous state which is not possible with
-        // automatic batching in React 18 hence using flush sync to synchronously
-        // update the state. Check https://github.com/excalidraw/excalidraw/pull/5508 for more details.
-        flushSync(() => {
+        // The rest of the gesture needs the updated linear editor state.
+        this.flushUpdates(() => {
           this.setState({
             selectedLinearElement: editingLinearElement,
           });
@@ -6817,7 +6813,7 @@ class App extends EditorRenderController {
           ) >= LINE_CONFIRM_THRESHOLD
         ) {
           this.store.scheduleCapture();
-          flushSync(() => {
+          this.flushUpdates(() => {
             invariant(
               this.state.selectedLinearElement?.initialState,
               "initialState must be set",
@@ -8224,7 +8220,7 @@ class App extends EditorRenderController {
     pointerDownState: PointerDownState,
   ): void => {
     if (event.ctrlKey) {
-      flushSync(() => {
+      this.flushUpdates(() => {
         this.setState({
           isBindingEnabled: this.state.bindingPreference !== "enabled",
         });
@@ -8244,7 +8240,7 @@ class App extends EditorRenderController {
         multiElement.type === "line" &&
         isPathALoop(multiElement.points, this.state.zoom.value)
       ) {
-        flushSync(() => {
+        this.flushUpdates(() => {
           this.setState({
             selectedLinearElement: {
               ...selectedLinearElement,
@@ -8481,10 +8477,8 @@ class App extends EditorRenderController {
       const startsInside =
         isElbowArrow(element) && element.startBinding?.mode === "inside";
 
-      // NOTE: We need the flushSync here for the
-      // delayed bind mode change to see the right state
-      // (specifically the `newElement`)
-      flushSync(() => {
+      // The delayed bind mode change needs to see the new element in state.
+      this.flushUpdates(() => {
         this.setState((prevState) => {
           let linearElementEditor = null;
           let nextSelectedElementIds = prevState.selectedElementIds;
@@ -8923,11 +8917,8 @@ class App extends EditorRenderController {
             return;
           }
 
-          // Since we are reading from previous state which is not possible with
-          // automatic batching in React 18 hence using flush sync to synchronously
-          // update the state. Check https://github.com/excalidraw/excalidraw/pull/5508 for more details.
-
-          flushSync(() => {
+          // Later drag steps read the new point selection from state.
+          this.flushUpdates(() => {
             if (this.state.selectedLinearElement) {
               this.setState({
                 selectedLinearElement: {

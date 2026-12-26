@@ -17,6 +17,7 @@ export type EditorRenderHost = {
   getState: () => AppState | null | undefined;
   setState: UpdateState;
   requestRender: () => void;
+  flushUpdates: (update: () => void) => void;
 };
 
 /** Lets the mounted renderer schedule updates while the editor owns its work. */
@@ -42,5 +43,10 @@ export class EditorRenderController {
 
   public requestRender() {
     this.renderHost.requestRender();
+  }
+
+  /** Apply edits before the current input handler next reads state or layout. */
+  public flushUpdates(update: () => void) {
+    this.renderHost.flushUpdates(update);
   }
 }

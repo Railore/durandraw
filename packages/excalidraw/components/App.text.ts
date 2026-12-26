@@ -1,5 +1,3 @@
-import { flushSync } from "react-dom";
-
 import {
   DEFAULT_VERTICAL_ALIGN,
   TEXT_MAX_WRAP_WIDTH,
@@ -111,7 +109,10 @@ type AppTextDependencies = {
  * note, and a sticky note dropped from the toolbar.
  */
 export class AppText {
-  constructor(private app: App, private dependencies: AppTextDependencies) {}
+  constructor(
+    private app: App,
+    private dependencies: AppTextDependencies,
+  ) {}
 
   public textWysiwygSubmitHandler: ReturnType<typeof textWysiwyg> | null = null;
 
@@ -371,7 +372,7 @@ export class AppText {
           // that's invoked on keyboard-submit as well
           // TODO either move this into finalize as well, or handle all state
           // updates in one place, skipping finalize action
-          flushSync(() => {
+          this.app.flushUpdates(() => {
             this.app.setState((prevState) => ({
               selectedElementIds: makeNextSelectedElementIds(
                 {
@@ -402,7 +403,7 @@ export class AppText {
           });
         }
 
-        flushSync(() => {
+        this.app.flushUpdates(() => {
           this.app.setState({
             newElement: null,
             editingTextElement: null,
@@ -618,8 +619,8 @@ export class AppText {
       x >= right && x <= right + padding * 2
         ? "e"
         : x <= element.x && x >= element.x - padding * 2
-        ? "w"
-        : null;
+          ? "w"
+          : null;
 
     return transformHandleType ? { element, transformHandleType } : null;
   };
@@ -877,7 +878,7 @@ export class AppText {
           container,
         ),
       )
-      .reduce<typeof hits[number] | null>(
+      .reduce<(typeof hits)[number] | null>(
         (innermost, hit) =>
           !innermost || hit.area < innermost.area ? hit : innermost,
         null,
@@ -982,15 +983,15 @@ export class AppText {
     const existingTextElement = arrowEndpointBinding
       ? null
       : textElement !== undefined
-      ? textElement
-      : this.getSelectedTextElement(container) ||
-        (container && isArrowElement(container)
-          ? getBoundTextElement(
-              container,
-              this.app.scene.getNonDeletedElementsMap(),
-            )
-          : null) ||
-        this.getTextElementAtPosition(sceneX, sceneY);
+        ? textElement
+        : this.getSelectedTextElement(container) ||
+          (container && isArrowElement(container)
+            ? getBoundTextElement(
+                container,
+                this.app.scene.getNonDeletedElementsMap(),
+              )
+            : null) ||
+          this.getTextElementAtPosition(sceneX, sceneY);
 
     const fontFamily =
       existingTextElement?.fontFamily || this.app.state.currentItemFontFamily;
@@ -1041,23 +1042,23 @@ export class AppText {
         // caret-centering fudge may nudge it
         { x: sceneX, y: sceneY }
       : parentCenterPosition
-      ? {
-          x: parentCenterPosition.elementCenterX,
-          y: parentCenterPosition.elementCenterY,
-        }
-      : !existingTextElement
-      ? {
-          x: textCreationGridPoint?.x ?? sceneX,
-          y:
-            textCreationGridPoint === null
-              ? // Free text starts from a point cursor, so center the first line box on it.
-                sceneY - getLineHeightInPx(fontSize, lineHeight) / 2
-              : textCreationGridPoint.y,
-        }
-      : {
-          x: sceneX,
-          y: sceneY,
-        };
+        ? {
+            x: parentCenterPosition.elementCenterX,
+            y: parentCenterPosition.elementCenterY,
+          }
+        : !existingTextElement
+          ? {
+              x: textCreationGridPoint?.x ?? sceneX,
+              y:
+                textCreationGridPoint === null
+                  ? // Free text starts from a point cursor, so center the first line box on it.
+                    sceneY - getLineHeightInPx(fontSize, lineHeight) / 2
+                  : textCreationGridPoint.y,
+            }
+          : {
+              x: sceneX,
+              y: sceneY,
+            };
 
     const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({
       x: newTextElementPosition.x,
@@ -1111,7 +1112,7 @@ export class AppText {
           shouldBindToContainer && container && isArrowElement(container)
             ? DEFAULT_BOUND_TEXT_LABEL_POSITION
             : null,
-        groupIds: shouldBindToContainer ? container?.groupIds ?? [] : [],
+        groupIds: shouldBindToContainer ? (container?.groupIds ?? []) : [],
         lineHeight,
         angle:
           shouldBindToContainer && container && !isArrowElement(container)

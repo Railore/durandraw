@@ -1,5 +1,3 @@
-import { flushSync } from "react-dom";
-
 import {
   CURSOR_TYPE,
   EVENT,
@@ -412,7 +410,7 @@ export class AppTextTool {
     const created = isTextBindableContainer(container, false);
 
     // flushed so the drag below reads the created element off the state
-    flushSync(() => {
+    this.app.flushUpdates(() => {
       if (created) {
         this.app.text.startTextEditing({
           sceneX: origin.x,

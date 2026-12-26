@@ -65,7 +65,11 @@ The action manager and state setter are stable for the lifetime of a mounted edi
 
 ## Phase 3: editor commits
 
-`commitEditorUpdate` coordinates the document update. `ReactEditorHost` owns the current React state, mount, and before/after-DOM commit timing. It calls the editor through `EditorRenderController`, which keeps state reads and update requests independent of React's component class. The coordinator skips purely visual overrides, runs pre-commit reconciliation, commits the scene to history, updates font state and publishes changes in order. Tests cover loading suppression, batched visual and document changes, and reading fresh state when notifying listeners. State observers may subscribe or dispose during a commit without changing which listeners that commit started with.
+`EditorRenderController` owns the state update queue and a shallow Solid signal for the committed snapshot. Each render folds pending updates in order. A restarted render reuses the last committed snapshot; updates received during layout stay queued for the next render. `ReactEditorHost` still schedules renders and supplies mount and before/after-DOM commit timing.
+
+`commitEditorUpdate` coordinates the document update. It skips purely visual overrides, runs pre-commit reconciliation, commits the scene to history, updates font state and publishes changes in order. Tests cover loading suppression, batched visual and document changes, and reading fresh state when notifying listeners. State observers may subscribe or dispose during a commit without changing which listeners that commit started with.
+
+The shared dialog shell, focus trap and dismissal controls run in Solid. React portals still provide the title and contents, and React handles Escape after nested controls.
 
 ## Phase 4: Solid workspace
 

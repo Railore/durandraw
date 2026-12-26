@@ -21,6 +21,18 @@ try {
   );
   await canvas.click({ position: { x: 200, y: 200 } });
 
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  const help = page.getByRole("dialog").filter({
+    has: page.getByRole("heading", { name: "Help", exact: true }),
+  });
+  await help.getByRole("heading", { name: "Keyboard shortcuts" }).waitFor();
+  const zoomInShortcut = help.locator(".HelpDialog__shortcut", {
+    hasText: "Zoom in",
+  });
+  assert.equal(await zoomInShortcut.locator("kbd").last().textContent(), "+");
+  await page.keyboard.press("Escape");
+  await help.waitFor({ state: "hidden" });
+
   const elements = () => page.evaluate(() => window.h.elements);
   const count = async (expected) =>
     page.waitForFunction(
@@ -287,7 +299,7 @@ try {
   assert.deepEqual(errors, []);
 
   process.stdout.write(
-    "Drawing, history, text editing, arrangement, styles, arrowheads, colors and fonts passed\n",
+    "Drawing, history, text editing, arrangement, styles, arrowheads, colors, fonts and shortcut help passed\n",
   );
 } finally {
   await browser.close();

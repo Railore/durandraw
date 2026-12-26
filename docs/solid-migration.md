@@ -81,6 +81,8 @@ The file-drop overlay runs as a Solid view. It listens to the editor container a
 
 The toolbar hint renders in Solid and subscribes directly to the editor's modifier events and locale changes. The editor routes synchronous updates and input batches through the render host, preserving when handlers see updated state and layout. Frame throttling uses the editor's owner window and can still flush the last move before zoom or release.
 
+The Help dialog's keyboard reference renders in Solid. React still provides the dialog shell, focus management, and help links.
+
 ## Phase 6: action panels
 
 Undo and redo subscribe directly to the active editor's history emitter in Solid. The React panel adapter forwards committed props and disposes its Solid root on unmount. The history commands still run through `ActionManager`, so the keyboard and pointer paths continue to share undo transactions. SVG paths are shared with the command palette.

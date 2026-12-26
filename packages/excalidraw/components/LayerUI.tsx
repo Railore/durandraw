@@ -820,7 +820,9 @@ const LayerUI = ({
       {appState.openDialog?.name === "ttd" && <TTDDialog />}
       {/* ------------------------------------------------------------------ */}
 
-      {defaultUIEnabled && appState.isLoading && <LoadingMessage delay={250} />}
+      {defaultUIEnabled && appState.isLoading && (
+        <LoadingMessage delay={250} ownerWindow={app.ownerWindow} />
+      )}
       {defaultUIEnabled && appState.errorMessage && (
         <ErrorDialog onClose={() => setAppState({ errorMessage: null })}>
           {appState.errorMessage}

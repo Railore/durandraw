@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { createUniqueId } from "solid-js";
 import { createPortal } from "react-dom";
 
 import { KEYS } from "@excalidraw/common";
@@ -25,6 +26,8 @@ export interface DialogProps {
   size?: DialogSize;
   onCloseRequest(): void;
   title: ReactNode | false;
+  /** Accessible name when the contents provide their own visible heading. */
+  ariaLabel?: string;
   /** `true` focuses the first control (after the close button), "dialog" the
    * dialog itself */
   autofocus?: boolean | "dialog";
@@ -55,7 +58,7 @@ export const Dialog = (props: DialogProps) => {
   const [lastActiveElement] = useState(
     () => app.ownerDocument.activeElement as HTMLElement | null,
   );
-  const id = useId();
+  const [id] = useState(createUniqueId);
   const isFullscreen = useEditorInterface().formFactor === "phone";
   const setAppState = useExcalidrawSetAppState();
   const modalRoot = useCreatePortalContainer({
@@ -107,6 +110,7 @@ export const Dialog = (props: DialogProps) => {
           "Dialog--fullscreen": isFullscreen,
         })}
         titleId={props.title ? id : undefined}
+        ariaLabel={props.ariaLabel}
         titleSlot={slots.title}
         contentSlot={slots.content}
         autofocus={props.autofocus}

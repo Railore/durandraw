@@ -15,6 +15,7 @@ import "./Modal.scss";
 export type DialogShellProps = {
   className?: string;
   titleId?: string;
+  ariaLabel?: string;
   titleSlot: HTMLSpanElement;
   contentSlot: HTMLDivElement;
   maxWidth: number;
@@ -85,6 +86,7 @@ export function DialogShell(props: DialogShellProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={props.titleId}
+      aria-label={props.ariaLabel}
     >
       <div
         class="Modal__background"

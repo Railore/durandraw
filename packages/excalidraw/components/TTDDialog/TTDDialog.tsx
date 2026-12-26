@@ -149,6 +149,7 @@ export const TTDDialog = () => {
       }}
       size={1520}
       title={false}
+      ariaLabel={t("mermaid.title")}
       autofocus={false}
     >
       <div className="ttd-dialog-tabs-root">

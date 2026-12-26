@@ -1,9 +1,7 @@
 import type { AppState, UnsubscribeCallback } from "../types";
 
 type StateChangeSelector =
-  | keyof AppState
-  | (keyof AppState)[]
-  | ((appState: AppState) => unknown);
+  keyof AppState | (keyof AppState)[] | ((appState: AppState) => unknown);
 
 type StateChangePredicateOptions = {
   predicate: (appState: AppState) => boolean;
@@ -60,7 +58,8 @@ export type OnStateChange = {
 };
 
 export class AppStateObserver {
-  private listeners: StateChangeListener[] = [];
+  private listeners = new Set<StateChangeListener>();
+  private generation = 0;
 
   constructor(private readonly getState: () => AppState) {}
 
@@ -75,11 +74,9 @@ export class AppStateObserver {
   }
 
   private subscribe(listener: StateChangeListener): UnsubscribeCallback {
-    this.listeners.push(listener);
+    this.listeners.add(listener);
     return () => {
-      this.listeners = this.listeners.filter(
-        (existingListener) => existingListener !== listener,
-      );
+      this.listeners.delete(listener);
     };
   }
 
@@ -149,13 +146,27 @@ export class AppStateObserver {
 
     if (stateChangeCallback) {
       if (matchesImmediately) {
+        let cancelled = false;
+        const generation = this.generation;
         queueMicrotask(() => {
+          if (cancelled || generation !== this.generation) {
+            return;
+          }
           const state = this.getState();
           stateChangeCallback(getValue(state), state);
         });
-        if (once) {
-          return () => {};
-        }
+        const unsubscribe = once
+          ? undefined
+          : this.subscribe({
+              predicate,
+              getValue,
+              callback: stateChangeCallback,
+              once,
+            });
+        return () => {
+          cancelled = true;
+          unsubscribe?.();
+        };
       }
 
       return this.subscribe({
@@ -181,28 +192,28 @@ export class AppStateObserver {
   }) as OnStateChange;
 
   public flush(prevState: AppState) {
-    if (!this.listeners.length) {
+    if (!this.listeners.size) {
       return;
     }
 
     const state = this.getState();
-    const listenersToKeep: StateChangeListener[] = [];
-
-    for (const listener of this.listeners) {
-      if (listener.predicate(state, prevState)) {
-        listener.callback(listener.getValue(state), state);
-        if (!listener.once) {
-          listenersToKeep.push(listener);
+    // A view can dispose or subscribe while processing another listener.
+    // Notify only listeners still registered from the start of this commit.
+    for (const listener of [...this.listeners]) {
+      if (
+        this.listeners.has(listener) &&
+        listener.predicate(state, prevState)
+      ) {
+        if (listener.once) {
+          this.listeners.delete(listener);
         }
-      } else {
-        listenersToKeep.push(listener);
+        listener.callback(listener.getValue(state), state);
       }
     }
-
-    this.listeners = listenersToKeep;
   }
 
   public clear() {
-    this.listeners = [];
+    this.listeners.clear();
+    this.generation++;
   }
 }

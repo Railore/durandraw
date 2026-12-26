@@ -266,7 +266,7 @@ describe("setElementRenderOverrides", () => {
     submit(new Map([[element.id, { opacity: 0 }]]));
     submit(new Map([[element.id, { opacity: 0 }]]));
     expect(onChange).not.toHaveBeenCalled();
-    act(() => h.app.forceUpdate());
+    act(() => h.app.requestRender());
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 

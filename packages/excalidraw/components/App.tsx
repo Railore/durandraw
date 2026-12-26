@@ -382,6 +382,10 @@ import { CursorHint, CursorHints } from "./CursorHint";
 import { copyIcon, fullscreenIcon } from "./icons";
 import { AppStateObserver, type OnStateChange } from "./AppStateObserver";
 import { commitEditorUpdate } from "./editorCommit";
+import {
+  EditorRenderController,
+  type EditorRenderHost,
+} from "./EditorRenderController";
 
 import { findShapeByKey, TOGGLE_TOOLS } from "./Tools";
 
@@ -478,7 +482,7 @@ const gesture: Gesture = {
   initialScale: null,
 };
 
-class App extends React.Component<AppProps, AppState> {
+class App extends EditorRenderController {
   canvas: AppClassProperties["canvas"];
   interactiveCanvas: AppClassProperties["interactiveCanvas"] = null;
   public sessionExportThemeOverride: AppState["theme"] | undefined;
@@ -758,8 +762,9 @@ class App extends React.Component<AppProps, AppState> {
     return api;
   }
 
-  constructor(props: AppProps) {
-    super(props);
+  constructor(renderHost: EditorRenderHost) {
+    super(renderHost);
+    const props = this.props;
     const defaultAppState = getDefaultAppState(this.ownerWindow);
     const {
       viewModeEnabled = false,
@@ -785,7 +790,7 @@ class App extends React.Component<AppProps, AppState> {
       }
     }
 
-    this.state = {
+    this.initializeState({
       ...defaultAppState,
       theme,
       exportWithDarkMode: theme === THEME.DARK,
@@ -803,7 +808,7 @@ class App extends React.Component<AppProps, AppState> {
       name,
       width: this.ownerWindow.innerWidth,
       height: this.ownerWindow.innerHeight,
-    };
+    });
 
     this.refreshEditorInterface();
     this.stylesPanelMode = deriveStylesPanelMode(this.editorInterface);
@@ -844,7 +849,7 @@ class App extends React.Component<AppProps, AppState> {
     this.actionManager.registerAction(createRedoAction(this.history));
 
     // in case internal editor APIs call this early, otherwise we need
-    // to construct this in componentDidMount because componentWillUnmount
+    // to construct this on mount because unmount
     // will invalidate it (so in StrictMode, doing this in constructor alone
     // would be a problem)
     this.api = this.createExcalidrawAPI();
@@ -2986,7 +2991,7 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     // textWysiwyg's submit path uses flushSync. Defer until after the current
-    // componentDidUpdate lifecycle, then submit whichever text-editing session
+    // editor commit, then submit whichever text-editing session
     // is active if editing is still disabled.
     queueMicrotask(() => {
       if (!this.isInteractionEnabled() || this.state.viewModeEnabled) {
@@ -3467,7 +3472,7 @@ class App extends React.Component<AppProps, AppState> {
     });
   }
 
-  public async componentDidMount() {
+  public async mount() {
     this.unmounted = false;
     this.fonts.onMount();
     this.api = this.createExcalidrawAPI();
@@ -3568,7 +3573,7 @@ class App extends React.Component<AppProps, AppState> {
     this.props.onExcalidrawAPI?.(this.api);
   }
 
-  public componentWillUnmount() {
+  public unmount() {
     // we're recreating the api object reference so that the
     // <ExcalidrawAPIContext.Provider/> picks up on it
     this.api = { ...this.api, isDestroyed: true };
@@ -3918,14 +3923,13 @@ class App extends React.Component<AppProps, AppState> {
     }
   }
 
-  getSnapshotBeforeUpdate(prevProps: AppProps, prevState: AppState) {
+  beforeRenderCommit(prevState: AppState) {
     // before the DOM update, so the transition styles are in place by the time
     // the zen-mode class changes (layout reads during commit would otherwise
     // resolve the new styles without them)
     if (prevState.zenModeEnabled !== this.state.zenModeEnabled) {
       this.markZenModeTransition();
     }
-    return null;
   }
 
   /**
@@ -3955,7 +3959,7 @@ class App extends React.Component<AppProps, AppState> {
     );
   }
 
-  componentDidUpdate(prevProps: AppProps, prevState: AppState) {
+  commit(prevProps: AppProps, prevState: AppState) {
     const renderOverridesUpdatePending = this.renderOverridesUpdatePending;
     this.renderOverridesUpdatePending = false;
     commitEditorUpdate({
@@ -4733,7 +4737,7 @@ class App extends React.Component<AppProps, AppState> {
     );
     this.renderOverridesUpdatePending = true;
     // Preserve AppState identity and explicitly request a visual-only commit.
-    this.forceUpdate();
+    this.requestRender();
   };
 
   public applyDeltas = (

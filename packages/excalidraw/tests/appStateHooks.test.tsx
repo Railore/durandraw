@@ -45,6 +45,41 @@ describe("app state hooks", () => {
     cleanup();
   });
 
+  it("keeps subscriptions made during a notification and skips disposed listeners", () => {
+    const { api, updateAppState } = createMockAPI(createAppState());
+    const disposed = vi.fn();
+    const added = vi.fn();
+    api.onStateChange(
+      "viewModeEnabled",
+      () => {
+        unsubscribe();
+        api.onStateChange("viewModeEnabled", added);
+      },
+      { once: true },
+    );
+    const unsubscribe = api.onStateChange("viewModeEnabled", disposed);
+
+    updateAppState({ viewModeEnabled: true });
+    expect(disposed).not.toHaveBeenCalled();
+    expect(added).not.toHaveBeenCalled();
+    updateAppState({ viewModeEnabled: false });
+    expect(disposed).not.toHaveBeenCalled();
+    expect(added).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels a queued initial notification when the listener is disposed", async () => {
+    const { api } = createMockAPI(createAppState());
+    const callback = vi.fn();
+    const unsubscribe = api.onStateChange({
+      predicate: () => true,
+      callback,
+      once: true,
+    });
+    unsubscribe();
+    await Promise.resolve();
+    expect(callback).not.toHaveBeenCalled();
+  });
+
   it("useAppStateValue rerenders when the selected value changes", () => {
     const renderSpy = vi.fn();
     const { api, updateAppState } = createMockAPI(createAppState());

@@ -65,7 +65,7 @@ The action manager and state setter are stable for the lifetime of a mounted edi
 
 ## Phase 3: editor commits
 
-`commitEditorUpdate` coordinates the document update. React still schedules it from `App.componentDidUpdate`. The coordinator skips purely visual overrides, runs pre-commit reconciliation, commits the scene to history, updates font state and publishes changes in order. Tests cover loading suppression, batched visual and document changes, and reading fresh state when notifying listeners.
+`commitEditorUpdate` coordinates the document update. `ReactEditorHost` owns the current React state, mount, and before/after-DOM commit timing. It calls the editor through `EditorRenderController`, which keeps state reads and update requests independent of React's component class. The coordinator skips purely visual overrides, runs pre-commit reconciliation, commits the scene to history, updates font state and publishes changes in order. Tests cover loading suppression, batched visual and document changes, and reading fresh state when notifying listeners. State observers may subscribe or dispose during a commit without changing which listeners that commit started with.
 
 ## Phase 4: Solid workspace
 
@@ -112,4 +112,4 @@ The first comparison flagged a 5.5% p95 regression. The second comparison did no
 
 Keep the mutable scene, geometry, native DOM text editing and Canvas renderer. Preserve explicit history transactions and animation-frame scheduling. Use Solid's reactive primitives where they help consumers subscribe to state, such as selection, tool, zoom and document title. Avoid automatically wrapping every element in a deep reactive store.
 
-The main dependency to untangle is `App.componentDidUpdate`: it commits scene changes, updates fonts and calls `onChange`, which feeds autosave and collaboration. Before replacing that lifecycle, verify the ordering against the interaction checks and the history and collaboration suites. An editor update must still commit when the UI has no reason to redraw.
+The main dependency to untangle is the timing of `App.commit`: it commits scene changes, updates fonts and calls `onChange`, which feeds autosave and collaboration. Before replacing the React host's scheduling, verify the ordering against the interaction checks and the history and collaboration suites. An editor update must still commit when the UI has no reason to redraw.

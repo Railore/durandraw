@@ -12,7 +12,7 @@ import {
   isShallowEqual,
 } from "@excalidraw/common";
 
-import App from "./components/App";
+import { ReactEditorHost } from "./components/ReactEditorHost";
 import {
   ExcalidrawAPIContext,
   ExcalidrawAPISetContext,
@@ -212,7 +212,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
   return (
     <EditorJotaiProvider store={editorJotaiStore}>
       <InitializeApp langCode={langCode} theme={theme}>
-        <App
+        <ReactEditorHost
           onExport={onExport}
           className={className}
           ownerDocument={ownerDocument}
@@ -267,7 +267,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           imageOptions={normalizedImageOptions}
         >
           {children}
-        </App>
+        </ReactEditorHost>
       </InitializeApp>
     </EditorJotaiProvider>
   );
